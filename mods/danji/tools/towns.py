@@ -1242,6 +1242,30 @@ mats("win", of_win=("#a3c3da", "#2a3358"), of_win_b=("#83a8c6", "#262e52"), ribb
      tk_win=("#8d98a3", "#242a48"))
 
 
+mats(tk_fuji=("#a9b6cf", "#262d52"), tk_fuji_dk=("#98a6c2", "#222849"), tk_fuji_snow=("#f3f6fb", "#7d87ad"),
+     tk_fuji_snow_dk=("#dbe3ef", "#6a7399"))
+
+
+def tokyo_fuji():
+    """Mt Fuji far off past the city, pale in the haze: a wide cone with concave flanks, a flat top and
+    a snowcap whose lower edge runs down in streaks along the gullies."""
+    w, H = 72, 30
+    p = Pic(w, H)
+    c = (w - 1) / 2
+    tops = []
+    for x in range(w):
+        d = min(1.0, abs(x - c) / (w / 2))
+        tops.append(H - rnd(28 * (1 - d) ** 1.8) if abs(x - c) > 3 else H - 28)
+    for x, top in enumerate(tops):
+        if top >= H:
+            continue
+        p.col(x, top, H - 1, "tk_fuji" if x <= c else "tk_fuji_dk")
+        snow = top + 3 + rnd(2.5 * h01("fj", x)) if abs(x - c) < 12 else top
+        for y in range(top, min(H, snow)):
+            p.put(x, y, "tk_fuji_snow" if x <= c + 1 else "tk_fuji_snow_dk")
+    return p
+
+
 def tokyo_far():
     p = Pic(48, 20, tile=True)
     blocks = [(4, 11, "tk_a"), (3, 15, "tk_b"), (5, 9, "tk_d"), (4, 17, "tk_c"), (3, 12, "tk_a"),
@@ -3128,7 +3152,7 @@ TOWNS = [
          cars=["#f4f4f1", "#24324f", "#a9afb7", "#c63d31"],
          sky=dict(day=("#92c5ec", "#dcebf6"), sunset=("#6962a8", "#ffab8a"), night=("#141936", "#38355f")),
          ground=dict(day="#b2aea6", night="#45465a"),
-         parts=[("far", tokyo_far, "tile"), ("skytree", tokyo_skytree, {"right": 27}),
+         parts=[("fuji", tokyo_fuji, {"at": 0.5}), ("far", tokyo_far, "tile"), ("skytree", tokyo_skytree, {"right": 27}),
                 ("offices", tokyo_offices, {"at": 0.38}), ("tower", tokyo_tower, {"left": 22}),
                 ("store", tokyo_store, {"right": 3})]),
     dict(key="countryside", title="Countryside (JP)", place=(36.30, 137.90), street="fields", keepLeft=True,

@@ -281,6 +281,282 @@
      "#4a3022"
     ]
    ]
+  },
+  {
+   "key": "prague_burgher",
+   "title": "Burgher-house room",
+   "bands": [
+    [
+     0,
+     1,
+     "#4a2f1d"
+    ],
+    [
+     1,
+     1,
+     "#b4553f"
+    ],
+    [
+     2,
+     2,
+     "#5a3a22"
+    ],
+    [
+     4,
+     1,
+     "#3b2618"
+    ],
+    [
+     5,
+     18,
+     "#f0e9d8"
+    ],
+    [
+     23,
+     1,
+     "#a8473a"
+    ],
+    [
+     24,
+     7,
+     "#e1cd9f"
+    ],
+    [
+     31,
+     1,
+     "#7a5232"
+    ],
+    [
+     32,
+     1,
+     "#3b2618"
+    ]
+   ]
+  },
+  {
+   "key": "cycladic_cave",
+   "title": "Cycladic cave house",
+   "bands": [
+    [
+     0,
+     1,
+     "#d6dbd8"
+    ],
+    [
+     1,
+     1,
+     "#e2e6e3"
+    ],
+    [
+     2,
+     1,
+     "#ecefec"
+    ],
+    [
+     3,
+     1,
+     "#f4f5f2"
+    ],
+    [
+     4,
+     27,
+     "#fafaf7"
+    ],
+    [
+     31,
+     1,
+     "#eef0ec"
+    ],
+    [
+     32,
+     1,
+     "#2f6db0"
+    ]
+   ]
+  },
+  {
+   "key": "paris_haussmann",
+   "title": "Haussmann apartment",
+   "bands": [
+    [
+     0,
+     1,
+     "#fbf8f2"
+    ],
+    [
+     1,
+     1,
+     "#e6dfd1"
+    ],
+    [
+     2,
+     1,
+     "#cfc5b3"
+    ],
+    [
+     3,
+     1,
+     "#f7f3ea"
+    ],
+    [
+     4,
+     26,
+     "#eee8dc"
+    ],
+    [
+     30,
+     1,
+     "#fbf8f2"
+    ],
+    [
+     31,
+     1,
+     "#f6f2ea"
+    ],
+    [
+     32,
+     1,
+     "#bdb2a0"
+    ]
+   ]
+  },
+  {
+   "key": "jeju_stone",
+   "title": "Jeju stone house",
+   "bands": [
+    [
+     0,
+     2,
+     "#5a4030"
+    ],
+    [
+     2,
+     1,
+     "#7a5a42"
+    ],
+    [
+     3,
+     18,
+     "#eee6d4"
+    ],
+    [
+     21,
+     1,
+     "#ddd2bb"
+    ],
+    [
+     22,
+     9,
+     "#4a4a50"
+    ],
+    [
+     31,
+     1,
+     "#333338"
+    ],
+    [
+     32,
+     1,
+     "#2a2a2f"
+    ]
+   ]
+  },
+  {
+   "key": "tinhouse_panel",
+   "title": "Icelandic panelling",
+   "bands": [
+    [
+     0,
+     1,
+     "#b38d58"
+    ],
+    [
+     1,
+     1,
+     "#d0ad78"
+    ],
+    [
+     2,
+     29,
+     "#e1e9ec"
+    ],
+    [
+     31,
+     1,
+     "#e2c79a"
+    ],
+    [
+     32,
+     1,
+     "#b38d58"
+    ]
+   ]
+  },
+  {
+   "key": "tonglau_flat",
+   "title": "Tong lau flat",
+   "bands": [
+    [
+     0,
+     1,
+     "#f4f4ec"
+    ],
+    [
+     1,
+     1,
+     "#cfd4c2"
+    ],
+    [
+     2,
+     15,
+     "#e6eadb"
+    ],
+    [
+     17,
+     1,
+     "#4e8068"
+    ],
+    [
+     18,
+     1,
+     "#5f9a7e"
+    ],
+    [
+     19,
+     12,
+     "#7fbfa0"
+    ],
+    [
+     21,
+     1,
+     "#d8ebe0"
+    ],
+    [
+     24,
+     1,
+     "#d8ebe0"
+    ],
+    [
+     27,
+     1,
+     "#d8ebe0"
+    ],
+    [
+     30,
+     1,
+     "#d8ebe0"
+    ],
+    [
+     31,
+     1,
+     "#3f6e58"
+    ],
+    [
+     32,
+     1,
+     "#2f5444"
+    ]
+   ]
   }
  ],
  "floors": [
@@ -419,6 +695,122 @@
      "#6e1a25"
     ]
    ]
+  },
+  {
+   "key": "prague_planks",
+   "title": "Wide planks",
+   "bands": [
+    [
+     33,
+     7,
+     "#a7825a"
+    ],
+    [
+     33,
+     1,
+     "#6e5034"
+    ],
+    [
+     36,
+     1,
+     "#6e5034"
+    ]
+   ]
+  },
+  {
+   "key": "cycladic_terracotta",
+   "title": "Terracotta tiles",
+   "bands": [
+    [
+     33,
+     7,
+     "#c8825c"
+    ],
+    [
+     33,
+     1,
+     "#a5603f"
+    ],
+    [
+     36,
+     1,
+     "#e4d2bd"
+    ]
+   ]
+  },
+  {
+   "key": "paris_chevron",
+   "title": "Point de Hongrie",
+   "bands": [
+    [
+     33,
+     1,
+     "#8f7553"
+    ],
+    [
+     34,
+     6,
+     "#c7aa83"
+    ]
+   ]
+  },
+  {
+   "key": "jeju_maru",
+   "title": "Weathered maru",
+   "bands": [
+    [
+     33,
+     7,
+     "#a48a72"
+    ],
+    [
+     33,
+     1,
+     "#7a624e"
+    ],
+    [
+     36,
+     1,
+     "#6a5442"
+    ],
+    [
+     39,
+     1,
+     "#958068"
+    ]
+   ]
+  },
+  {
+   "key": "tinhouse_planks",
+   "title": "Wide pine planks",
+   "bands": [
+    [
+     33,
+     7,
+     "#d3bb92"
+    ],
+    [
+     36,
+     1,
+     "#a98d63"
+    ]
+   ]
+  },
+  {
+   "key": "tonglau_terrazzo",
+   "title": "Terrazzo",
+   "bands": [
+    [
+     33,
+     1,
+     "#8f9088"
+    ],
+    [
+     34,
+     6,
+     "#b9b8ae"
+    ]
+   ]
   }
  ],
  "beds": [
@@ -501,6 +893,126 @@
     33,
     24
    ]
+  },
+  {
+   "key": "prague_carved",
+   "title": "Carved oak bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    5,
+    31,
+    30,
+    36
+   ],
+   "hit": [
+    2,
+    18,
+    32,
+    22
+   ]
+  },
+  {
+   "key": "cycladic_masonry",
+   "title": "Masonry bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    5,
+    31,
+    30,
+    36
+   ],
+   "hit": [
+    2,
+    17,
+    32,
+    23
+   ]
+  },
+  {
+   "key": "paris_cane",
+   "title": "Cane bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    5,
+    31,
+    30,
+    36
+   ],
+   "hit": [
+    2,
+    17,
+    32,
+    23
+   ]
+  },
+  {
+   "key": "jeju_pyeongsang",
+   "title": "Yo on a pyeongsang",
+   "sleeper": [
+    8,
+    22
+   ],
+   "quilt": [
+    5,
+    34,
+    35,
+    38
+   ],
+   "hit": [
+    0,
+    26,
+    36,
+    14
+   ]
+  },
+  {
+   "key": "tinhouse_birch",
+   "title": "Birch bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    5,
+    31,
+    30,
+    36
+   ],
+   "hit": [
+    2,
+    17,
+    32,
+    23
+   ]
+  },
+  {
+   "key": "tonglau_bunk",
+   "title": "Metal bunk bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    5,
+    31,
+    30,
+    36
+   ],
+   "hit": [
+    2,
+    16,
+    32,
+    24
+   ]
   }
  ],
  "desks": [
@@ -519,6 +1031,30 @@
   {
    "key": "hotel",
    "title": "Hotel desk"
+  },
+  {
+   "key": "prague_desk",
+   "title": "Oak writing table"
+  },
+  {
+   "key": "cycladic_desk",
+   "title": "Blue island desk"
+  },
+  {
+   "key": "paris_bureau",
+   "title": "Bureau plat"
+  },
+  {
+   "key": "jeju_desk",
+   "title": "Crate desk"
+  },
+  {
+   "key": "tinhouse_desk",
+   "title": "Birch desk"
+  },
+  {
+   "key": "tonglau_desk",
+   "title": "Glass-top desk"
   }
  ],
  "tables": [
@@ -689,6 +1225,150 @@
     38,
     20
    ]
+  },
+  {
+   "key": "prague_table",
+   "title": "Oak table",
+   "seat": [
+    84,
+    17
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    79,
+    30,
+    115,
+    38
+   ],
+   "hit": [
+    79,
+    20,
+    37,
+    19
+   ]
+  },
+  {
+   "key": "cycladic_table",
+   "title": "Olive-wood table",
+   "seat": [
+    84,
+    17
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    79,
+    30,
+    114,
+    38
+   ],
+   "hit": [
+    79,
+    20,
+    36,
+    19
+   ]
+  },
+  {
+   "key": "paris_bistro",
+   "title": "Bistro table",
+   "seat": [
+    84,
+    17
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    81,
+    30,
+    113,
+    39
+   ],
+   "hit": [
+    80,
+    20,
+    35,
+    20
+   ]
+  },
+  {
+   "key": "jeju_dombe",
+   "title": "Dombe table",
+   "seat": [
+    84,
+    18
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    78,
+    30,
+    115,
+    39
+   ],
+   "hit": [
+    78,
+    20,
+    38,
+    20
+   ]
+  },
+  {
+   "key": "tinhouse_stove",
+   "title": "Table by the stove",
+   "seat": [
+    82,
+    17
+   ],
+   "food": [
+    96,
+    22
+   ],
+   "front": [
+    79,
+    30,
+    105,
+    38
+   ],
+   "hit": [
+    78,
+    18,
+    38,
+    22
+   ]
+  },
+  {
+   "key": "tonglau_chachaan",
+   "title": "Cha chaan teng table",
+   "seat": [
+    84,
+    17
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    80,
+    30,
+    114,
+    38
+   ],
+   "hit": [
+    79,
+    20,
+    37,
+    20
+   ]
   }
  ],
  "themes": {
@@ -747,6 +1427,54 @@
    "bed": "futon",
    "desk": "wooden",
    "table": "soban"
+  },
+  "burgher": {
+   "title": "Prague burgher house",
+   "wall": "prague_burgher",
+   "floor": "prague_planks",
+   "bed": "prague_carved",
+   "desk": "prague_desk",
+   "table": "prague_table"
+  },
+  "cycladic": {
+   "title": "Cycladic cave house",
+   "wall": "cycladic_cave",
+   "floor": "cycladic_terracotta",
+   "bed": "cycladic_masonry",
+   "desk": "cycladic_desk",
+   "table": "cycladic_table"
+  },
+  "haussmann": {
+   "title": "Paris apartment",
+   "wall": "paris_haussmann",
+   "floor": "paris_chevron",
+   "bed": "paris_cane",
+   "desk": "paris_bureau",
+   "table": "paris_bistro"
+  },
+  "jeju": {
+   "title": "Jeju stone house",
+   "wall": "jeju_stone",
+   "floor": "jeju_maru",
+   "bed": "jeju_pyeongsang",
+   "desk": "jeju_desk",
+   "table": "jeju_dombe"
+  },
+  "tinhouse": {
+   "title": "Icelandic tin house",
+   "wall": "tinhouse_panel",
+   "floor": "tinhouse_planks",
+   "bed": "tinhouse_birch",
+   "desk": "tinhouse_desk",
+   "table": "tinhouse_stove"
+  },
+  "tonglau": {
+   "title": "Hong Kong tong lau",
+   "wall": "tonglau_flat",
+   "floor": "tonglau_terrazzo",
+   "bed": "tonglau_bunk",
+   "desk": "tonglau_desk",
+   "table": "tonglau_chachaan"
   }
  }
 }

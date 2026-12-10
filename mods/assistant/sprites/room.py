@@ -28,6 +28,9 @@ import os
 
 from room.base import Canvas, W, H
 from room import walls, floors, beds, desks, tables
+import importlib
+import pkgutil
+import room as room_pkg
 
 # building key -> the room it gets
 THEMES = {
@@ -46,6 +49,17 @@ THEMES = {
     "hanok": {"title": "Korean hanok", "wall": "hanok", "floor": "ondol", "bed": "futon", "desk": "wooden",
               "table": "soban"},
 }
+
+# The newer towns' rooms each live in their own module, room/town_<key>.py. One gives THEME (its room, as
+# above, under the building key KEY) and any new pieces it draws: WALLS, FLOORS, BEDS, DESKS, TABLES (the
+# same shape as each kind module's VARIANTS) and CLOCKS (its walls' clocks). They join the rest here.
+for _m in sorted(m.name for m in pkgutil.iter_modules(room_pkg.__path__) if m.name.startswith("town_")):
+    _t = importlib.import_module(f"room.{_m}")
+    for _kind_mod, _name in ((walls, "WALLS"), (floors, "FLOORS"), (beds, "BEDS"), (desks, "DESKS"), (tables, "TABLES")):
+        for _k, _v in getattr(_t, _name, {}).items():
+            assert _k not in _kind_mod.VARIANTS, f"{_m}: {_name} {_k} is taken"
+            _kind_mod.VARIANTS[_k] = _v
+    THEMES[_t.KEY] = _t.THEME
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = {"wall": (0, 0, 115, 32), "floor": (0, 33, 115, 39), "bed": (0, 16, 35, 39), "desk": (34, 16, 79, 39),
@@ -70,6 +84,8 @@ CLOCKS = {
     "hotel":    dict(shape="round", rim="#2b2d36", face="#fff8e6", ticks="#c99a3e", rays="#e3b75a"),
 }
 DEFAULT_CLOCK = dict(shape="round", rim="#3f4756", face="#ffffff", ticks="#9aa3b5")
+for _m in sorted(m.name for m in pkgutil.iter_modules(room_pkg.__path__) if m.name.startswith("town_")):
+    CLOCKS.update(getattr(importlib.import_module(f"room.{_m}"), "CLOCKS", {}))
 
 
 def clock(c, style=DEFAULT_CLOCK):
