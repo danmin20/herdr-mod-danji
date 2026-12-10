@@ -107,50 +107,62 @@ export function crownHanok(ctx) {
   return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
 }
 
-// Jeju's choga: a low thatched roof, rounded like a loaf, with no ridge tiles; straw streaks down it,
-// a rope net (saekki) tied over it in a square grid against the wind, a ragged straw fringe at the eave,
-// patches of old grey straw. The beam and the plastered face under it as the hanok's, the same height.
+// Jeju's choga: a fat, low thatched roof, rounded like a loaf: lit straw on its crown darkening down to
+// a thick rolled eave that bulges out over the wall, with a deep shadow under it. A net of straw rope
+// (saekki) is tied over it against the wind: ropes following the curve every 4 rows and running down it
+// every 10 cells, knotted where they cross. Fine streaks of combed straw. The beam and the plastered face
+// under it as the hanok's, the same height.
 function crownChoga(ctx) {
   const { u, p, cells } = ctx;
   const n = Math.floor(cells);
-  const TOP = 4, EAVE = 20, CURVE = 16;
-  const BEAM = EAVE + 2, FACE = BEAM + 2, h = FACE + 5;
+  const TOP = 5, EAVE = 21, CURVE = Math.min(cells * 0.32, 44);
+  const BEAM = EAVE + 3, FACE = BEAM + 2, h = FACE + 5;
   const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 997 / 997;
   const out = [];
   const tops = [];
   for (let x = 0; x < n; x++) {
     const d = Math.min(x + 0.5, cells - x - 0.5);
     const t = Math.min(1, d / CURVE);
-    tops.push(Math.round(EAVE - 2 - (EAVE - 2 - TOP) * Math.sqrt(1 - (1 - t) * (1 - t))));
+    tops.push(Math.round(2 * (EAVE - (EAVE - TOP) * Math.pow(1 - Math.pow(1 - t, 2.2), 0.6))) / 2);
   }
+  // the shadow the rolled eave throws on the wall
+  out.push(rect(u, 0, EAVE + 1, cells, 2, p.slabShadow), rect(u, 0, EAVE + 2.5, cells, 0.5, p.wood));
   for (let x = 0; x < n; x++) {
-    const top = tops[x];
-    // the straw: an even bed with short streaks of light and dark straw scattered down it, old grey
-    // patches, shade toward the eave
-    out.push(rect(u, x, top, 1, EAVE - top + 1, p.thatch));
-    for (let y = top + 1; y < EAVE - 1; y += 3) {
+    const top = tops[x], H = EAVE - top + 1;
+    // shading by depth: lit crown, straw, darker straw, the rolled eave
+    // (whole spans, a hair wider than the column, so no seams show between the cells)
+    const y1 = top + Math.max(1, Math.round(H * 0.2)), y2 = top + Math.round(H * 0.6);
+    out.push(rect(u, x, top, 1.1, EAVE + 1 - top, p.thatchDark), rect(u, x, top, 1.1, Math.max(0, y2 - top), p.thatch),
+      rect(u, x, top, 1.1, y1 - top, p.thatchLight), rect(u, x, EAVE - 1, 1.1, 2, p.thatchShade));
+    // mottled straw: short light and dark flecks, grey old straw
+    for (let y = Math.ceil(top) + 1; y < EAVE - 2; y += 2) {
       const r = hash(x, y);
-      if (r < 0.3) out.push(rect(u, x, y + (r < 0.15 ? 0 : 1), 1, 2, p.thatchLight));
-      else if (r < 0.45) out.push(rect(u, x, y + 1, 1, 1.5, p.thatchDark));
+      if (r < 0.1) out.push(rect(u, x, y, 1, 0.5, p.thatchLight));
+      else if (r < 0.16) out.push(rect(u, x, y, 1, 0.5, p.thatchDark));
     }
-    if (hash(x, 2) < 0.12) out.push(rect(u, x, top + 2 + Math.floor(hash(x, 3) * 8), 1, 2 + Math.floor(hash(x, 4) * 3), p.thatchShade).opacity(0.5));
-    out.push(rect(u, x, EAVE - 2, 1, 3, p.thatchDark), rect(u, x, EAVE, 1, 1, p.thatchShade));
-    // the ragged fringe hanging under the eave
-    out.push(rect(u, x, EAVE + 1, 1, hash(x, 5) < 0.5 ? 1 : hash(x, 6) < 0.5 ? 1.5 : 0.5, hash(x, 7) < 0.5 ? p.thatchDark : p.thatchShade));
-    // the rope net: ropes along the roof every 4 rows under its skin, and across it every 7 cells
-    for (let k = 2; top + k < EAVE - 2; k += 4) out.push(rect(u, x, top + k, 1, 0.5, p.rope));
-    if (x % 7 === 3) out.push(rect(u, x + 0.25, top, 0.5, EAVE - top - 1, p.rope));
+    // combed straw: a fine streak down each column, of random length
+    out.push(rect(u, x + 0.5, top + 1 + Math.floor(hash(x, 11) * 3), 0.5, 3 + Math.floor(hash(x, 12) * (H - 6)), hash(x, 13) < 0.5 ? p.thatchLight : p.thatchDark).opacity(0.6));
+    // the rolled eave's lip: a highlight along its top, bulging half a cell below the line
+    out.push(rect(u, x, EAVE - 1.5, 1, 0.5, p.thatchDark), rect(u, x, EAVE + 1, 1, hash(x, 5) < 0.4 ? 0.5 : 0.25, p.thatchShade));
+    // the rope net
+    for (let k = 3; top + k < EAVE - 1.5; k += 4) {
+      out.push(rect(u, x, top + k, 1.1, 0.5, p.rope));
+      if (x % 10 === 5) out.push(rect(u, x - 0.25, top + k - 0.25, 1, 1, p.ropeKnot));
+    }
+    if (x % 10 === 5) out.push(rect(u, x, top + 0.5, 0.5, EAVE - top - 1.5, p.rope));
     if (ctx.winter) {
       const ragged = (x * 7) % 5 === 0 ? 2 : (x * 3) % 4 === 0 ? 1 : 0;
-      out.push(rect(u, x, top - 0.5, 1, Math.min(4 + ragged, EAVE - top) + 0.5, SNOW));
+      out.push(rect(u, x, top - 0.5, 1, Math.min(3 + ragged, EAVE - top) + 0.5, SNOW));
     }
   }
-  // the top: a little rounded cap of bundled straw along the crest
-  const a = tops.findIndex((t) => t === TOP), b = n - a;
-  if (a >= 0 && b > a) out.push(rect(u, a, TOP - 1, b - a, 1.5, p.thatchDark).rounded(u * 0.75), rect(u, a + 1, TOP - 1, b - a - 2, 0.5, p.thatchLight));
-  if (ctx.winter && a >= 0) out.push(rect(u, a, TOP - 1.5, b - a, 1, SNOW).rounded(u * 0.5));
-  // under the eave: the shadow, the beam, the plastered face between the posts
-  out.push(rect(u, 0, EAVE + 1, cells, 1, p.rafter).opacity(0.6));
+  // the crest: a rounded roll of bundled straw along the top
+  const a = tops.findIndex((t) => t <= TOP), b = n - a;
+  if (a >= 0 && b > a) {
+    out.push(rect(u, a - 1, TOP - 1.5, b - a + 2, 2, p.thatchDark).rounded(u), rect(u, a, TOP - 1.5, b - a, 0.75, p.thatchLight).rounded(u * 0.4));
+    for (let x = a + 5; x < b - 2; x += 10) out.push(rect(u, x, TOP - 1.5, 0.5, 2, p.rope));
+    if (ctx.winter) out.push(rect(u, a - 1, TOP - 2, b - a + 2, 1, SNOW).rounded(u * 0.5));
+  }
+  // under the eave: the beam, the plastered face between the posts
   out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
   out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
   return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
