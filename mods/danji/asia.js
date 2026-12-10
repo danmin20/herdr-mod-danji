@@ -35,8 +35,9 @@ export function crownKapt(ctx) {
 export function crownApartment(ctx) {
   const { u, p } = ctx;
   const GEAR = 18, FENCE = 5, PARAPET = 4, FACE = 4, h = GEAR + PARAPET + FACE;
-  // The roof deck behind the fence, so the street never shows through it as if cars drove on the roof.
-  const out = [rect(u, 0, GEAR - FENCE, ctx.cells, FENCE, p.slab)];
+  // The whole roof stands under the street (nothing of it in front of the town band), on a deck of
+  // its own: no car ever drives over the stair house, the fence or the roof.
+  const out = [rect(u, 0, 0, ctx.cells, GEAR, p.slab), rect(u, 0, 0, ctx.cells, 1, p.slabShadow)];
   if (ctx.winter) out.push(rect(u, 0, GEAR - 1, ctx.cells, 1, SNOW));
   out.push(box(u, 6, 0, 36, GEAR).child(art(`art/apartment-roof-${gearTime(ctx)}.svg`).w(36 * u).h(GEAR * u)));
   if (ctx.winter) out.push(box(u, 6, 0, 36, GEAR).child(art("art/apartment-roof-snow.svg").w(36 * u).h(GEAR * u)));
@@ -46,7 +47,7 @@ export function crownApartment(ctx) {
   out.push(rect(u, 0, GEAR, ctx.cells, 1, p.coping), rect(u, 0, GEAR + 1, ctx.cells, PARAPET - 1, p.wall));
   out.push(band(ctx, GEAR + PARAPET, FACE, p.wall), ...bodyTexture(ctx, GEAR + PARAPET, FACE));
   out.push(...walls(ctx, GEAR + 1, h - GEAR - 1), band(ctx, h - 1, 1, p.wallLine));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (GEAR - FENCE) * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: 0 };
 }
 
 // A hipped tile roof seen from its long side: a ridge with raised ends, tile courses widening down to
