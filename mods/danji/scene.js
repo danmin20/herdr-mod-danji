@@ -556,7 +556,7 @@ export function createScene(cx, get) {
       els.push(treeView(season, u, 1, time).absolute().left(x * u).top((treeBottom - TREE_H) * u));
     }
 
-    // The cars are traffic(), drawn over the building's roof so no roof ever hides one.
+    // The cars are traffic(), drawn behind the building's roof.
 
     // A warm wash over everything at sunset.
     if (sky === "sunset") els.push(box(0, 0, wc, H, "#ff8a3c1c"));
@@ -564,8 +564,8 @@ export function createScene(cx, get) {
     return div().id("scene").relative().overflow_hidden().flex_none().w(width).h(height(u)).children(els);
   }
 
-  // The cars, far lane first, in a layer as big as the scene. The caller puts it over the building's
-  // roof (whatever of the roof stands in front of the street strip), so a car is never hidden. Each is
+  // The cars, far lane first, in a layer as big as the scene. The caller puts it behind the building's
+  // roof, so whatever of the roof stands in front of the street strip hides a passing car. Each is
   // drawn at its start, then sent to its end.
   function traffic(u, width) {
     const { sky } = want();

@@ -202,9 +202,11 @@ export default class Danji extends View {
     const parts = [
       div().relative().w(W).h(Math.max(0, sceneH - roof.overlap)).flex_none()
         .child(div().absolute().left(0).top(0).w(W).h(sceneH).child(this.scene.render(u, W))),
-      // The roof, with the traffic over it: a car on the street is never hidden by the roof.
-      div().relative().w(W).h(roof.height).flex_none().child(roof.el)
-        .child(div().absolute().left(0).top(-(sceneH - roof.overlap)).w(W).h(sceneH).child(this.scene.traffic(u, W))),
+      // The roof, with the traffic behind it: what of the roof stands in front of the street (a stair
+      // house, a water tank, a fence) hides a passing car.
+      div().relative().w(W).h(roof.height).flex_none()
+        .child(div().absolute().left(0).top(-(sceneH - roof.overlap)).w(W).h(sceneH).child(this.scene.traffic(u, W)))
+        .child(roof.el),
       officeFloor(ctx).el,
       ...busy.map((b, i) => this.floor(ctx, b.s, b.ag, false, i + 1).el),
     ];
