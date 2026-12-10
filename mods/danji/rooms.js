@@ -177,10 +177,10 @@ function floorStrip(ctx, y) {
 }
 
 // The window on the back wall, 17 x 12 cells at (x, y), with the town's sky in it (in the hanok, a
-// closed hanji lattice window instead).
+// closed hanji lattice window instead; Jeju's choga keeps the plain window onto the sky).
 function windowOnWall(ctx, x, y) {
   const { u, p, time } = ctx;
-  if (ctx.key === "hanok") {
+  if (ctx.key === "hanok" && ctx.town?.key !== "jeju") {
     const out = [rect(u, x, y, 17, 12, p.winFrame), rect(u, x + 1, y + 1, 15, 10, p.hanjiIn)];
     for (let bx = x + 2.5; bx < x + 16; bx += 2) out.push(rect(u, bx, y + 1, 0.5, 10, p.latticeIn));
     for (const by of [y + 2, y + 3, y + 5.5, y + 6.5, y + 9, y + 10]) out.push(rect(u, x + 1, by - 0.25, 15, 0.5, p.latticeIn));

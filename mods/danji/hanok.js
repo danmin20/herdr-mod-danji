@@ -45,11 +45,30 @@ function lattice(ctx, x, y, w, h, lit) {
   return out;
 }
 
+// Jeju's window: a small rough wooden frame with a salchang of upright slats, dark between them (warm
+// light between them after dark), a plank sill and a little straw awning over it.
+function salchang(ctx, x, y, w, h, lit) {
+  const { u, p } = ctx;
+  const W = Math.min(w, 12), H = Math.min(h, 11);
+  const ax = x + Math.round((w - W) / 2), ay = y + Math.max(0, Math.round((h - H) / 2) - 1);
+  const gap = night(ctx) && lit ? HANJI_LIT : "#2a221c";
+  const out = [rect(u, ax, ay, W, H, p.wood), rect(u, ax + 1, ay + 1, W - 2, H - 2, gap)];
+  for (let sx = ax + 1.5; sx < ax + W - 1.5; sx += 2) out.push(rect(u, sx, ay + 1, 1, H - 2, p.woodLight));
+  out.push(rect(u, ax + 1, ay + Math.round(H / 2), W - 2, 0.5, p.wood));
+  out.push(rect(u, ax - 1, ay + H, W + 2, 1, p.slab));
+  // the awning: a strip of thatch over the window, ragged at its edge
+  out.push(rect(u, ax - 2, ay - 2, W + 4, 2, p.thatch), rect(u, ax - 2, ay - 2, W + 4, 0.5, p.thatchLight), rect(u, ax - 2, ay - 0.5, W + 4, 0.5, p.thatchShade));
+  if (night(ctx) && lit) out.push(glow(u, ax - 1, ay - 1, W + 2, H + 2, HANJI_LIT, 0.12));
+  if (ctx.winter) out.push(rect(u, ax - 2, ay - 2.5, W + 4, 0.5, SNOW));
+  return out;
+}
+const win = (ctx, ...a) => (ctx.town?.key === "jeju" ? salchang : lattice)(ctx, ...a);
+
 // The street front beside a floor h cells tall whose room spans L..L + roomCells: a lattice window
 // between the facade's posts, over a low plastered panel.
 export function facadeHanok(ctx, h, { lit, L, roomCells }) {
   const x0 = facadeX(ctx);
-  return lattice(ctx, x0 + 2, L + 2, 12, roomCells - 6, lit);
+  return win(ctx, x0 + 2, L + 2, 12, roomCells - 6, lit);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -228,6 +247,41 @@ function jeongnang(ctx, gl, gr, y) {
   return out;
 }
 
+// Jeju's front door: a plain weathered plank door in a rough frame, its planks uneven with gaps,
+// a wooden bar latch across it and a straw rope loop for a handle (light through the gaps after dark).
+function plankDoor(ctx, cx) {
+  const { u, p } = ctx;
+  const dl = cx - 7, dr = cx + 7, top = 10;
+  const gap = night(ctx) ? HANJI_LIT : p.doorDark;
+  const out = [rect(u, dl - 1.5, top - 1.5, dr - dl + 3, LOBBY_H - top + 1.5, p.wood), rect(u, dl, top, dr - dl, LOBBY_H - top - 1, gap)];
+  const widths = [3, 2.5, 3.5, 2.5, 2.5];
+  let x = dl;
+  widths.forEach((w, i) => {
+    const t = top + (i % 2 ? 0.5 : 0);
+    out.push(rect(u, x, t, w - 0.5, LOBBY_H - 1 - t, i % 2 ? p.doorPlank : p.doorWood), rect(u, x, t, 0.5, LOBBY_H - 1 - t, p.woodLight).opacity(0.5));
+    x += w;
+  });
+  out.push(rect(u, dl - 0.5, top + 9, dr - dl + 1, 1.5, p.woodLight), rect(u, dl - 0.5, top + 10, dr - dl + 1, 0.5, p.doorDark));
+  out.push(rect(u, dr - 3.5, top + 12, 1.5, 2.5, p.rope).rounded(u * 0.6), rect(u, dr - 3, top + 12.5, 0.5, 1.5, gap));
+  if (night(ctx)) out.push(glow(u, dl - 2, top - 2, dr - dl + 4, LOBBY_H - top, HANJI_LIT, 0.08));
+  return out;
+}
+
+// The pungchae over Jeju's door: a straw mat awning propped out on two poles against sun and rain.
+function pungchae(ctx, cx) {
+  const { u, p } = ctx;
+  const a = cx - 13, b = cx + 13, out = [];
+  // the poles
+  for (const px of [a + 1, b - 2]) out.push(rect(u, px, 5, 1, LOBBY_H - 6, p.wood), rect(u, px, 5, 0.5, LOBBY_H - 6, p.woodLight));
+  // the mat: rows of straw sloping out, thicker at the outer edge, a ragged fringe
+  out.push(rect(u, a, 1.5, b - a, 1.5, p.thatchLight), rect(u, a - 0.5, 3, b - a + 1, 2, p.thatch), rect(u, a - 1, 5, b - a + 2, 1.5, p.thatchDark));
+  for (let x = a; x < b; x += 2) out.push(rect(u, x + 0.5, 1.5, 0.5, 4.5, p.thatchShade).opacity(0.45));
+  for (let x = a - 1; x < b + 1; x++) out.push(rect(u, x, 6.5, 1, (x * 7) % 3 === 0 ? 1 : 0.5, p.thatchShade));
+  out.push(rect(u, a, 3.5, b - a, 0.5, p.rope));
+  if (ctx.winter) out.push(rect(u, a, 1, b - a, 1, SNOW).rounded(u * 0.5));
+  return out;
+}
+
 // The lobby: wooden posts and a beam, lattice windows either side over a dressed stone base, the
 // gate in the middle under its own little tiled roof, the stone step before it; the jangdokdae with
 // its pots on the right and the dog house past it; the season's tree on the left.
@@ -238,8 +292,8 @@ export function lobbyHanok(ctx) {
   const back = [band(ctx, 0, LOBBY_H, p.wall), band(ctx, 0, 2, p.wood)];
   // Lattice windows either side of the gate (lit after dark).
   const lw = cx - 16 - (x0 + 4), rw = fx - 3 - (cx + 16);
-  if (lw >= 8) back.push(...lattice(ctx, x0 + 4, 8, lw, 17, true));
-  if (rw >= 8) back.push(...lattice(ctx, cx + 16, 8, rw, 17, true));
+  if (lw >= 8) back.push(...win(ctx, x0 + 4, 8, lw, 17, true));
+  if (rw >= 8) back.push(...win(ctx, cx + 16, 8, rw, 17, true));
   // The dressed stone base across the whole front, its courses staggered.
   const base = (a, b) => {
     const out = [rect(u, a, BASE, b - a, LOBBY_H - BASE, p.stone), rect(u, a, BASE, b - a, 1, p.stoneTop),
@@ -248,38 +302,45 @@ export function lobbyHanok(ctx) {
     return out;
   };
   back.push(...base(x0, fx));
-  // The gate: posts, a lintel, two plank leaves with rows of studs, ring pulls and the taegeuk.
-  const gl = cx - 11, gr = cx + 11;
-  back.push(rect(u, gl, 6, gr - gl, 28, p.doorDark), rect(u, gl, 6, 2, 28, p.wood), rect(u, gr - 2, 6, 2, 28, p.wood), rect(u, gl, 6, gr - gl, 2, p.wood));
-  for (const [a, b] of [[gl + 2, cx - 0.25], [cx + 0.25, gr - 2]]) {
-    back.push(rect(u, a, 8, b - a, 25, p.doorWood));
-    for (let px = a + 2.5; px < b - 0.5; px += 3) back.push(rect(u, px, 8, 0.5, 25, p.doorPlank));
-    for (const sy of [10, 21, 30]) {
-      back.push(rect(u, a, sy, b - a, 0.5, p.doorDark));
-      for (let sx = a + 1; sx < b - 0.5; sx += 2.5) back.push(rect(u, sx, sy - 0.5, 0.5, 0.5, p.stud));
+  const jeju = ctx.town?.key === "jeju";
+  if (jeju) back.push(...plankDoor(ctx, cx));
+  else {
+    // The gate: posts, a lintel, two plank leaves with rows of studs, ring pulls and the taegeuk.
+    const gl = cx - 11, gr = cx + 11;
+    back.push(rect(u, gl, 6, gr - gl, 28, p.doorDark), rect(u, gl, 6, 2, 28, p.wood), rect(u, gr - 2, 6, 2, 28, p.wood), rect(u, gl, 6, gr - gl, 2, p.wood));
+    for (const [a, b] of [[gl + 2, cx - 0.25], [cx + 0.25, gr - 2]]) {
+      back.push(rect(u, a, 8, b - a, 25, p.doorWood));
+      for (let px = a + 2.5; px < b - 0.5; px += 3) back.push(rect(u, px, 8, 0.5, 25, p.doorPlank));
+      for (const sy of [10, 21, 30]) {
+        back.push(rect(u, a, sy, b - a, 0.5, p.doorDark));
+        for (let sx = a + 1; sx < b - 0.5; sx += 2.5) back.push(rect(u, sx, sy - 0.5, 0.5, 0.5, p.stud));
+      }
     }
+    back.push(...pix(u, cx - 2, 12, [".RR.", "RRRB", "RBBB", ".BB."], { R: p.taeRed, B: p.taeBlue }));
+    back.push(rect(u, cx - 2.5, 19, 1, 1, p.stud), rect(u, cx + 1.5, 19, 1, 1, p.stud), rect(u, cx - 2.5, 20, 1, 1.5, p.doorDark).opacity(0.5),
+      rect(u, cx + 1.5, 20, 1, 1.5, p.doorDark).opacity(0.5));
+    back.push(rect(u, gl - 1, 33, gr - gl + 2, 1, p.stoneTop));
   }
-  if (ctx.town?.key !== "jeju") back.push(...pix(u, cx - 2, 12, [".RR.", "RRRB", "RBBB", ".BB."], { R: p.taeRed, B: p.taeBlue }));
-  back.push(rect(u, cx - 2.5, 19, 1, 1, p.stud), rect(u, cx + 1.5, 19, 1, 1, p.stud), rect(u, cx - 2.5, 20, 1, 1.5, p.doorDark).opacity(0.5),
-    rect(u, cx + 1.5, 20, 1, 1.5, p.doorDark).opacity(0.5));
-  back.push(rect(u, gl - 1, 33, gr - gl + 2, 1, p.stoneTop));
   // Over the walls: the stone base and a lattice window on the street front.
-  const wallsOver = [...base(0, x0), ...base(fx, ctx.cells), ...lattice(ctx, fx + 2, 8, 12, 17, true)];
+  const wallsOver = [...base(0, x0), ...base(fx, ctx.cells), ...win(ctx, fx + 2, 8, 12, 17, true)];
   // The gate's own roof: a short ridge, tile rows, eaves swept up at both ends, rafters under them.
   const front = [];
-  const ga = cx - 15, gb = cx + 15;
-  for (let x = ga; x < gb; x++) {
-    const d = Math.min(x - ga, gb - 1 - x);
-    const bottom = 6 - (d === 0 ? 2 : d === 1 ? 1 : 0), top = Math.max(2, bottom - 1 - d);
-    front.push(rect(u, x, top, 1, bottom - top, (x - ga) % 3 === 0 ? p.tileLine : (x - ga) % 3 === 1 ? p.tile : p.tileLight),
-      rect(u, x, bottom, 1, 1, p.tileDark));
-    if (ctx.winter) front.push(rect(u, x, top - 0.5, 1, 1, SNOW));
+  if (jeju) front.push(...pungchae(ctx, cx));
+  else {
+    const ga = cx - 15, gb = cx + 15;
+    for (let x = ga; x < gb; x++) {
+      const d = Math.min(x - ga, gb - 1 - x);
+      const bottom = 6 - (d === 0 ? 2 : d === 1 ? 1 : 0), top = Math.max(2, bottom - 1 - d);
+      front.push(rect(u, x, top, 1, bottom - top, (x - ga) % 3 === 0 ? p.tileLine : (x - ga) % 3 === 1 ? p.tile : p.tileLight),
+        rect(u, x, bottom, 1, 1, p.tileDark));
+      if (ctx.winter) front.push(rect(u, x, top - 0.5, 1, 1, SNOW));
+    }
+    front.push(rect(u, cx - 10, 0, 20, 2, p.ridge), rect(u, cx - 10, 0, 20, 0.5, p.ridgeTop), rect(u, cx - 11, 0, 2, 2.5, p.ridge), rect(u, cx + 9, 0, 2, 2.5, p.ridge));
+    front.push(rect(u, ga + 2, 7, gb - ga - 4, 1, p.rafter));
+    for (let x = ga + 2.5; x < gb - 2; x += 2) front.push(rect(u, x, 7, 1, 1, p.rafterEnd));
+    if (ctx.winter) front.push(rect(u, cx - 10, 0, 20, 0.5, SNOW));
+    if (dark) front.push(glow(u, cx - 4, 7, 8, 6, HANJI_LIT, 0.2), rect(u, cx - 1, 8, 2, 2.5, HANJI_LIT));
   }
-  front.push(rect(u, cx - 10, 0, 20, 2, p.ridge), rect(u, cx - 10, 0, 20, 0.5, p.ridgeTop), rect(u, cx - 11, 0, 2, 2.5, p.ridge), rect(u, cx + 9, 0, 2, 2.5, p.ridge));
-  front.push(rect(u, ga + 2, 7, gb - ga - 4, 1, p.rafter));
-  for (let x = ga + 2.5; x < gb - 2; x += 2) front.push(rect(u, x, 7, 1, 1, p.rafterEnd));
-  if (ctx.winter) front.push(rect(u, cx - 10, 0, 20, 0.5, SNOW));
-  if (dark) front.push(glow(u, cx - 4, 7, 8, 6, HANJI_LIT, 0.2), rect(u, cx - 1, 8, 2, 2.5, HANJI_LIT));
   // The stone step before the gate, a pair of white rubber shoes on it (bare in winter: snow).
   front.push(rect(u, cx - 8, LOBBY_H - 1, 16, 3, p.stone), rect(u, cx - 8, LOBBY_H - 1, 16, 1, p.stoneTop), rect(u, cx - 8, LOBBY_H + 1.5, 16, 0.5, p.stoneLine));
   if (ctx.winter) front.push(rect(u, cx - 8, LOBBY_H - 1.5, 16, 1, SNOW));
