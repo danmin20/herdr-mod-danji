@@ -796,18 +796,26 @@ function olleStrip(box, wc, g, season, night) {
   const stone = d("#4a4950"), stoneHi = d("#66656c"), stoneDk = d("#2f2e34");
   const lane = winter ? (night ? "#aab4c6" : "#e6e9ec") : d("#b59a72");
   const gravel = winter ? (night ? "#929bb0" : "#cfd3d8") : d("#97805c");
-  const grass = winter ? (night ? "#b6c0d2" : "#eef3f8") : d(season === "autumn" ? "#8f9a4a" : "#5f9a48");
+  const grass = winter ? (night ? "#b6c0d2" : "#eef3f8") : d(season === "autumn" ? "#8f9a4a" : "#6fa850");
   const leaf = d("#2f6a37"), leafHi = d("#3f7d3c");
   const dot = { spring: d("#fbf7ee", 0.3), summer: d("#9cb848"), autumn: d("#f08a24", 0.3), winter: d("#f08a24", 0.3) }[season];
   const snow = night ? "#c3cde0" : SNOW;
   const els = [];
-  // the orchard behind the far wall: dark rounded rows of trees with their fruit or flowers
+  // the orchard behind the far wall: a row of little round tangerine trees on short trunks, hung with
+  // fruit (bright orange in autumn and winter, a few snowflakes on top; white flowers in spring;
+  // small green fruit in summer)
   els.push(box(0, g + 1, wc, 4, grass));
-  for (let x = 0; x < wc; x += 6) {
-    els.push(box(x, g + 1, 5, 3, leaf), box(x + 1, g + 1, 3, 1, leafHi));
-    if (winter) els.push(box(x, g + 1, 5, 1, snow));
-    els.push(box(x + 1 + (hash(x, 3) % 3), g + 2, 1, 1, dot));
-    if (hash(x, 4) % 2) els.push(box(x + 3, g + 3, 1, 1, dot));
+  const fruitHi = d("#ffc46a", 0.3), trunk = d("#5e4230");
+  for (let x = 1; x < wc; x += 7) {
+    els.push(box(x + 1, g + 1, 4, 1, leaf), box(x, g + 2, 6, 2, leaf), box(x + 1, g + 1, 2, 1, leafHi), box(x + 1, g + 2, 1, 1, leafHi),
+      box(x + 2.5, g + 4, 1, 1, trunk));
+    const spots = [[x + 3, g + 1], [x + 1, g + 2], [x + 4, g + 2], [x + 2, g + 3], [x + 5, g + 3], [x + 3, g + 3]];
+    spots.forEach(([fx, fy], k) => {
+      if (season === "summer" && k % 2) return;
+      els.push(box(fx, fy, 1, 1, dot));
+      if ((season === "autumn" || season === "winter") && k % 3 === 0) els.push(box(fx, fy, 0.5, 0.5, fruitHi));
+    });
+    if (winter) els.push(box(x + 1, g + 1, 2, 0.5, snow), box(x + 4, g + 1.5, 1, 0.5, snow));
   }
   // a batdam: two courses of rounded stones, staggered, a gap of light here and there
   const wall = (y, seed) => {
