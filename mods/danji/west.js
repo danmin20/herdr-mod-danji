@@ -158,33 +158,36 @@ export function crownTerrace(ctx) {
 const PHONE_RED = "#c62a22", PHONE_DARK = "#8a1712", PHONE_HI = "#e2553f", PHONE_CROWN = "#f0c24a",
   PHONE_SIGN = "#efeadb", PHONE_SIGN_LIT = "#fff4cf", PHONE_TEXT = "#2b2622", PHONE_PANE = "#a9c3d2",
   PHONE_PANE_HI = "#d6e6ee", PHONE_PANE_LIT = "#ffd88a", PHONE_HANDLE = "#2b2622";
-const PHONE_W = 8, PHONE_H = 20;
+// Drawn on an 8 x 20 grid, scaled by PHONE_S: a K6 stands a little taller than the door.
+const PHONE_S = 1.4, PHONE_W = 8 * PHONE_S, PHONE_H = 20 * PHONE_S;
 function phoneBox(ctx, x) {
   const { u } = ctx, night = ctx.time === "night";
   const tone = (c) => (night ? mix(c, "#1f2740", 0.35) : ctx.time === "sunset" ? mix(c, "#ffae72", 0.14) : c);
   const red = tone(PHONE_RED), dark = tone(PHONE_DARK), hi = tone(PHONE_HI);
-  const y = LOBBY_H + 1 - PHONE_H, out = [];
-  if (night) out.push(glow(u, x - 2, y + 4, PHONE_W + 4, PHONE_H - 6, PHONE_PANE_LIT, 0.2));
+  const y0 = LOBBY_H + 1 - PHONE_H, out = [];
+  // rect on the design grid: (dx, dy) from the box's corner, w x h, all times PHONE_S.
+  const r = (dx, dy, w, h, c) => rect(u, x + dx * PHONE_S, y0 + dy * PHONE_S, w * PHONE_S, h * PHONE_S, c);
+  if (night) out.push(glow(u, x - 2, y0 + 4 * PHONE_S, PHONE_W + 4, PHONE_H - 6 * PHONE_S, PHONE_PANE_LIT, 0.2));
   // The dome and its pediment with the crown, the cornice's shadow.
-  out.push(rect(u, x + 2, y, 4, 1, red), rect(u, x + 1, y + 1, 6, 1, red), rect(u, x, y + 2, PHONE_W, 1.5, red),
-    rect(u, x + 6, y + 1, 1, 1, dark), rect(u, x + 7, y + 2, 1, 1.5, dark), rect(u, x + 2, y + 0.5, 1, 0.5, hi),
-    rect(u, x + 3.5, y + 2, 1, 1, tone(PHONE_CROWN)), rect(u, x - 0.5, y + 3.5, PHONE_W + 1, 1, dark));
+  out.push(r(2, 0, 4, 1, red), r(1, 1, 6, 1, red), r(0, 2, 8, 1.5, red),
+    r(6, 1, 1, 1, dark), r(7, 2, 1, 1.5, dark), r(2, 0.5, 1, 0.5, hi),
+    r(3.5, 2, 1, 1, tone(PHONE_CROWN)), r(-0.5, 3.5, 8 + 1, 1, dark));
   // The TELEPHONE strip: a light band with dark letters.
-  out.push(rect(u, x, y + 4.5, PHONE_W, 1.5, red), rect(u, x + 0.5, y + 4.75, PHONE_W - 1, 1, night ? PHONE_SIGN_LIT : tone(PHONE_SIGN)));
-  for (let i = 0; i < 6; i++) out.push(rect(u, x + 1 + i, y + 5, 0.5, 0.5, PHONE_TEXT));
+  out.push(r(0, 4.5, 8, 1.5, red), r(0.5, 4.75, 8 - 1, 1, night ? PHONE_SIGN_LIT : tone(PHONE_SIGN)));
+  for (let i = 0; i < 6; i++) out.push(r(1 + i, 5, 0.5, 0.5, PHONE_TEXT));
   // The body: the frame, three columns of small panes in six rows, the handle, the right side in shade.
-  out.push(rect(u, x, y + 6, PHONE_W, PHONE_H - 8, red), rect(u, x, y + 6, 0.5, PHONE_H - 8, hi), rect(u, x + 7, y + 6, 1, PHONE_H - 6, dark));
+  out.push(r(0, 6, 8, 20 - 8, red), r(0, 6, 0.5, 20 - 8, hi), r(7, 6, 1, 20 - 6, dark));
   const pane = night ? PHONE_PANE_LIT : tone(PHONE_PANE);
-  for (let r = 0; r < 6; r++) {
-    for (let c = 0; c < 3; c++) out.push(rect(u, x + 1 + c * 2, y + 6.5 + r * 2, 1.5, 1.5, pane));
+  for (let row = 0; row < 6; row++) {
+    for (let c = 0; c < 3; c++) out.push(r(1 + c * 2, 6.5 + row * 2, 1.5, 1.5, pane));
   }
-  if (!night) out.push(rect(u, x + 1, y + 6.5, 0.5, 1.5, tone(PHONE_PANE_HI)), rect(u, x + 3, y + 8.5, 0.5, 1.5, tone(PHONE_PANE_HI)));
-  out.push(rect(u, x + 6.5, y + 11, 0.5, 2.5, PHONE_HANDLE));
+  if (!night) out.push(r(1, 6.5, 0.5, 1.5, tone(PHONE_PANE_HI)), r(3, 8.5, 0.5, 1.5, tone(PHONE_PANE_HI)));
+  out.push(r(6.5, 11, 0.5, 2.5, PHONE_HANDLE));
   // The plinth.
-  out.push(rect(u, x - 0.5, y + PHONE_H - 2, PHONE_W + 1, 2, red), rect(u, x + 6.5, y + PHONE_H - 2, 1.5, 2, dark),
-    rect(u, x - 0.5, y + PHONE_H - 2, PHONE_W + 1, 0.5, dark));
-  if (ctx.winter) out.push(rect(u, x + 2, y - 1.5, 4, 1, SNOW), rect(u, x + 1.5, y - 0.75, 5, 1.25, SNOW), rect(u, x + 0.5, y + 0.25, 1.5, 1, SNOW), rect(u, x + 6, y + 0.25, 1.5, 1, SNOW),
-    rect(u, x - 0.5, y + 3, 1.5, 0.5, SNOW), rect(u, x + 7, y + 3, 1.5, 0.5, SNOW));
+  out.push(r(-0.5, 20 - 2, 8 + 1, 2, red), r(6.5, 20 - 2, 1.5, 2, dark),
+    r(-0.5, 20 - 2, 8 + 1, 0.5, dark));
+  if (ctx.winter) out.push(r(2, -1.5, 4, 1, SNOW), r(1.5, -0.75, 5, 1.25, SNOW), r(0.5, 0.25, 1.5, 1, SNOW), r(6, 0.25, 1.5, 1, SNOW),
+    r(-0.5, 3, 1.5, 0.5, SNOW), r(7, 3, 1.5, 0.5, SNOW));
   return out;
 }
 
