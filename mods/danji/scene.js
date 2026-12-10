@@ -170,7 +170,9 @@ function paint(rects, pal, cell, flipWidth = 0) {
     if (!c) continue;
     const x = flipWidth ? flipWidth - x0 - w : x0;
     const l = Math.round(x * cell), t = Math.round(y0 * cell);
-    els.push(div().absolute().left(l).top(t).w(Math.round((x + w) * cell) - l).h(Math.round((y0 + h) * cell) - t).bg(c));
+    // Half a px over into the next cells, so no seam of what's behind shows between two runs when the
+    // picture sits off the pixel grid (the cells drawn after cover the overlap).
+    els.push(div().absolute().left(l).top(t).w(Math.round((x + w) * cell) - l + 0.5).h(Math.round((y0 + h) * cell) - t + 0.5).bg(c));
   }
   return els;
 }
@@ -367,7 +369,7 @@ export function createScene(cx, get) {
     const town = townOf(w.town);
     return { town, sky: skyNow(w.sky ?? "auto", town), season: seasonNow(w.season ?? "auto") };
   }
-  const lanesOf = (town) => (town.street === "fields" ? ["farm"] : ["far", "near"]);
+  const lanesOf = (town) => (town.street === "fields" || town.street === "olle" ? ["farm"] : ["far", "near"]);
 
   function newCar(town, lane, season) {
     const r = Math.random();
@@ -547,14 +549,15 @@ export function createScene(cx, get) {
     const snowNight = "#c3cde0";
     const ground = winter ? (night ? snowNight : SNOW) : (town.ground?.[time] ?? (night ? "#3a4436" : "#8a9a6a"));
     els.push(box(0, g, wc, STREET_H, ground));
-    const fields = town.street === "fields";
-    if (fields) els.push(...fieldStrip(box, wc, g, season, night, ground));
+    const fields = town.street === "fields" || town.street === "olle";
+    if (town.street === "olle") els.push(...olleStrip(box, wc, g, season, night));
+    else if (fields) els.push(...fieldStrip(box, wc, g, season, night, ground));
     else els.push(...roadStrip(box, wc, g, season, night, town.keepLeft));
 
     // Four street trees along the back of the strip.
     const treeBottom = fields ? g + 1 : g + 3;
     for (const x of treeSpots(town, wc)) {
-      els.push(treeView(season, u, 1, time).absolute().left(x * u).top((treeBottom - TREE_H) * u));
+      els.push(treeView(season, u, 1, time).absolute().left(Math.round(x * u)).top(Math.round((treeBottom - TREE_H) * u)));
     }
 
     // The cars are traffic(), drawn behind the building's roof.
@@ -780,6 +783,51 @@ function roadStrip(box, wc, g, season, night, keepLeft) {
       els.push(box(x + 4, g + 12, 2 + (hash(x, 9) % 4), 1, pile));
     }
   }
+  return els;
+}
+
+// Jeju's olle: a narrow lane of packed earth and gravel between two batdam, the island's walls of
+// loose black basalt (rounded stones, light between some of them); over the far wall the tangerine
+// orchard's rows (in flower in spring, green in summer, hung with fruit in autumn and winter), grass
+// under the near one. Snow on the wall tops and the fields in winter.
+function olleStrip(box, wc, g, season, night) {
+  const winter = season === "winter";
+  const d = (c, k = 0.45) => dim(c, night, k);
+  const stone = d("#4a4950"), stoneHi = d("#66656c"), stoneDk = d("#2f2e34");
+  const lane = winter ? (night ? "#aab4c6" : "#e6e9ec") : d("#b59a72");
+  const gravel = winter ? (night ? "#929bb0" : "#cfd3d8") : d("#97805c");
+  const grass = winter ? (night ? "#b6c0d2" : "#eef3f8") : d(season === "autumn" ? "#8f9a4a" : "#5f9a48");
+  const leaf = d("#2f6a37"), leafHi = d("#3f7d3c");
+  const dot = { spring: d("#fbf7ee", 0.3), summer: d("#9cb848"), autumn: d("#f08a24", 0.3), winter: d("#f08a24", 0.3) }[season];
+  const snow = night ? "#c3cde0" : SNOW;
+  const els = [];
+  // the orchard behind the far wall: dark rounded rows of trees with their fruit or flowers
+  els.push(box(0, g + 1, wc, 4, grass));
+  for (let x = 0; x < wc; x += 6) {
+    els.push(box(x, g + 1, 5, 3, leaf), box(x + 1, g + 1, 3, 1, leafHi));
+    if (winter) els.push(box(x, g + 1, 5, 1, snow));
+    els.push(box(x + 1 + (hash(x, 3) % 3), g + 2, 1, 1, dot));
+    if (hash(x, 4) % 2) els.push(box(x + 3, g + 3, 1, 1, dot));
+  }
+  // a batdam: two courses of rounded stones, staggered, a gap of light here and there
+  const wall = (y, seed) => {
+    els.push(box(0, y, wc, 2, stoneDk));
+    for (let r = 0; r < 2; r++) {
+      for (let x = -(r * 2) - (hash(seed, r) % 3); x < wc; ) {
+        const w = 2 + (hash(x, seed + r) % 3);
+        els.push(box(x, y + r, w - 0.5, 1, stone));
+        if (hash(x, seed + r + 7) % 3 === 0) els.push(box(x, y + r, Math.min(1.5, w - 0.5), 0.5, stoneHi));
+        x += w;
+      }
+    }
+    if (winter) for (let x = 0; x < wc; x += 3) els.push(box(x, y - 0.5, 2 + (hash(x, seed) % 2), 0.5, snow));
+  };
+  wall(g + 5, 11);
+  // the lane: packed earth with gravel along its edges and a worn middle
+  els.push(box(0, g + 7, wc, 3, lane));
+  for (let x = 1; x < wc; x += 3) els.push(box(x + (hash(x, 5) % 2), g + 7 + (hash(x, 6) % 2) * 2, 1, 1, gravel));
+  wall(g + 10, 23);
+  els.push(box(0, g + 12, wc, 2, grass));
   return els;
 }
 

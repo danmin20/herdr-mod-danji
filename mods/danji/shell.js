@@ -146,5 +146,5 @@ export function tree(ctx, { side, x }) {
   const holder = side === "left"
     ? div().absolute().left(0).w(x * u).flex().flex_row().items_end().justify_end()
     : div().absolute().left(x * u).w(ctx.W - x * u).flex().flex_row().items_end().justify_start();
-  return holder.top((LOBBY_H + 1 - H) * u).h(H * u).child(treeView(ctx.season, u, 2, ctx.time === "night" ? "night" : "day"));
+  return holder.top(Math.round((LOBBY_H + 1 - H) * u)).h(H * u).child(treeView(ctx.season, u, 2, ctx.time === "night" ? "night" : "day"));
 }
