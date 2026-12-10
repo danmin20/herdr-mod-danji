@@ -1,0 +1,66 @@
+{
+  "place": "none",
+  "title": "Secretary",
+  "palette": [
+    {
+      "title": "Secretary: chat",
+      "command": "assistant.chat",
+      "words": "assistant secretary 비서 대화"
+    },
+    {
+      "title": "Secretary: notes and care",
+      "command": "assistant.card",
+      "words": "secretary assistant notes 비서 알림 메뉴"
+    },
+    {
+      "title": "Secretary: morning briefing",
+      "command": "assistant.brief",
+      "words": "secretary assistant brief 브리핑"
+    },
+    {
+      "title": "Secretary: check now",
+      "command": "assistant.check",
+      "words": "secretary assistant check 알림 확인"
+    },
+    {
+      "title": "Secretary: give rice",
+      "command": "assistant.feed-rice",
+      "words": "secretary assistant feed rice 비서 밥 먹이기 돌보기"
+    },
+    {
+      "title": "Secretary: give coffee",
+      "command": "assistant.feed-coffee",
+      "words": "secretary assistant feed coffee 비서 커피 돌보기"
+    },
+    {
+      "title": "Secretary: give a snack",
+      "command": "assistant.feed-snack",
+      "words": "secretary assistant feed snack 비서 간식 돌보기"
+    },
+    {
+      "title": "Secretary: pat",
+      "command": "assistant.pat",
+      "words": "secretary assistant pat 비서 쓰다듬기 돌보기"
+    },
+    {
+      "title": "Secretary: sleep / wake up",
+      "command": "assistant.sleep",
+      "words": "secretary assistant sleep wake 비서 재우기 깨우기 돌보기"
+    },
+    {
+      "title": "Secretary: go to bed / get up",
+      "command": "assistant.bed",
+      "words": "secretary assistant bed sleep wake 비서 침대 잠 자기 일어나기 사무실"
+    },
+    {
+      "title": "Secretary: work at the desk",
+      "command": "assistant.desk",
+      "words": "secretary assistant desk work 비서 책상 일하기 업무 사무실"
+    },
+    {
+      "title": "Secretary: eat at the table",
+      "command": "assistant.table",
+      "words": "secretary assistant table eat meal 비서 식탁 밥 먹기 식사 사무실"
+    }
+  ]
+}

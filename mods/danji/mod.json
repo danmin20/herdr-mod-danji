@@ -1,0 +1,36 @@
+{
+  "place": "none",
+  "title": "Danji",
+  "palette": [
+    {
+      "title": "Danji: Next town",
+      "command": "danji.next-town",
+      "group": "Danji",
+      "words": "building city"
+    },
+    {
+      "title": "Danji: Next sky",
+      "command": "danji.next-sky",
+      "group": "Danji",
+      "words": "day sunset night"
+    },
+    {
+      "title": "Danji: Next season",
+      "command": "danji.next-season",
+      "group": "Danji",
+      "words": "spring summer autumn winter"
+    },
+    {
+      "title": "Danji: Show or hide empty floors",
+      "command": "danji.toggle-empty",
+      "group": "Danji",
+      "words": "empty floors"
+    },
+    {
+      "title": "Danji: Town, sky and season",
+      "command": "danji.menu",
+      "group": "Danji",
+      "words": "menu choices"
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+// The town band above the building: a stepped sky, the sun or the moon, clouds by day, the town's
+// skyline, and a street strip under it (a road with traffic, or rice fields with a farm truck or a
+// tractor) with four street trees. Winter lays snow on the ground and the trees.
+//
+// Everything moves natively. The clouds are `loop`s. A car is a `transition` on one fresh element
+// per lap: drawn at its start, then given its end. One task starts laps and checks the sky once a
+// minute; it sleeps while the window is hidden.
+//
+// The stars and the sun or the moon sit on a layer of their own (a nested view) that drifts at a
+// share of the sidebar's scroll, as a far sky would: scrolling down, they sink behind the skyline
+// slower than the building leaves. Only that layer is redrawn while the sidebar scrolls.
+import { View, div, image } from "gpui-kit";
+import { window as appWindow, checking } from "herdr";
+import { MOD } from "./mod-name.js";
+import { TOWN_H, TOWNS, partFile, CLOUD, SUN, MOON } from "./towns.js";
+
+export const SKIES = [
+  { key: "auto", title: "Auto" },
+  { key: "day", title: "Day" },
+  { key: "sunset", title: "Sunset" },
+  { key: "night", title: "Night" },
+];
+export const SEASONS = [
+  { key: "auto", title: "Auto" },
+  { key: "spring", title: "Spring" },
+  { key: "summer", title: "Summer" },
+  { key: "autumn", title: "Autumn" },
+  { key: "winter", title: "Winter" },
+];
+export const SNOW = "#f4f8fc";
+
+const STREET_H = 14;          // cells under the ground line
+// How far a tiled roof (minka, hanok) may stand in front of the fields strip: its ridge stays under
+// the farm lane, so a truck or a tractor never drives over the roof.
+export const FIELD_ROOF = 4;
+const CHECK_EVERY = 60000;    // ms between sky checks
+const GLOW = 40 * 60000;      // the sunset sky lasts this long either side of sunrise and sunset
+const NIGHT_TINT = "#161c38";
+const DEFAULT_CARS = ["#e8ecf0", "#3f72b4", "#c9473b", "#454b55"];
+
+// ---------------------------------------------------------------- colors
+
+function rgb(c) {
+  let h = String(c).replace("#", "");
+  if (h.length < 6) h = h.split("").map((d) => d + d).join("");
+  const n = parseInt(h.slice(0, 6), 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const two = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+function mix(a, b, t) {
+  const x = rgb(a), y = rgb(b);
+  return "#" + x.map((v, i) => two(v + (y[i] - v) * t)).join("");
+}
+const fade = (c, a) => "#" + rgb(c).map(two).join("") + two(a * 255);
+const dim = (c, night, t = 0.42) => (night ? mix(c, NIGHT_TINT, t) : c);
+function hue(c) {
+  const [r, g, b] = rgb(c).map((v) => v / 255);
+  const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+  if (d < 0.12) return { h: 0, s: 0, l: (hi + lo) / 2 };
+  const h = hi === r ? ((g - b) / d) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: d / (1 - Math.abs(hi + lo - 1) || 1), l: (hi + lo) / 2 };
+}
+const isYellow = (c) => { const k = hue(c); return k.s > 0.5 && k.h > 38 && k.h < 62; };
+const isRed = (c) => { const k = hue(c); return k.s > 0.45 && (k.h < 14 || k.h > 345); };
+const isDark = (c) => hue(c).l < 0.22;
+
+// A small stable hash, for placing things the same way on every render.
+function hash(a, b = 0) {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+// ---------------------------------------------------------------- sun and seasons
+
+const RAD = Math.PI / 180;
+
+// Sunrise and sunset (ms, UTC) on the town's local day that holds `now`, after NOAA's solar
+// calculator: the sun's declination and the equation of time at that day's noon, and the hour
+// angle at which the sun's centre sits 0.833 degrees below the horizon.
+function sunEvents(lat, lon, now) {
+  const day = Math.floor((now + (lon / 15) * 3600000) / 86400000) * 86400000;
+  let noon = day + (720 - 4 * lon) * 60000;
+  let out = { rise: null, set: null, polar: null };
+  for (let pass = 0; pass < 2; pass++) {
+    const T = (noon / 86400000 + 2440587.5 - 2451545) / 36525;
+    const L0 = (((280.46646 + T * (36000.76983 + T * 0.0003032)) % 360) + 360) % 360;
+    const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    const C = Math.sin(M * RAD) * (1.914602 - T * (0.004817 + 0.000014 * T))
+      + Math.sin(2 * M * RAD) * (0.019993 - 0.000101 * T) + Math.sin(3 * M * RAD) * 0.000289;
+    const omega = 125.04 - 1934.136 * T;
+    const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * RAD);
+    const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+    const eps = eps0 + 0.00256 * Math.cos(omega * RAD);
+    const decl = Math.asin(Math.sin(eps * RAD) * Math.sin(lambda * RAD));
+    const y = Math.tan((eps * RAD) / 2) ** 2;
+    const eqTime = (4 / RAD) * (y * Math.sin(2 * L0 * RAD) - 2 * e * Math.sin(M * RAD)
+      + 4 * e * y * Math.sin(M * RAD) * Math.cos(2 * L0 * RAD)
+      - 0.5 * y * y * Math.sin(4 * L0 * RAD) - 1.25 * e * e * Math.sin(2 * M * RAD));
+    noon = day + (720 - 4 * lon - eqTime) * 60000;
+    const cosH = Math.cos(90.833 * RAD) / (Math.cos(lat * RAD) * Math.cos(decl))
+      - Math.tan(lat * RAD) * Math.tan(decl);
+    if (cosH > 1) out = { rise: null, set: null, polar: "night" };
+    else if (cosH < -1) out = { rise: null, set: null, polar: "day" };
+    else {
+      const minutes = (Math.acos(cosH) / RAD) * 4;
+      out = { rise: noon - minutes * 60000, set: noon + minutes * 60000, polar: null };
+    }
+  }
+  return out;
+}
+
+const townOf = (key) => TOWNS.find((t) => t.key === key) ?? TOWNS[0];
+const SEASON_KEYS = ["spring", "summer", "autumn", "winter"];
+
+export function seasonNow(choice, date = new Date()) {
+  if (SEASON_KEYS.includes(choice)) return choice;
+  const m = (date instanceof Date ? date : new Date(date)).getMonth();
+  return m >= 2 && m <= 4 ? "spring" : m >= 5 && m <= 7 ? "summer" : m >= 8 && m <= 10 ? "autumn" : "winter";
+}
+
+export function skyNow(choice, townKey, now = Date.now()) {
+  if (choice === "day" || choice === "sunset" || choice === "night") return choice;
+  const town = townKey && typeof townKey === "object" ? townKey : townOf(townKey);
+  const [lat, lon] = town?.place ?? [37.57, 126.98];
+  const s = sunEvents(lat, lon, now);
+  if (s.polar) return s.polar;
+  if (Math.abs(now - s.rise) <= GLOW || Math.abs(now - s.set) <= GLOW) return "sunset";
+  return now > s.rise && now < s.set ? "day" : "night";
+}
+
+// ---------------------------------------------------------------- pixel art
+
+// Rows of characters become rectangles: runs along a row, merged down while they repeat.
+const rectCache = new Map();
+function rectsOf(rows) {
+  const key = rows.join("\n");
+  if (rectCache.has(key)) return rectCache.get(key);
+  const out = [];
+  let open = [];
+  rows.forEach((row, y) => {
+    const next = [];
+    for (let x = 0; x < row.length;) {
+      const ch = row[x];
+      let end = x + 1;
+      while (end < row.length && row[end] === ch) end++;
+      if (ch !== "." && ch !== " ") {
+        const prev = open.find((r) => r.x === x && r.w === end - x && r.ch === ch);
+        if (prev) { prev.rect[3]++; next.push(prev); }
+        else {
+          const rect = [x, y, end - x, 1, ch];
+          out.push(rect);
+          next.push({ x, w: end - x, ch, rect });
+        }
+      }
+      x = end;
+    }
+    open = next;
+  });
+  rectCache.set(key, out);
+  return out;
+}
+
+// Paints rectangles in cells of `cell` px. Edges are rounded to whole px so neighbours never gap.
+function paint(rects, pal, cell, flipWidth = 0) {
+  const els = [];
+  for (const [x0, y0, w, h, ch] of rects) {
+    const c = pal[ch];
+    if (!c) continue;
+    const x = flipWidth ? flipWidth - x0 - w : x0;
+    const l = Math.round(x * cell), t = Math.round(y0 * cell);
+    els.push(div().absolute().left(l).top(t).w(Math.round((x + w) * cell) - l).h(Math.round((y0 + h) * cell) - t).bg(c));
+  }
+  return els;
+}
+
+// ---------------------------------------------------------------- trees
+
+const TREE_W = 13, TREE_H = 15;
+const LEAFY = [
+  "....bbbbb....",
+  "..bbbbbbabb..",
+  ".bbbbaaaaaac.",
+  ".bbaaaabaaac.",
+  "bbaaaabbaaacc",
+  "baacaaaaaaacc",
+  "aacccaaaacacc",
+  "aaaaaaaaccccc",
+  ".aaaaacaacccc",
+  "..cccaaacccc.",
+  "....cctTcc...",
+  "......tT.....",
+  "......tT.....",
+  "......tT.....",
+  ".....ttTT....",
+];
+const BARE = [
+  "....s.sss....",
+  "..ssusu.uss..",
+  ".su.s.t.s.us.",
+  ".u.t.utu.t.u.",
+  "su.ut.t.tu.us",
+  "u.u.tut.t.u.u",
+  ".u.u.tt.tu.u.",
+  "..u.u.ttu.u..",
+  "....u.tT.u...",
+  "......tT.....",
+  "......tT.....",
+  "......tT.....",
+  "......tT.....",
+  "......tT.....",
+  "....vvtTTvv..",
+];
+// Extra cells per season, drawn over the crown: [x, y, color key].
+const TREE_SPOTS = {
+  spring: [[3, 2, "d"], [8, 4, "d"], [5, 6, "d"], [10, 3, "w"], [2, 5, "w"], [7, 8, "d"], [9, 6, "w"],
+    [1, 12, "p"], [11, 11, "p"], [3, 14, "p"], [10, 14, "p"]],
+  summer: [],
+  autumn: [[4, 3, "r"], [9, 5, "r"], [2, 7, "r"], [6, 8, "y"], [8, 2, "y"], [3, 5, "y"], [10, 7, "r"],
+    [2, 14, "o"], [10, 14, "r"], [11, 13, "y"]],
+  winter: [],
+};
+const TREE_COLORS = {
+  spring: { b: "#fde3ec", a: "#f6b6cd", c: "#e48dae", d: "#ee7fa6", w: "#fff7fa", p: "#f6b6cd", t: "#77503d", T: "#5c3b2d" },
+  summer: { b: "#93d26a", a: "#5eae4d", c: "#3c8441", t: "#86593b", T: "#674330" },
+  autumn: { b: "#f6cd4d", a: "#ee9533", c: "#cf4f2f", r: "#c83a2c", y: "#f8dc6a", o: "#ee9533", t: "#7b553c", T: "#5f412f" },
+  winter: { s: SNOW, v: "#dbe4ee", u: "#6f564670", t: "#6f5646", T: "#54402f" },
+};
+function treeArt(season) {
+  const rows = season === "winter" ? BARE : LEAFY;
+  const grid = rows.map((r) => r.split(""));
+  for (const [x, y, k] of TREE_SPOTS[season] ?? []) grid[y][x] = k;
+  return rectsOf(grid.map((r) => r.join("")));
+}
+function treePalette(season, night) {
+  const pal = { ...TREE_COLORS[season] };
+  for (const k in pal) {
+    const c = dim(pal[k].slice(0, 7), night, k === "s" || k === "v" ? 0.3 : 0.5);
+    pal[k] = pal[k].length > 7 ? c + pal[k].slice(7) : c;
+  }
+  return pal;
+}
+
+/** A free-standing seasonal tree, 13x15 cells at size 1. `time` "night" darkens it. */
+export function treeView(season, u, size = 1, time = "day") {
+  const s = seasonNow(season);
+  const cell = u * size;
+  return div().relative().flex_none().w(Math.round(TREE_W * cell)).h(Math.round(TREE_H * cell))
+    .children(paint(treeArt(s), treePalette(s, time === "night"), cell));
+}
+
+// ---------------------------------------------------------------- vehicles
+
+// Side views facing right. B body, L lighter body, D darker body, W glass, E dark glass, K tyre,
+// H hub, G trim, Y headlight, R tail light, S taxi sign, A amber cab light, C cream band, Q cargo.
+const VEHICLES = {
+  sedan: { speed: 19, light: 3, rows: [
+    "....BBBBBB....",
+    "...BWWBWWWB...",
+    ".LLLLLLLLLLLL.",
+    "RBBBBBBBBBBBBY",
+    "GDKKKDDDDKKKDG",
+    "..KHK....KHK..",
+  ] },
+  hatch: { speed: 17, light: 3, rows: [
+    "..BBBBBB....",
+    ".BWWWBWWWB..",
+    ".LLLLLLLLLLL",
+    "RBBBBBBBBBBY",
+    "GDKKKDDKKKDG",
+    "..KHK..KHK..",
+  ] },
+  van: { speed: 16, light: 4, rows: [
+    ".BBBBBBBBBB..",
+    ".BWWBWWBWWWB.",
+    ".BWWBWWBWWWWB",
+    "BLLLLLLLLLLLL",
+    "RBBBBBBBBBBBY",
+    "GDKKKDDDKKKDG",
+    "..KHK...KHK..",
+  ] },
+  taxi: { speed: 20, light: 4, rows: [
+    "......SS......",
+    "....BBBBBB....",
+    "...BWWBWWWB...",
+    ".LLLLLLLLLLLL.",
+    "RBBBBBBBBBBBBY",
+    "GDKKKDDDDKKKDG",
+    "..KHK....KHK..",
+  ] },
+  cab: { speed: 17, light: 4, rows: [
+    "......A......",
+    "...LLLLLLL...",
+    "..BWWBWWWWB..",
+    ".BBWWBWWWWBB.",
+    "RBBBBBBBBBBBY",
+    "GDKKKDDDKKKDG",
+    "..KHK...KHK..",
+  ] },
+  bus: { speed: 12, light: 7, rows: [
+    ".BBBBBBBBBBBBBBBBBBBBBB.",
+    "BBWWWBWWWBWWWBWWWBWWWWBB",
+    "BBWWWBWWWBWWWBWWWBWWWWBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBB",
+    "CCCCCCCCCCCCCCCCCCCCCCCC",
+    "BBWWWBWWWBWWWBWWWBEBWWWB",
+    "BBWWWBWWWBWWWBWWWBEBWWWB",
+    "RBBBBBBBBBBBBBBBBBEBBBBY",
+    "GDDKKKDDDDDDDDDDDKKKDDDG",
+    "...KHK...........KHK....",
+  ] },
+  // A farm tractor: the canopy on its frame, the big rear wheel, the hood with the exhaust, the small
+  // front wheel.
+  tractor: { speed: 7, light: 3, rows: [
+    ".GGGGGGG.....",
+    ".G.....G...E.",
+    ".G.....G...E.",
+    ".G..BBBBBBBBB",
+    "KKKKLLLLLLLLY",
+    "KKKKKBBBBBBBB",
+    "KKHHKKDDDKKKG",
+    "KKHHKK...KHK.",
+    ".KKKK....KKK.",
+  ] },
+  truck: { speed: 10, light: 3, rows: [
+    ".QQQQQQ.BBBB.",
+    ".QQQQQQ.BWWWB",
+    "GGGGGGGGBWWWB",
+    "RBBBBBBBBBBBY",
+    "GDKKKDDDDKKKG",
+    "..KHK....KHK.",
+  ] },
+};
+const CARGO = { spring: "#7fc46b", summer: "#3f8a3d", autumn: "#e0b45a", winter: "#8a6a4c" };
+const BEAM = 6;
+
+function vehiclePalette(v, night) {
+  const B = dim(v.color, night, 0.3);
+  return {
+    B, L: mix(B, "#ffffff", 0.25), D: mix(B, "#000000", 0.28),
+    W: night ? (v.kind === "bus" ? "#ffe39a" : "#36426a") : "#a9d5f0",
+    E: night ? "#1f2433" : "#3a4252", K: "#25262c", H: night ? "#666b78" : "#a8aeb6",
+    G: night ? "#535868" : "#8d939c", Y: night ? "#fff4b8" : "#f4ecc4", R: night ? "#ff5544" : "#d6443a",
+    S: night ? "#fffbe0" : "#f6f6ee", A: night ? "#ffd24c" : "#f0b630", C: dim("#efe5cc", night, 0.3),
+    Q: dim(CARGO[v.season] ?? CARGO.summer, night, 0.35),
+  };
+}
+
+// ---------------------------------------------------------------- the scene
+
+// get: the town, sky and season choices.
+export function createScene(cx, get) {
+  const st = {
+    u: 0, width: 0,
+    sky: { above: 0, kick: null },
+    resetKey: "", drawnKey: "",
+    cars: [], laneAt: {}, seq: 0,
+    checkAt: Date.now() + CHECK_EVERY,
+    parked: false, kick: null,
+  };
+  const shown = () => appWindow()?.visible !== false;
+  const wake = () => { const k = st.kick; st.kick = null; if (k) k(); };
+
+  function want() {
+    const w = get() ?? {};
+    const town = townOf(w.town);
+    return { town, sky: skyNow(w.sky ?? "auto", town), season: seasonNow(w.season ?? "auto") };
+  }
+  const lanesOf = (town) => (town.street === "fields" ? ["farm"] : ["far", "near"]);
+
+  function newCar(town, lane, season) {
+    const r = Math.random();
+    const pick = Math.floor(Math.random() * 4);
+    const color = town.cars?.[pick] ?? DEFAULT_CARS[pick];
+    let kind;
+    if (lane === "farm") kind = town.key === "koreancountry" && r < 0.4 ? "tractor" : "truck";
+    else if (town.key === "london" && (isRed(color) || r < 0.2)) kind = "bus";
+    else if (town.key === "london" && isDark(color)) kind = "cab";
+    else if (town.key === "newyork" && isYellow(color)) kind = "taxi";
+    else kind = ["sedan", "hatch", "van"][Math.floor(Math.random() * 3)];
+    let body = color;
+    if (kind === "bus") body = (town.cars ?? []).find((c) => c && isRed(c)) ?? "#c8262e";
+    if (kind === "tractor") body = "#d0492f";
+    // Right-hand traffic: the near lane runs left to right, the far lane right to left.
+    let dir = lane === "near" ? 1 : -1;
+    if (town.keepLeft) dir = -dir;
+    if (lane === "farm") dir = Math.random() < 0.5 ? 1 : -1;
+    const art = VEHICLES[kind];
+    const w = art.rows[0].length;
+    const speed = art.speed * (0.9 + Math.random() * 0.2);
+    const cells = st.width / st.u + w + BEAM;
+    return {
+      id: `scene-car-${++st.seq}`, lane, kind, color: body, season, dir,
+      dur: Math.round((cells / speed) * 1000), go: false, drawn: false,
+    };
+  }
+
+  // Sleeps until `ms` pass or a render wakes the task (a new town or season, or the window back).
+  function nap(cx, ms) {
+    return new Promise((res) => { st.kick = res; cx.sleep(ms).then(res); });
+  }
+  // Waits for the next render, with no timer at all: while the window is hidden, or while nobody
+  // draws the scene.
+  async function park() {
+    st.parked = true;
+    await new Promise((res) => { st.kick = res; });
+    st.parked = false;
+  }
+  async function drive(cx) {
+    for (;;) {
+      if (!shown()) { await park(); continue; }
+      const now = Date.now();
+      const { town, season } = want();
+      const lanes = lanesOf(town);
+      const started = [];
+      if (st.width > 0 && st.u > 0) {
+        for (const lane of lanes) {
+          if (st.laneAt[lane] == null) st.laneAt[lane] = now + 1500 + Math.random() * 5000;
+          if (st.laneAt[lane] > now) continue;
+          const car = newCar(town, lane, season);
+          st.cars = st.cars.filter((c) => c.lane !== lane).concat(car);
+          const gap = lane === "farm" ? 12000 + Math.random() * 24000 : 3000 + Math.random() * 14000;
+          st.laneAt[lane] = now + car.dur + gap;
+          started.push(car);
+        }
+      }
+      if (started.length) {
+        // First draw: every new car at its start. Second: every one sent to its end.
+        cx.notify();
+        for (let i = 0; i < 20 && started.some((s) => !s.drawn); i++) await cx.sleep(50);
+        const drawn = started.every((s) => s.drawn);
+        for (const s of started) s.go = true;
+        if (!drawn) { await park(); continue; }
+        await cx.sleep(60);
+        if (shown()) cx.notify();
+      }
+      if (now >= st.checkAt) {
+        st.checkAt = now + CHECK_EVERY;
+        const w = want();
+        if (`${w.town.key}|${w.sky}|${w.season}` !== st.drawnKey && shown()) cx.notify();
+      }
+      let next = st.checkAt;
+      for (const lane of lanes) if (st.laneAt[lane] != null) next = Math.min(next, st.laneAt[lane]);
+      await nap(cx, Math.max(100, next - Date.now()));
+    }
+  }
+  if (!checking()) cx.spawn((cx) => drive(cx));
+
+  // The far sky: stars, and the sun or the moon, drawn by skyLayer() with the rest of the sidebar.
+  // When the sidebar is taller than the building, the plain sky above the scene (`above` px) is sky
+  // too: the far sky covers it (more stars, the sun or the moon at its share of the height), so they
+  // stay spread over the whole sky instead of sliding down with the building.
+  const sk = st.sky;
+  // A new spare height is measured during layout, where nothing can be redrawn: it pokes this task,
+  // which sleeps with no timer until then and redraws the sidebar.
+  const poke = () => { const k = sk.kick; sk.kick = null; if (k) k(); };
+  async function relayout(cx) {
+    for (;;) {
+      await new Promise((res) => { sk.kick = res; });
+      cx.notify();
+    }
+  }
+  if (!checking()) cx.spawn((cx) => relayout(cx));
+  // above: the plain sky over the scene, in px (the sidebar's spare height).
+  function setAbove(above) {
+    const a = Math.max(0, Math.round(above));
+    if (a === sk.above) return;
+    sk.above = a;
+    poke();
+  }
+
+  // The sky behind the sidebar's content, from its top down to the scene's ground: plain top color
+  // over the spare height (`above`), then bands two cells tall from the top color to the bottom one
+  // over the town band, and the far sky on top. The caller puts it first in the content (absolute at
+  // its top), so the town and the building cover it.
+  function skyLayer(u, width) {
+    const { town, sky } = want();
+    const wc = Math.ceil(width / u), above = sk.above;
+    const [top, bottom] = town.sky?.[sky] ?? town.sky?.day ?? ["#7fb7ea", "#cfe6f7"];
+    const bands = Math.ceil(TOWN_H / 2);
+    const els = [div().absolute().left(0).top(0).w(width).h(above).bg(top)];
+    for (let i = 0; i < bands; i++) {
+      els.push(div().absolute().left(0).top(above + i * 2 * u).w(wc * u).h(2 * u).bg(mix(top, bottom, i / (bands - 1))));
+    }
+    els.push(...farSky(town, u, wc, sky === "night", sky === "sunset", above));
+    return div().id("danji-skylayer").absolute().left(0).top(0).w(width).h(above + TOWN_H * u).overflow_hidden().children(els);
+  }
+
+  function height(u) { return (TOWN_H + STREET_H) * u; }
+
+  function render(u, width) {
+    const { town, sky, season } = want();
+    const night = sky === "night";
+    const time = night ? "night" : "day";
+    const winter = season === "winter";
+    const resetKey = `${town.key}|${season}`;
+    let changed = false;
+    if (resetKey !== st.resetKey) {
+      st.resetKey = resetKey;
+      st.cars = [];
+      st.laneAt = {};
+      changed = true;
+    }
+    st.drawnKey = `${town.key}|${sky}|${season}`;
+    st.u = u;
+    st.width = width;
+    if (shown() && (st.parked || changed)) wake();
+
+    const wc = Math.ceil(width / u);
+    const H = TOWN_H + STREET_H;
+    const box = (x, y, w, h, c) => div().absolute().left(x * u).top(y * u).w(w * u).h(h * u).bg(c);
+    const els = [];
+
+    // The sky itself (its colors, stars, the sun or the moon) is skyLayer(), behind the whole sidebar.
+
+    // Two clouds drift to and fro by day.
+    if (sky === "day") {
+      const clouds = [{ x: 0.3, y: 5, span: 30, period: 40000 }, { x: 0.66, y: 12, span: -24, period: 52000 }];
+      clouds.forEach((c, i) => {
+        const x0 = Math.round(c.x * wc);
+        els.push(image(`mods/${MOD}/${CLOUD.file}`).id(`scene-cloud-${i}`).absolute()
+          .left(x0 * u).top(c.y * u).w(CLOUD.w * u).h(CLOUD.h * u)
+          .loop("left", { from: x0 * u, to: (x0 + c.span) * u, period: c.period }));
+      });
+    }
+
+    // The town: its parts back to front, bottoms on the ground line.
+    for (const p of town.parts ?? []) {
+      const file = `mods/${MOD}/${partFile(town.key, p.name, time)}`;
+      const y = (TOWN_H - p.h) * u;
+      const at = (x) => image(file).absolute().left(x * u).top(y).w(p.w * u).h(p.h * u);
+      if (p.x === "tile") { for (let x = 0; x < wc; x += p.w) els.push(at(x)); continue; }
+      els.push(at(partX(p, wc)));
+    }
+
+    // The street strip.
+    const g = TOWN_H;
+    const snowNight = "#c3cde0";
+    const ground = winter ? (night ? snowNight : SNOW) : (town.ground?.[time] ?? (night ? "#3a4436" : "#8a9a6a"));
+    els.push(box(0, g, wc, STREET_H, ground));
+    const fields = town.street === "fields";
+    if (fields) els.push(...fieldStrip(box, wc, g, season, night, ground));
+    else els.push(...roadStrip(box, wc, g, season, night, town.keepLeft));
+
+    // Four street trees along the back of the strip.
+    const treeBottom = fields ? g + 1 : g + 3;
+    for (const x of treeSpots(town, wc)) {
+      els.push(treeView(season, u, 1, time).absolute().left(x * u).top((treeBottom - TREE_H) * u));
+    }
+
+    // The cars are traffic(), drawn over the building's roof so no roof ever hides one.
+
+    // A warm wash over everything at sunset.
+    if (sky === "sunset") els.push(box(0, 0, wc, H, "#ff8a3c1c"));
+
+    return div().id("scene").relative().overflow_hidden().flex_none().w(width).h(height(u)).children(els);
+  }
+
+  // The cars, far lane first, in a layer as big as the scene. The caller puts it over the building's
+  // roof (whatever of the roof stands in front of the street strip), so a car is never hidden. Each is
+  // drawn at its start, then sent to its end.
+  function traffic(u, width) {
+    const { sky } = want();
+    const g = TOWN_H, order = { far: 0, farm: 1, near: 2 };
+    const els = [];
+    for (const car of [...st.cars].sort((a, b) => order[a.lane] - order[b.lane])) {
+      els.push(carEl(car, u, width, g, sky === "night"));
+      if (!car.go) car.drawn = true;
+    }
+    return div().id("scene-traffic").relative().overflow_hidden().w(width).h(height(u)).children(els);
+  }
+
+  return { render, height, setAbove, skyLayer, traffic };
+}
+
+// The far sky's pieces in cells of `u` px: still stars at night, spread over the whole width above
+// the skyline and clear of the moon, and the sun by day and at sunset or the moon at night, in the
+// top-left corner. above: the spare sky over the town band, in px (the layer's top is that far above
+// the band). The band's own stars stay where they are; the spare sky gets more at the same spread
+// (one in each STAR_COLS by STAR_ROWS cells); the sun or the moon keeps its share of the whole height.
+const STAR_COLS = 18, STAR_ROWS = 14;
+function farSky(town, u, wc, night, sunset, above = 0) {
+  const T = TOWN_H * u, share = (T + above) / T;
+  const box = (x, py, w, h, c) => div().absolute().left(x * u).top(py).w(w * u).h(h * u).bg(c);
+  // A body (the sun or the moon) whose top is `y` cells into the band, kept at its share of the sky.
+  const body = (art, x, y, halo) => {
+    const py = Math.round(y * u * share);
+    return [box(x - 2, py + 2 * u, art.w + 4, art.h - 4, halo), box(x + 2, py - 2 * u, art.w - 4, art.h + 4, halo),
+      box(x - 1, py - u, art.w + 2, art.h + 2, halo),
+      image(`mods/${MOD}/${art.file}`).absolute().left(x * u).top(py).w(art.w * u).h(art.h * u)];
+  };
+  const els = [];
+  if (night) {
+    const mx = 6, my = 3, moonTop = Math.round(my * u * share);
+    const star = (x, py, big) => {
+      if (big) els.push(box(x - 1, py, 3, 1, "#c9d6ff88"), box(x, py - u, 1, 3, "#c9d6ff88"), box(x, py, 1, 1, "#fff8dc"));
+      else els.push(box(x, py, 1, 1, (x + Math.round(py / u)) % 3 ? "#e8eeffcc" : "#fff3c8"));
+    };
+    for (const [x, y, big] of starSpots(town, wc)) star(x, above + y * u, big);
+    // The spare sky: a star in each STAR_COLS by STAR_ROWS cells, placed by a stable hash, clear of the moon.
+    const rows = Math.floor(above / u);
+    for (let gy = 0; gy + 2 < rows; gy += STAR_ROWS) {
+      for (let gx = 0; gx < wc; gx += STAR_COLS) {
+        const h = hash(gx * 7 + 3, gy + 11);
+        const x = gx + 1 + (h % (STAR_COLS - 2)), y = gy + 1 + ((h >> 5) % (STAR_ROWS - 2));
+        if (y >= rows - 1 || x >= wc - 1) continue;
+        const py = y * u;
+        if (x > mx - 3 && x < mx + MOON.w + 3 && py > moonTop - 3 * u && py < moonTop + (MOON.h + 3) * u) continue;
+        star(x, py, h % 7 === 0);
+      }
+    }
+    els.push(...body(MOON, mx, my, "#dfe6ff0c"));
+  } else {
+    els.push(...body(SUN, 5, sunset ? 4 : 2, sunset ? "#ffcf8a40" : "#fff6d020"));
+  }
+  return els;
+}
+
+// A town part's left edge in cells: from the left, from the right, or at a share of the width.
+function partX(p, wc) {
+  if (p.x?.left != null) return p.x.left;
+  if (p.x?.right != null) return wc - p.x.right - p.w;
+  if (p.x?.at != null) return Math.round(p.x.at * wc);
+  return 0;
+}
+
+// Where the four street trees stand: one in each quarter of the width, each where it hides the
+// least of the town's landmarks (tall ones count more), nearest the quarter's middle on a tie.
+const spotCache = new Map();
+function treeSpots(town, wc) {
+  const key = `${town.key}|${wc}`;
+  if (spotCache.has(key)) return spotCache.get(key);
+  const parts = (town.parts ?? []).filter((p) => p.x !== "tile")
+    .map((p) => ({ a: partX(p, wc), b: partX(p, wc) + p.w, h: p.h }));
+  const cost = (x) => parts.reduce((n, p) => n + Math.max(0, Math.min(x + TREE_W - 2, p.b) - Math.max(x + 2, p.a)) * p.h, 0);
+  const spots = [];
+  for (let q = 0; q < 4; q++) {
+    const lo = Math.round((q * wc) / 4) + 1, hi = Math.round(((q + 1) * wc) / 4) - TREE_W - 1;
+    const mid = (lo + hi) / 2;
+    let best = Math.round(mid), bestCost = Infinity;
+    for (let x = lo; x <= hi; x++) {
+      const c = cost(x) + Math.abs(x - mid) * 0.5;
+      if (c < bestCost) { best = x; bestCost = c; }
+    }
+    spots.push(best);
+  }
+  spotCache.set(key, spots);
+  return spots;
+}
+
+// Where the night's still stars go: one in each strip of nine cells, at a height the skyline leaves
+// open (each part's `tops`, else its whole box) and clear of the moon's corner, so they spread
+// from edge to edge. [x, y, big] in cells.
+const starCache = new Map();
+function starSpots(town, wc) {
+  const key = `${town.key}|${wc}`;
+  if (starCache.has(key)) return starCache.get(key);
+  // The first row of each column that the skyline covers.
+  const open = new Array(wc).fill(TOWN_H);
+  for (const p of town.parts ?? []) {
+    const top = (i) => TOWN_H - p.h + (p.tops?.[i] ?? 0);
+    if (p.x === "tile") {
+      for (let x = 0; x < wc; x++) open[x] = Math.min(open[x], top(x % p.w));
+      continue;
+    }
+    const a = partX(p, wc);
+    for (let i = 0; i < p.w; i++) if (a + i >= 0 && a + i < wc) open[a + i] = Math.min(open[a + i], top(i));
+  }
+  const STEP = 9, seed = TOWNS.indexOf(town) + 1;
+  const out = [];
+  for (let s = 0; s * STEP < wc - 3; s++) {
+    for (let k = 0; k < 10; k++) {
+      const h = hash(seed * 101 + s, k + 1);
+      const big = (h >>> 20) % 4 === 0;
+      const r = big ? 1 : 0;
+      const x = s * STEP + 1 + (h % (STEP - 3));
+      const y = 1 + ((h >>> 8) % 18);
+      if (x + r >= wc || (x - r < 21 && y - r < 16)) continue;
+      // A free row between the star and the skyline, beside it too.
+      let clear = true;
+      for (let c = x - r - 1; c <= x + r + 1; c++) if (c >= 0 && c < wc && y + r + 1 >= open[c]) clear = false;
+      if (!clear) continue;
+      out.push([x, y, big]);
+      break;
+    }
+  }
+  starCache.set(key, out);
+  return out;
+}
+
+function carEl(car, u, width, g, night) {
+  const art = VEHICLES[car.kind];
+  const w = art.rows[0].length, h = art.rows.length;
+  const W = w + BEAM;
+  const bottom = car.lane === "far" ? g + 9 : car.lane === "near" ? g + 13 : g + 10;
+  const right = car.dir > 0;
+  const pal = vehiclePalette(car, night);
+  const body = div().absolute().left((right ? 0 : BEAM) * u).top(0).w(w * u).h(h * u)
+    .children(paint(rectsOf(art.rows), pal, u, right ? 0 : w));
+  const kids = [body];
+  if (night) {
+    const bx = right ? w : 0;
+    const ly = art.light;
+    kids.push(div().absolute().left(bx * u).top(ly * u).w(BEAM * u).h(u).bg("#fff2b04a"));
+    kids.push(div().absolute().left((right ? w : 2) * u).top((ly - 1) * u).w((BEAM - 2) * u).h(3 * u).bg("#fff2b022"));
+  }
+  const start = right ? -W * u : width;
+  const end = right ? width : -W * u;
+  return div().id(car.id).absolute().top((bottom - h) * u).left(car.go ? end : start).w(W * u).h(h * u)
+    .transition("left", { duration: car.dur, easing: "linear" }).children(kids);
+}
+
+function roadStrip(box, wc, g, season, night, keepLeft) {
+  const winter = season === "winter";
+  const walk = winter ? (night ? "#b6c1d4" : "#e8eef5") : (night ? "#5d5f70" : "#d7d0c3");
+  const joint = winter ? (night ? "#a6b1c6" : "#d3dce7") : (night ? "#4f5162" : "#c1b8a9");
+  const curb = night ? "#464958" : "#9a948a";
+  const asphalt = night ? "#262a36" : "#585d67";
+  const dash = keepLeft ? (night ? "#a9adb6" : "#f2f2ec") : (night ? "#a88f3e" : "#f0c446");
+  const nearCurb = winter ? (night ? "#c3cde0" : SNOW) : (night ? "#4e5060" : "#b4aea3");
+  const els = [];
+  els.push(box(0, g + 1, wc, 3, walk));
+  for (let x = 3; x < wc; x += 7) els.push(box(x, g + 1, 1, 3, joint));
+  els.push(box(0, g + 4, wc, 1, curb));
+  els.push(box(0, g + 5, wc, 8, asphalt));
+  for (let x = 1; x < wc; x += 8) els.push(box(x, g + 9, 4, 1, dash));
+  els.push(box(0, g + 13, wc, 1, nearCurb));
+  if (winter) {
+    // Plowed snow along both curbs.
+    const pile = night ? "#b3bdd0" : "#eef3f8";
+    for (let x = 0; x < wc; x += 9) {
+      els.push(box(x, g + 5, 3 + (hash(x, 7) % 4), 1, pile));
+      els.push(box(x + 4, g + 12, 2 + (hash(x, 9) % 4), 1, pile));
+    }
+  }
+  return els;
+}
+
+function fieldStrip(box, wc, g, season, night, ground) {
+  const looks = {
+    spring: ["#9bd0c6", "#74bf63"],
+    summer: ["#3f8e3b", "#5aa94b"],
+    autumn: ["#d8a838", "#efc95c"],
+    winter: [SNOW, "#d8d2c4"],
+  };
+  const [base, row] = looks[season].map((c) => dim(c, night, season === "winter" ? 0.3 : 0.45));
+  const bund = season === "winter" ? (night ? "#b0bacd" : "#e1e8f0") : ground;
+  const lane = season === "winter" ? (night ? "#aab4c6" : "#e3e7eb") : dim("#c9b58c", night);
+  const rut = season === "winter" ? (night ? "#8e93a0" : "#bab3a6") : dim("#b29d74", night);
+  const els = [];
+  const paddies = (y0, h, seed) => {
+    els.push(box(0, y0, wc, h, base));
+    for (let y = y0 + 1; y < y0 + h; y += 2) els.push(box(0, y, wc, 1, row));
+    for (let x = (hash(seed) % 9) + 4; x < wc; x += 20 + (hash(x, seed) % 9)) els.push(box(x, y0, 1, h, bund));
+  };
+  paddies(g + 1, 5, 3);
+  els.push(box(0, g + 6, wc, 1, bund));
+  els.push(box(0, g + 7, wc, 3, lane));
+  els.push(box(0, g + 7, wc, 1, rut), box(0, g + 9, wc, 1, rut));
+  els.push(box(0, g + 10, wc, 1, bund));
+  paddies(g + 11, 3, 5);
+  return els;
+}

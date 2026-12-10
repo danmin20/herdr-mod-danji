@@ -1,0 +1,38 @@
+#!/bin/sh
+# ./say [--warn | --done] [--link URL] 한 줄
+# Leaves a note for the person: the Herdr assistant mod shows it in the character's bubble
+# and as a notification. Notes go to ~/.local/state/herdr-assistant/notes.jsonl (last 200 kept).
+level=info
+link=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --warn) level=warn; shift ;;
+    --done) level=done; shift ;;
+    --link) link="$2"; shift 2 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+if [ -z "$*" ]; then
+  echo "usage: ./say [--warn | --done] [--link URL] text" >&2
+  exit 2
+fi
+dir="$HOME/.local/state/herdr-assistant"
+mkdir -p "$dir"
+exec /usr/bin/python3 - "$dir/notes.jsonl" "$level" "$link" "$*" <<'EOF'
+import json, os, sys, time
+path, level, link, text = sys.argv[1:5]
+lines = []
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as f:
+        lines = [l for l in f.read().splitlines() if l.strip()][-199:]
+note = {"at": int(time.time() * 1000), "level": level, "text": " ".join(text.split())[:200]}
+if link:
+    note["link"] = link
+lines.append(json.dumps(note, ensure_ascii=False))
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines) + "\n")
+os.replace(tmp, path)
+print("ok")
+EOF

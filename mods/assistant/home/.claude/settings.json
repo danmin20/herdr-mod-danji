@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./say:*)",
+      "Bash(hc read:*)",
+      "Bash(hc ls:*)",
+      "Bash(hc get:*)",
+      "Bash(gh search prs:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Edit(./memory.md)",
+      "Edit(./briefs/**)",
+      "Edit(./state/**)"
+    ]
+  }
+}
