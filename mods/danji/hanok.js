@@ -59,6 +59,7 @@ export function facadeHanok(ctx, h, { lit, L, roomCells }) {
 // band of plastered face between the posts. Only the top of the ridge stands in front of the fields
 // strip, under the farm lane (FIELD_ROOF); the open corners under the swept-up eaves show the fields carried on.
 export function crownHanok(ctx) {
+  if (ctx.town?.key === "jeju") return crownChoga(ctx);
   const { u, p, cells } = ctx;
   const n = Math.floor(cells);
   const RIDGE = 2, ROOF = RIDGE + 3, EAVE = 20, LIFT = 6, SLOPE = 0.9;
@@ -103,6 +104,55 @@ export function crownHanok(ctx) {
   out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
   out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
   out.push(rect(u, facadeX(ctx) + 2, FACE + 1, 12, 2, p.woodLight).opacity(0.5));
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
+}
+
+// Jeju's choga: a low thatched roof, rounded like a loaf, with no ridge tiles; straw streaks down it,
+// a rope net (saekki) tied over it in a square grid against the wind, a ragged straw fringe at the eave,
+// patches of old grey straw. The beam and the plastered face under it as the hanok's, the same height.
+function crownChoga(ctx) {
+  const { u, p, cells } = ctx;
+  const n = Math.floor(cells);
+  const TOP = 4, EAVE = 20, CURVE = 16;
+  const BEAM = EAVE + 2, FACE = BEAM + 2, h = FACE + 5;
+  const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 997 / 997;
+  const out = [];
+  const tops = [];
+  for (let x = 0; x < n; x++) {
+    const d = Math.min(x + 0.5, cells - x - 0.5);
+    const t = Math.min(1, d / CURVE);
+    tops.push(Math.round(EAVE - 2 - (EAVE - 2 - TOP) * Math.sqrt(1 - (1 - t) * (1 - t))));
+  }
+  for (let x = 0; x < n; x++) {
+    const top = tops[x];
+    // the straw: an even bed with short streaks of light and dark straw scattered down it, old grey
+    // patches, shade toward the eave
+    out.push(rect(u, x, top, 1, EAVE - top + 1, p.thatch));
+    for (let y = top + 1; y < EAVE - 1; y += 3) {
+      const r = hash(x, y);
+      if (r < 0.3) out.push(rect(u, x, y + (r < 0.15 ? 0 : 1), 1, 2, p.thatchLight));
+      else if (r < 0.45) out.push(rect(u, x, y + 1, 1, 1.5, p.thatchDark));
+    }
+    if (hash(x, 2) < 0.12) out.push(rect(u, x, top + 2 + Math.floor(hash(x, 3) * 8), 1, 2 + Math.floor(hash(x, 4) * 3), p.thatchShade).opacity(0.5));
+    out.push(rect(u, x, EAVE - 2, 1, 3, p.thatchDark), rect(u, x, EAVE, 1, 1, p.thatchShade));
+    // the ragged fringe hanging under the eave
+    out.push(rect(u, x, EAVE + 1, 1, hash(x, 5) < 0.5 ? 1 : hash(x, 6) < 0.5 ? 1.5 : 0.5, hash(x, 7) < 0.5 ? p.thatchDark : p.thatchShade));
+    // the rope net: ropes along the roof every 4 rows under its skin, and across it every 7 cells
+    for (let k = 2; top + k < EAVE - 2; k += 4) out.push(rect(u, x, top + k, 1, 0.5, p.rope));
+    if (x % 7 === 3) out.push(rect(u, x + 0.25, top, 0.5, EAVE - top - 1, p.rope));
+    if (ctx.winter) {
+      const ragged = (x * 7) % 5 === 0 ? 2 : (x * 3) % 4 === 0 ? 1 : 0;
+      out.push(rect(u, x, top - 0.5, 1, Math.min(4 + ragged, EAVE - top) + 0.5, SNOW));
+    }
+  }
+  // the top: a little rounded cap of bundled straw along the crest
+  const a = tops.findIndex((t) => t === TOP), b = n - a;
+  if (a >= 0 && b > a) out.push(rect(u, a, TOP - 1, b - a, 1.5, p.thatchDark).rounded(u * 0.75), rect(u, a + 1, TOP - 1, b - a - 2, 0.5, p.thatchLight));
+  if (ctx.winter && a >= 0) out.push(rect(u, a, TOP - 1.5, b - a, 1, SNOW).rounded(u * 0.5));
+  // under the eave: the shadow, the beam, the plastered face between the posts
+  out.push(rect(u, 0, EAVE + 1, cells, 1, p.rafter).opacity(0.6));
+  out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
+  out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
   return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
 }
 
@@ -197,7 +247,7 @@ export function lobbyHanok(ctx) {
       for (let sx = a + 1; sx < b - 0.5; sx += 2.5) back.push(rect(u, sx, sy - 0.5, 0.5, 0.5, p.stud));
     }
   }
-  back.push(...pix(u, cx - 2, 12, [".RR.", "RRRB", "RBBB", ".BB."], { R: p.taeRed, B: p.taeBlue }));
+  if (ctx.town?.key !== "jeju") back.push(...pix(u, cx - 2, 12, [".RR.", "RRRB", "RBBB", ".BB."], { R: p.taeRed, B: p.taeBlue }));
   back.push(rect(u, cx - 2.5, 19, 1, 1, p.stud), rect(u, cx + 1.5, 19, 1, 1, p.stud), rect(u, cx - 2.5, 20, 1, 1.5, p.doorDark).opacity(0.5),
     rect(u, cx + 1.5, 20, 1, 1.5, p.doorDark).opacity(0.5));
   back.push(rect(u, gl - 1, 33, gr - gl + 2, 1, p.stoneTop));

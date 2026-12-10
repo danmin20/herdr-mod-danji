@@ -85,6 +85,19 @@ export const STYLE = {
       hanjiIn: "#f8f1dd", latticeIn: "#8b6748", lampShade: "#f7efd9",
     },
     lit: { plate: "#fff8e6", shut: "#f1d39a" },
+    // In Jeju the hanok is a worn choga: a thatched roof tied down with a rope net (the tile colors turn
+    // to straw, the gate's little roof too), earthen walls, weathered grey wood, a basalt base.
+    jeju: {
+      wall: "#d2bb92", wallLine: "#bca27a", wood: "#574b40", woodLight: "#75685a",
+      slab: "#5e5246", slabTop: "#7a6c5c", slabShadow: "#352d26", frame: "#574b40",
+      tile: "#c4a061", tileLine: "#a8864d", tileDark: "#8c7041", tileLight: "#d9ba7c", ridge: "#9c7d47", ridgeTop: "#c4a061",
+      thatch: "#c4a061", thatchLight: "#d9ba7c", thatchDark: "#a08048", thatchShade: "#7d6338", rope: "#5a4424",
+      rafter: "#6a5a48", rafterEnd: "#b9a88c", hanji: "#eadcba", lattice: "#5e4e3e",
+      doorWood: "#6a5a4a", doorPlank: "#5a4b3d", doorDark: "#3a3029",
+      stone: "#5c5b62", stoneTop: "#706f76", stoneLine: "#3f3e44",
+      ground: "#b9ac92", groundLine: "#a3967c", groundEdge: "#cbbfa6", gravelDot: "#8f846e",
+      shut: "#e2d4b2", shutLine: "#5e4e3e",
+    },
   },
   apartment: {
     // Warm orange tiles (a Japanese "mansion") with pale ledges, metal balcony bars with an AC unit and
@@ -414,10 +427,10 @@ const NIGHT = "#1f2740", DUSK = "#ffae72", WARM = "#ffc777";
 export const LIT_GLASS = "#f2cd87", DARK_GLASS = "#2a3246";
 
 // The colors for a building at a time of day ("day" | "sunset" | "night").
-export function look(key, time) {
+export function look(key, time, variant = null) {
   const s = STYLE[key] ?? STYLE.kapt;
   const p = {};
-  for (const [k, c] of Object.entries(s.ext)) p[k] = time === "night" ? mix(c, NIGHT, 0.6) : time === "sunset" ? mix(c, DUSK, 0.14) : c;
+  for (const [k, c] of Object.entries({ ...s.ext, ...(variant ? s[variant] : null) })) p[k] = time === "night" ? mix(c, NIGHT, 0.6) : time === "sunset" ? mix(c, DUSK, 0.14) : c;
   for (const [k, c] of Object.entries(s.int)) p[k] = time === "night" ? mix(c, WARM, 0.16) : c;
   // A style's own night colors; plates stay readable after dark; the lights come on.
   if (time === "night") Object.assign(p, s.night ?? {}, s.lit, { ink: s.ext.ink, plateOn: s.ext.plateOn, plateOnInk: s.ext.plateOnInk });
@@ -434,6 +447,6 @@ export function context(key, u, width, time, season, town) {
   const cells = width / u;
   return {
     key: k, style: s, u, W: width, cells, time, season, town, winter: season === "winter",
-    p: look(k, time), WL, WR, IW: cells - WL - WR, pad: s.pad, lintel: lintelCells(u),
+    p: look(k, time, k === "hanok" && town?.key === "jeju" ? "jeju" : null), WL, WR, IW: cells - WL - WR, pad: s.pad, lintel: lintelCells(u),
   };
 }
