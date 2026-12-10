@@ -47,8 +47,11 @@ function doing(status, pet, now) {
   return { asleep, eating, working: status === "working" || focused };
 }
 
-export function officeLabel(live, status, pet, unread, now = Date.now()) {
+// meeting: shared "assistant.meeting" (a meeting being recorded or summed up), or null.
+export function officeLabel(live, status, pet, unread, now = Date.now(), meeting = null) {
   if (!live) return "Secretary · Off";
+  if (meeting?.phase === "recording") return `Secretary · Recording ${Math.max(0, Math.floor((now - meeting.since) / 60e3))}m`;
+  if (meeting?.phase === "transcribing" || meeting?.phase === "summary") return "Secretary · Writing up the meeting";
   const d = doing(status, pet, now);
   if (d.asleep) return "Secretary · Asleep";
   const what = status === "blocked" ? TEXT.blocked : d.eating ? "Eating" : d.working ? "Working" : TEXT[status] ?? status;

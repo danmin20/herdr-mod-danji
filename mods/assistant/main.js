@@ -39,6 +39,12 @@
 //   - 아침 브리핑 (morning briefing): weekdays, once a day from 09:00 (until 18:00)
 //   - 업무 확인 (work check): weekdays 09:00-19:00, every 30 minutes
 //   - 세션 알림 (session alert): when another agent turns done or blocked (batched, at most once a minute)
+//   - 회의 요약 (meeting summary): after a recorded meeting is written down (below)
+// Meetings: the menu's Record meeting (or the palette, assistant.meeting) starts meeting/meeting.sh, which
+// records the computer's sound and the microphone into ~/.config/herdr-app/assistant/meetings/<date-time>;
+// the same item stops it, the script writes it down on this machine (whisper.cpp) in the background, and
+// the session gets "[자동] 회의 요약: <folder>" and writes summary.md there. Shared "assistant.meeting":
+// null, or { phase: "starting" | "recording" | "transcribing" | "summary", dir, since }.
 // The assistant answers through its `./say` script: notes in ~/.local/state/herdr-assistant/notes.jsonl.
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
@@ -64,8 +70,15 @@ const CHARACTER_W = 52, CHARACTER_H = 42;
 // The right-click menu's items (danji's floor menu has the same look).
 const MENU = [
   { key: "edit", title: "Edit", tip: "Edit the secretary's face" },
+  { key: "meeting", title: "Record meeting", tip: "Record the meeting (your microphone and the computer's sound); stop it to get a summary" },
   { key: "care", title: "Notes and care", tip: "Status, the recent notes, and care" },
 ];
+// The menu's meeting item reads what is going on.
+const menuTitle = (it) => {
+  if (it.key !== "meeting") return it.title;
+  const m = meeting();
+  return !m ? it.title : m.phase === "recording" ? `Stop recording · ${minutes(m.since)}` : "Summing up the meeting";
+};
 const MENU_W = 196, MENU_ROW = 26, MENU_PAD = 6;
 // The layout shown has the office: the office block (this mod with props.room), or a block of a mod
 // listed in shared "assistant.hosts" (it draws the office itself).
@@ -87,6 +100,10 @@ const readJson = async (path) => { try { return JSON.parse(await readTextFile(pa
 // The right-click menu, a popup at the pointer.
 const openMenu = () => openOverlay({ mod: NAME, kind: "popup", width: MENU_W,
   height: MENU.length * MENU_ROW + 2 * MENU_PAD + 2, props: { menu: true } });
+
+const MEETING_SH = () => `${appHome()}/mods/${NAME}/meeting/meeting.sh`;
+const meeting = () => shared("assistant.meeting") ?? null;
+const minutes = (since) => `${Math.max(0, Math.floor((Date.now() - since) / 60e3))}m`;
 
 const ROOM_JSON = () => `${appHome()}/mods/${NAME}/sprites/room.json`;
 
@@ -164,6 +181,7 @@ export default class Assistant extends View {
         else if (c === "brief") await this.ask("[자동] 아침 브리핑", cx);
         else if (c === "check") await this.ask("[자동] 업무 확인", cx);
         else if (c === "start") { setShared("assistant.stopped", false); await this.ensure(cx); }
+        else if (c === "meeting") await this.toggleMeeting(cx);
         else if (c.startsWith("feed-")) care.feed(c.slice(5));
         else if (c === "pat") care.pat();
         else if (c === "sleep" || c === "bed") care.bed();
@@ -177,7 +195,7 @@ export default class Assistant extends View {
       }
     });
     cx.timer.every(60e3, (cx) => cx.spawn((cx) => this.tick(cx)));
-    cx.timer.every(5e3, (cx) => { this.watchAgents(cx); this.syncCharacter(cx); this.wakeIfNeeded(); });
+    cx.timer.every(5e3, (cx) => { this.watchAgents(cx); this.syncCharacter(cx); this.wakeIfNeeded(); this.followMeeting(cx); });
     cx.timer.every(1e3, () => settlePet());
     cx.timer.every(60e3, () => refreshPet());
   }
@@ -269,6 +287,63 @@ export default class Assistant extends View {
   }
 
   // Types a message into the assistant, only while it is idle (never over the person's typing).
+  // Record meeting: start, or stop and get it written down and summed up.
+  async toggleMeeting(cx) {
+    const m = meeting();
+    if (m?.phase === "recording") return this.stopMeeting();
+    if (m) {
+      notify({ title: "Meeting", body: m.phase === "starting" ? "Starting to record" : "Still summing up the last meeting" });
+      return;
+    }
+    const d = new Date();
+    const dir = `${HOME_DIR()}/meetings/${today(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    setShared("assistant.meeting", { phase: "starting", dir, since: Date.now() });
+    const r = await exec(MEETING_SH(), ["start", dir], { timeout: 60e3 }).catch((e) => ({ code: 1, stdout: `error: ${e}` }));
+    const out = String(r?.stdout ?? "").trim().split("\n").pop() ?? "";
+    if (out === "ok") {
+      setShared("assistant.meeting", { phase: "recording", dir, since: Date.now() });
+      notify({ title: "Recording the meeting", body: "Stop it from the secretary's menu (right-click) to get a summary" });
+    } else {
+      setShared("assistant.meeting", null);
+      const body = out.startsWith("missing:")
+        ? `Missing:${out.slice(8)}. Install with: brew install ffmpeg whisper-cpp, and the model (see the mod's README)`
+        : out.startsWith("error:") && out.length > 7 ? out.slice(7)
+        : "Allow Screen & System Audio Recording and Microphone for Herdr in System Settings, then try again";
+      notify({ title: "Could not record the meeting", body, level: "warn" });
+    }
+    cx?.notify();
+  }
+
+  async stopMeeting() {
+    const m = meeting();
+    if (!m) return;
+    setShared("assistant.meeting", { ...m, phase: "transcribing" });
+    await exec("/bin/sh", ["-c", 'nohup "$0" finish "$1" >/dev/null 2>&1 &', MEETING_SH(), m.dir]).catch(() => null);
+    notify({ title: "Meeting recorded", body: `${minutes(m.since)}. Writing it down, then the secretary sums it up` });
+  }
+
+  // Every 5 s: is the writing down done? Then hand it to the session (when it's idle).
+  async followMeeting(cx) {
+    const m = meeting();
+    if (!m || this.meetingBusy || (m.phase !== "transcribing" && m.phase !== "summary")) return;
+    this.meetingBusy = true;
+    try {
+      if (m.phase === "transcribing") {
+        const status = (await readTextFile(`${m.dir}/status`).catch(() => "")).trim();
+        if (!status) return;
+        if (status !== "ok") {
+          setShared("assistant.meeting", null);
+          notify({ title: "Could not write the meeting down", body: status.replace(/^error: /, ""), level: "warn" });
+          return;
+        }
+        setShared("assistant.meeting", { ...m, phase: "summary" });
+      }
+      if (await this.ask(`[자동] 회의 요약: ${m.dir}`, cx)) setShared("assistant.meeting", null);
+    } finally {
+      this.meetingBusy = false;
+    }
+  }
+
   async ask(text, cx) {
     const t = self();
     if (!t) { if (cx) await this.ensure(cx); return false; }
@@ -472,7 +547,7 @@ export default class Assistant extends View {
     const talk = () => run(a ? "assistant.chat" : "assistant.start");
     const plate = h_flex().justify_center().child(div().max_w_full().px(6).h(17).flex().items_center()
       .bg("#ffffff").border(1).border_color("#3a3f47").rounded(3)
-      .text_size(10.5).font_semibold().text_color("#2b2d36").truncate().child(officeLabel(Boolean(a), status, p, unread)));
+      .text_size(10.5).font_semibold().text_color("#2b2d36").truncate().child(officeLabel(Boolean(a), status, p, unread, Date.now(), meeting())));
     return v_flex().id("assistant-room").size_full().px(8).py(6).gap(4).justify_end().cursor_pointer()
       .tooltip(a ? "Click the secretary to chat · Click the bed, desk or table · Right-click: menu" : "The secretary is off · click to start · Right-click: menu")
       .on_size_change((size, cx) => {
@@ -536,6 +611,7 @@ export default class Assistant extends View {
       closeOverlay(props().overlay);
       if (it.key === "edit") run("mod.open", { name: "face-editor" });
       else if (it.key === "care") run("assistant.card");
+      else if (it.key === "meeting") run("assistant.meeting");
     };
     const move = (e, cx) => {
       if (e.key === "down") this.at = (this.at + 1) % MENU.length;
@@ -552,7 +628,7 @@ export default class Assistant extends View {
         .when(i === this.at, (el) => el.bg(t.selected))
         .hover((st) => st.bg(t.hover))
         .on_click(() => pick(it))
-        .child(div().child(it.title))));
+        .child(div().child(menuTitle(it)))));
   }
 
   // Care: the three meters, then food, clothes, a pat and sleep. Food, a pat and sleep close the

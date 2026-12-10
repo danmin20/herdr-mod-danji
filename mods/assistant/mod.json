@@ -23,6 +23,11 @@
       "words": "secretary assistant check 알림 확인"
     },
     {
+      "title": "Secretary: record a meeting / stop",
+      "command": "assistant.meeting",
+      "words": "secretary assistant meeting record summary 비서 회의 녹음 요약 회의록"
+    },
+    {
       "title": "Secretary: give rice",
       "command": "assistant.feed-rice",
       "words": "secretary assistant feed rice 비서 밥 먹이기 돌보기"

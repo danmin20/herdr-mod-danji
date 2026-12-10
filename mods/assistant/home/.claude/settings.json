@@ -11,7 +11,10 @@
       "Bash(gh pr checks:*)",
       "Edit(./memory.md)",
       "Edit(./briefs/**)",
-      "Edit(./state/**)"
+      "Edit(./state/**)",
+      "Read(./meetings/**)",
+      "Edit(./meetings/**)",
+      "Write(./meetings/**)"
     ]
   }
 }

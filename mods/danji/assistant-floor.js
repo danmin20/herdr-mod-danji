@@ -43,7 +43,7 @@ export function officeFloor(ctx, now = Date.now()) {
   const room = div().w(ctx.IW * u).h(roomCells * u).p(FRAME * u).bg(p.frame)
     .child(officeView({ u, live: Boolean(a), status, pet, unread, now, on,
       building: ctx.key, art: shared("assistant.roomArt") }));
-  const plateEl = plate(ctx, { id: "office-plate", text: officeLabel(Boolean(a), status, pet, unread, now), maxW: ctx.IW * u - 8 });
+  const plateEl = plate(ctx, { id: "office-plate", text: officeLabel(Boolean(a), status, pet, unread, now, shared("assistant.meeting") ?? null), maxW: ctx.IW * u - 8 });
   const tip = !a ? "The secretary is off · click to start" : "Click the secretary to chat · Click the bed, desk or table · Right-click: menu";
   const floor = storey(ctx, { id: "floor-office", roomCells, room, plateEl, tip, onClick: chat, index: 0, lit: ctx.time === "night" });
   floor.el = floor.el
