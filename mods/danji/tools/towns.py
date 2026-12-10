@@ -3152,7 +3152,7 @@ TOWNS = [
          parts=[("far", jeju_far, "tile"), ("halla", jeju_halla, {"left": 0}),
                 ("seongsan", jeju_seongsan, {"right": 2}), ("house", jeju_house, {"at": 0.34}),
                 ("palms", jeju_palms, {"left": 20}),
-                ("hareubang", jeju_hareubang, {"right": 44})]),
+                ("hareubang", jeju_hareubang, {"left": 35})]),
     dict(key="tokyo", title="Tokyo", place=(35.68, 139.77), street="road", keepLeft=True,
          cars=["#f4f4f1", "#24324f", "#a9afb7", "#c63d31"],
          sky=dict(day=("#92c5ec", "#dcebf6"), sunset=("#6962a8", "#ffab8a"), night=("#141936", "#38355f")),
