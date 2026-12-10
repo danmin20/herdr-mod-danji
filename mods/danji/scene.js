@@ -514,16 +514,23 @@ export function createScene(cx, get) {
 
     // The sky itself (its colors, stars, the sun or the moon) is skyLayer(), behind the whole sidebar.
 
-    // Two clouds drift to and fro by day.
+    // Two clouds drift to and fro by day, each in its own side of the sky (the left one clear of the
+    // sun), so they keep well apart: at the closest, about 0.6 of the width less 54 cells.
     if (sky === "day") {
-      const clouds = [{ x: 0.3, y: 5, span: 30, period: 40000 }, { x: 0.66, y: 12, span: -24, period: 52000 }];
+      const span = Math.max(6, Math.round(wc * 0.1));
+      const clouds = [{ x0: Math.round(wc * 0.2), y: 5, span, period: 40000 },
+        { x0: wc - CLOUD.w - 2, y: 12, span: -span, period: 52000 }];
       clouds.forEach((c, i) => {
-        const x0 = Math.round(c.x * wc);
+        const x0 = c.x0;
         els.push(image(`mods/${MOD}/${CLOUD.file}`).id(`scene-cloud-${i}`).absolute()
           .left(x0 * u).top(c.y * u).w(CLOUD.w * u).h(CLOUD.h * u)
           .loop("left", { from: x0 * u, to: (x0 + c.span) * u, period: c.period }));
       });
     }
+
+    // Black gulls at sunset, high over the skyline: each glides to and fro across the band (the gull
+    // looks the same either way), flapping and bobbing as it goes.
+    if (sky === "sunset") els.push(...gulls(u, wc));
 
     // The town: its parts back to front, bottoms on the ground line.
     for (const p of town.parts ?? []) {
@@ -593,9 +600,18 @@ function farSky(town, u, wc, night, sunset, above = 0) {
   const els = [];
   if (night) {
     const mx = 6, my = 3, moonTop = Math.round(my * u * share);
+    // Most stars twinkle, each at its own pace (a stable hash of where it is); one in five holds still.
     const star = (x, py, big) => {
-      if (big) els.push(box(x - 1, py, 3, 1, "#c9d6ff88"), box(x, py - u, 1, 3, "#c9d6ff88"), box(x, py, 1, 1, "#fff8dc"));
-      else els.push(box(x, py, 1, 1, (x + Math.round(py / u)) % 3 ? "#e8eeffcc" : "#fff3c8"));
+      const h = hash(x * 13 + 5, Math.round(py / u) + 17);
+      const twinkle = (e, low) => (h % 5 === 0 ? e
+        : e.loop("opacity", { from: 1, to: low, period: 1400 + (h >>> 4) % 2600, easing: "ease-in-out" }));
+      const s = div().id(`star-${x}-${py}`).absolute().left(0).top(0);
+      if (big) {
+        els.push(twinkle(s.child(box(x - 1, py, 3, 1, "#c9d6ff88")).child(box(x, py - u, 1, 3, "#c9d6ff88")), 0.1),
+          box(x, py, 1, 1, "#fff8dc"));
+      } else {
+        els.push(twinkle(s.child(box(x, py, 1, 1, (x + Math.round(py / u)) % 3 ? "#e8eeffcc" : "#fff3c8")), 0.2));
+      }
     };
     for (const [x, y, big] of starSpots(town, wc)) star(x, above + y * u, big);
     // The spare sky: a star in each STAR_COLS by STAR_ROWS cells, placed by a stable hash, clear of the moon.
@@ -615,6 +631,35 @@ function farSky(town, u, wc, night, sunset, above = 0) {
     els.push(...body(SUN, 5, sunset ? 4 : 2, sunset ? "#ffcf8a40" : "#fff6d020"));
   }
   return els;
+}
+
+// The gulls: a wings-up and a wings-down silhouette ("#" a cell), shown in turn.
+const GULL_UP = ["#.......#", ".##...##.", "...#.#...", "....#...."];
+const GULL_DOWN = ["", "..##.##..", ".#..#..#.", "#.......#"];
+const GULL_INK = "#1d1720";
+const GULLS = [
+  { y: 4, from: -0.1, to: 0.9, period: 46000, flap: 620, bob: 2600 },
+  { y: 8, from: 0.05, to: 1.0, period: 58000, flap: 540, bob: 3100 },
+  { y: 6, from: 0.95, to: -0.05, period: 52000, flap: 700, bob: 2900 },
+];
+function gullArt(rows, u) {
+  const out = [];
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === "#") out.push(div().absolute().left(x * u).top(y * u).w(u).h(u).bg(GULL_INK)); });
+  return out;
+}
+function gulls(u, wc) {
+  const W = GULL_UP[0].length, H = GULL_UP.length;
+  return GULLS.map((g, i) => {
+    const wing = (rows, from, to) => div().id(`gull-${i}-${from}`).absolute().left(0).top(0).w(W * u).h(H * u)
+      .children(gullArt(rows, u)).loop("opacity", { from, to, period: g.flap, easing: "linear" });
+    const bird = div().id(`gull-${i}-bob`).absolute().left(0).w(W * u).h(H * u)
+      .loop("top", { from: 0, to: u, period: g.bob })
+      // Overdriven past 0..1 (clamped when drawn), so each pose holds and the swap is quick.
+      .child(wing(GULL_UP, 4, -3)).child(wing(GULL_DOWN, -3, 4));
+    return div().id(`gull-${i}`).absolute().top(g.y * u).w(W * u).h((H + 1) * u)
+      .loop("left", { from: Math.round(g.from * wc) * u, to: Math.round(g.to * wc) * u, period: g.period, easing: "linear" })
+      .child(bird);
+  });
 }
 
 // A town part's left edge in cells: from the left, from the right, or at a share of the width.
