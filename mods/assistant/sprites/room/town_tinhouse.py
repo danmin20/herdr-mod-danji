@@ -1,5 +1,5 @@
 """Reykjavik: a cosy room in a corrugated-iron house. Pale painted wood panelling under a pine ceiling,
-a white four-pane window onto snowy Esja across the bay with the northern lights and the town's
+a white two-pane window onto snowy Esja across the bay with the northern lights and the town's
 coloured tin roofs, a lopapeysa and a woolly hat on a peg rail, a framed puffin; wide limed-pine
 planks, a birch bed under a patterned lopi throw, a birch desk with a sheepskin on the chair, a little
 birch table beside a cast-iron wood stove with a kettle on it."""
@@ -19,8 +19,8 @@ WOOL, WOOL_SHADE, LOPI_BROWN, LOPI_GREY = "#efe6d6", "#d9cdb8", "#5e4636", "#8c8
 # --- wall ----------------------------------------------------------------------------------------------
 
 def tinhouse_panel(c):
-    """Pale blue-white painted tongue-and-groove panelling under a pine ceiling, a white four-pane window
-    (snowy Esja across the bay, an aurora in the winter twilight, coloured tin roofs below), a peg rail
+    """Pale blue-white painted tongue-and-groove panelling under a pine ceiling, a white two-pane window
+    (snowy Esja across the bay, a bright green aurora in the night sky, coloured tin roofs below), a peg rail
     with a lopapeysa and a red woolly hat, and a framed puffin print."""
     bands(c, TINHOUSE_BANDS)
     for x in range(3, 113, 4):
@@ -29,21 +29,27 @@ def tinhouse_panel(c):
                 c.dots([(x, y)], GROOVE)
                 if clear_of_clock(x + 1, y):
                     c.dots([(x + 1, y)], PANEL_HI)
-    # the window: a white casing, four panes with a transom
+    # the window: a white casing, two tall panes
     c.rect(3, 3, 32, 20, "#ffffff")
     c.rect(3, 20, 32, 20, "#dfe5e8")
-    sky = {5: "#22355f", 6: "#22355f", 7: "#2e4677", 8: "#2e4677", 9: "#4b5f96", 10: "#4b5f96",
-           11: "#8f86ad", 12: "#c79fae"}
+    sky = {5: "#0d1736", 6: "#111d40", 7: "#16244c", 8: "#1b2c58", 9: "#213465", 10: "#283d72",
+           11: "#34497e", 12: "#4a5a8c"}
     for y, col in sky.items():
         c.rect(5, y, 30, y, col)
-    # the aurora: a green curtain with rays, waving across the sky
+    # the aurora: a bright green curtain swinging across the sky, rays hanging from it that fade toward
+    # the horizon, a touch of pink-violet where the curtain rises highest
+    import math
     for x in range(5, 31):
-        y = 6 + (1 if 9 <= x <= 13 or 23 <= x <= 27 else 0)
-        c.dots([(x, y), (x, y + 1)], "#5fd598")
-        c.dots([(x, y - 1)], "#a6f5c9" if x % 2 else "#3fae7e")
-        if x % 3 == 0:
-            c.dots([(x, y + 2)], "#3f9a86")
-    c.dots([(8, 10), (14, 5), (21, 5), (27, 10), (29, 5)], "#ffffff")
+        top = 5 + round(1.2 + 1.2 * math.sin((x - 5) * 0.38))
+        if top == 5:
+            c.dots([(x, top - 0)], "#d98ae0")
+            top += 1
+        c.dots([(x, top)], "#d4ffe4")
+        c.dots([(x, top + 1)], "#7af5b0")
+        ray = 2 + (x * 5) % 3
+        for k in range(ray):
+            c.dots([(x, top + 2 + k)], "#3fd68a" if k < ray - 1 else "#2b8f74")
+    c.dots([(9, 11), (28, 12)], "#ffffff")
     # Esja: a long flat-topped ridge in snow across the bay
     blob(c, {10: (12, 25), 11: (8, 29), 12: (5, 30), 13: (5, 30)}, "#6e7d9c")
     blob(c, {10: (12, 25), 11: (9, 14)}, "#f2f6fa")
@@ -58,9 +64,8 @@ def tinhouse_panel(c):
         c.rect(x0, 15, x1, 15, roof)
         c.rect(x0, 16, x1, 18, wall)
         c.dots([(x0 + 1, 17), (x1 - 1, 17)], "#ffc94d")
-    # casing, transom and middle bar, a sill with a candle
+    # casing and middle bar, a sill with a candle
     c.rect(17, 4, 18, 19, "#ffffff"); c.rect(18, 4, 18, 19, "#e6ebee")
-    c.rect(4, 9, 31, 9, "#ffffff")
     c.rect(4, 4, 31, 4, "#ffffff"); c.rect(4, 19, 31, 19, "#ffffff")
     c.rect(4, 4, 4, 19, "#ffffff"); c.rect(31, 4, 31, 19, "#ffffff")
     c.rect(2, 20, 33, 20, "#ffffff"); c.rect(2, 21, 33, 21, "#cfd8dd")
