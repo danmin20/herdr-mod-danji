@@ -152,6 +152,42 @@ export function crownTerrace(ctx) {
   return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (TOP - 1) * u };
 }
 
+// A red K6 telephone kiosk standing on the ground line with its left at x: a domed roof with the
+// crown on its pediment, the TELEPHONE strip (lit after dark), a glazed door of small panes (glowing
+// warm at night) with its handle, a plinth. Snow caps the dome in winter.
+const PHONE_RED = "#c62a22", PHONE_DARK = "#8a1712", PHONE_HI = "#e2553f", PHONE_CROWN = "#f0c24a",
+  PHONE_SIGN = "#efeadb", PHONE_SIGN_LIT = "#fff4cf", PHONE_TEXT = "#2b2622", PHONE_PANE = "#a9c3d2",
+  PHONE_PANE_HI = "#d6e6ee", PHONE_PANE_LIT = "#ffd88a", PHONE_HANDLE = "#2b2622";
+const PHONE_W = 8, PHONE_H = 20;
+function phoneBox(ctx, x) {
+  const { u } = ctx, night = ctx.time === "night";
+  const tone = (c) => (night ? mix(c, "#1f2740", 0.35) : ctx.time === "sunset" ? mix(c, "#ffae72", 0.14) : c);
+  const red = tone(PHONE_RED), dark = tone(PHONE_DARK), hi = tone(PHONE_HI);
+  const y = LOBBY_H + 1 - PHONE_H, out = [];
+  if (night) out.push(glow(u, x - 2, y + 4, PHONE_W + 4, PHONE_H - 6, PHONE_PANE_LIT, 0.2));
+  // The dome and its pediment with the crown, the cornice's shadow.
+  out.push(rect(u, x + 2, y, 4, 1, red), rect(u, x + 1, y + 1, 6, 1, red), rect(u, x, y + 2, PHONE_W, 1.5, red),
+    rect(u, x + 6, y + 1, 1, 1, dark), rect(u, x + 7, y + 2, 1, 1.5, dark), rect(u, x + 2, y + 0.5, 1, 0.5, hi),
+    rect(u, x + 3.5, y + 2, 1, 1, tone(PHONE_CROWN)), rect(u, x - 0.5, y + 3.5, PHONE_W + 1, 1, dark));
+  // The TELEPHONE strip: a light band with dark letters.
+  out.push(rect(u, x, y + 4.5, PHONE_W, 1.5, red), rect(u, x + 0.5, y + 4.75, PHONE_W - 1, 1, night ? PHONE_SIGN_LIT : tone(PHONE_SIGN)));
+  for (let i = 0; i < 6; i++) out.push(rect(u, x + 1 + i, y + 5, 0.5, 0.5, PHONE_TEXT));
+  // The body: the frame, three columns of small panes in six rows, the handle, the right side in shade.
+  out.push(rect(u, x, y + 6, PHONE_W, PHONE_H - 8, red), rect(u, x, y + 6, 0.5, PHONE_H - 8, hi), rect(u, x + 7, y + 6, 1, PHONE_H - 6, dark));
+  const pane = night ? PHONE_PANE_LIT : tone(PHONE_PANE);
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 3; c++) out.push(rect(u, x + 1 + c * 2, y + 6.5 + r * 2, 1.5, 1.5, pane));
+  }
+  if (!night) out.push(rect(u, x + 1, y + 6.5, 0.5, 1.5, tone(PHONE_PANE_HI)), rect(u, x + 3, y + 8.5, 0.5, 1.5, tone(PHONE_PANE_HI)));
+  out.push(rect(u, x + 6.5, y + 11, 0.5, 2.5, PHONE_HANDLE));
+  // The plinth.
+  out.push(rect(u, x - 0.5, y + PHONE_H - 2, PHONE_W + 1, 2, red), rect(u, x + 6.5, y + PHONE_H - 2, 1.5, 2, dark),
+    rect(u, x - 0.5, y + PHONE_H - 2, PHONE_W + 1, 0.5, dark));
+  if (ctx.winter) out.push(rect(u, x + 2, y - 1.5, 4, 1, SNOW), rect(u, x + 1.5, y - 0.75, 5, 1.25, SNOW), rect(u, x + 0.5, y + 0.25, 1.5, 1, SNOW), rect(u, x + 6, y + 0.25, 1.5, 1, SNOW),
+    rect(u, x - 0.5, y + 3, 1.5, 0.5, SNOW), rect(u, x + 7, y + 3, 1.5, 0.5, SNOW));
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------
 
 // The parlor floor up a stoop: a wooden double door with a transom in a stone surround, iron railings
@@ -243,5 +279,8 @@ export function lobbyTerrace(ctx) {
     rect(u, cx - 8.25, R - 9, 2, 1, p.iron), rect(u, cx + 6.25, R - 9, 2, 1, p.iron), rect(u, cx - 6.5, R - 6, 13, 0.5, p.iron));
   for (let x = cx - 5.5; x < cx + 6; x += 2) over.push(rect(u, x, R - 6, 0.5, 5.5, p.iron));
   if (ctx.winter) over.push(rect(u, cx - 8.25, R - 9.5, 2, 0.5, SNOW), rect(u, cx + 6.25, R - 9.5, 2, 0.5, SNOW));
+  // A red telephone box on the pavement right of the portico, before the railings.
+  const bx = cx + 17;
+  if (bx + PHONE_W + 1 <= cells) over.push(...phoneBox(ctx, bx));
   return { back, wallsOver, front, over, tree: { side: "left", x: cx - 14 } };
 }

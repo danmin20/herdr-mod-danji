@@ -260,7 +260,7 @@ function hangingSign(ctx, x, y, dir, what) {
 // The lobby: a white string course, then an arcade of round arches on stucco piers across the whole
 // front. Behind the arches the vaulted passage: its far wall holds the house door (under the house
 // sign, the arch's keystone), the trdelnik bakery, a cafe and a Bohemian glass shop. A gas lamp
-// stands before a pier.
+// stands before a pier, the season tree before the end arch.
 export function lobbyBurgher(ctx) {
   const { u, p, cells } = ctx, dark = night(ctx);
   const back = [band(ctx, 0, LOBBY_H, p.wall)];
@@ -376,5 +376,9 @@ export function lobbyBurgher(ctx) {
     rect(u, lx - 2.5, 3, 5, 1, p.iron), rect(u, lx - 1, 2, 2, 1, p.iron), rect(u, lx - 0.25, 1, 0.5, 1, p.iron));
   if (dark) front.push(glow(u, lx - 5, 1, 10, 10, "#ffd27a", 0.2), glow(u, lx - 6, LOBBY_H - 2, 12, 4, "#ffd27a", 0.2));
   if (ctx.winter) front.push(rect(u, lx - 2.5, 2.5, 5, 0.5, SNOW), rect(u, lx - 2, 11.5, 4, 0.5, SNOW));
-  return { back, wallsOver: over, front, tree: null, spots: {} };
+  // The season tree before a glass-shop arch at the left end (or, when that arch is the bakery, the
+  // last arch on the right), so the door, the gas lamp and the bakery stay clear.
+  const endC = (i) => P2 + i * (aw + P2) + aw / 2;
+  const tree = roles(0) === "glass" ? { side: "left", x: endC(0) + 13 } : { side: "right", x: endC(count - 1) - 13 };
+  return { back, wallsOver: over, front, tree, spots: {} };
 }

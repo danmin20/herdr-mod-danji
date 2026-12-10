@@ -1,4 +1,4 @@
-// The Korean countryside building, a hanok: its crown (a giwa tile roof seen from its long side, the
+// The Korean countryside building (and Jeju's), a hanok: its crown (a giwa tile roof seen from its long side, the
 // eaves sweeping up at both ends, the rafters under them, a wooden beam over the plastered face), its
 // street front beside the cut-away rooms (a hanji lattice window per floor between wooden posts, lit
 // warm after dark when someone is up) and its lobby (a wooden gate with a taegeuk under its own small
@@ -119,6 +119,53 @@ function onggi(ctx, x, y, w, h) {
   return out;
 }
 
+// Jeju (the town keeps the hanok): a batdam of loose round basalt stones before the house, and the
+// jeongnang at the gate: two stone posts with three wooden bars across. Their colors, darkened after dark.
+const JEJU = {
+  dryStone: "#55545b", stoneHi: "#68676e", stonePit: "#35343a",
+  post: "#7e7d84", postHi: "#9c9ba1", postHole: "#2c2b31", pole: "#8b6a45", poleHi: "#a8865e",
+};
+const jejuColors = (ctx) => (night(ctx)
+  ? Object.fromEntries(Object.entries(JEJU).map(([k, c]) => [k, mix(c, "#1f2740", 0.45)]))
+  : JEJU);
+
+// The batdam from a to b, its top course standing on y: three staggered courses of rounded stones.
+function batdam(ctx, a, b, y) {
+  const { u } = ctx, p = jejuColors(ctx), out = [];
+  const rows = [[y - 2.5, 0], [y - 5, 2], [y - 7.5, 1]];
+  rows.forEach(([ry, off], r) => {
+    for (let sx = a - off, i = 0; sx < b; i++) {
+      const w = 3 + ((i * 7 + r * 3 + Math.floor(a)) % 3);
+      const x0 = Math.max(a, sx), x1 = Math.min(b, sx + w);
+      if (x1 - x0 >= 1.5) {
+        const lift = (i + r) % 3 === 0 ? 0.5 : 0;
+        out.push(rect(u, x0, ry - lift, x1 - x0, 2.5 + lift, p.dryStone).rounded(u),
+          rect(u, x0 + 0.5, ry - lift + 0.5, Math.max(0.5, x1 - x0 - 1.5), 0.5, p.stoneHi));
+        if (i % 2 === 0) out.push(rect(u, x0 + 1, ry + 1.5, 0.5, 0.5, p.stonePit));
+        if (ctx.winter && r === 2) out.push(rect(u, x0, ry - lift - 0.5, x1 - x0, 1, SNOW).rounded(u * 0.5));
+      }
+      sx += w + 0.5;
+    }
+  });
+  return out;
+}
+
+// The jeongnang between gl and gr, standing on y: a stone post (jeongjuseok) at each end with three
+// holes, and three wooden bars laid across them.
+function jeongnang(ctx, gl, gr, y) {
+  const { u } = ctx, p = jejuColors(ctx), out = [];
+  for (const px of [gl - 3, gr]) {
+    out.push(rect(u, px, y - 13, 3, 13, p.post).rounded(u * 0.6), rect(u, px + 0.5, y - 12.5, 1, 11, p.postHi).opacity(0.7));
+    for (const hy of [y - 11, y - 8, y - 5]) out.push(rect(u, px + 1, hy, 1, 1, p.postHole));
+    if (ctx.winter) out.push(rect(u, px, y - 13.5, 3, 1, SNOW).rounded(u * 0.5));
+  }
+  for (const hy of [y - 11, y - 8, y - 5]) {
+    out.push(rect(u, gl - 2, hy + 0.1, gr - gl + 4, 0.9, p.pole), rect(u, gl - 2, hy + 0.1, gr - gl + 4, 0.3, p.poleHi));
+    if (ctx.winter) out.push(rect(u, gl - 1.5, hy - 0.3, gr - gl + 3, 0.4, SNOW));
+  }
+  return out;
+}
+
 // The lobby: wooden posts and a beam, lattice windows either side over a dressed stone base, the
 // gate in the middle under its own little tiled roof, the stone step before it; the jangdokdae with
 // its pots on the right and the dog house past it; the season's tree on the left.
@@ -215,6 +262,12 @@ export function lobbyHanok(ctx) {
         ], { W: p.dog, S: p.dogShade, k: p.dogInk, e: p.dogInk }));
       }
     }
+  }
+  if (ctx.town?.key === "jeju") {
+    // In Jeju: a batdam along the front (behind the step and the pots) and the jeongnang at the gate.
+    const G = LOBBY_H + 1, jl = cx - 10, jr = cx + 10;
+    front.unshift(...batdam(ctx, 0, jl - 3, G), ...batdam(ctx, jr + 3, ctx.cells, G));
+    front.push(...jeongnang(ctx, jl, jr, G));
   }
   return { back, wallsOver, front, tree: cx - 14 >= 20 ? { side: "left", x: cx - 14 } : null, spots: {} };
 }

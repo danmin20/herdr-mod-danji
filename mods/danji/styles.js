@@ -1,4 +1,4 @@
-// The thirteen building styles (Korean first, then by country): their walls, colors by day and night, and
+// The twelve building styles (Korean first, then by country): their walls, colors by day and night, and
 // the measures shared by every drawing. Everything is in art cells (u px each). The building always
 // spans the block's full width, so its walls stay put and its rooms stretch.
 import { mix } from "./pixel.js";
@@ -11,7 +11,6 @@ export const BUILDINGS = [
   { key: "brownstone", title: "Brownstone (US)" },
   { key: "terrace", title: "Terrace (UK)" },
   { key: "hotel", title: "Hotel (US)" },
-  { key: "jeju", title: "Stone House (Jeju)" },
   { key: "tonglau", title: "Tong Lau (HK)" },
   { key: "haussmann", title: "Haussmann (FR)" },
   { key: "burgher", title: "Burgher House (CZ)" },
@@ -214,43 +213,6 @@ export const STYLE = {
       winFrame: "#d9aa45", curtain: "#b3203a", curtainLine: "#8a1830", lampShade: "#fbf1dc",
     },
     lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", bulb: "#fff2b0", goldHi: "#ffe28a", signInk: "#fff8dc" },
-  },
-  jeju: {
-    // A Jeju stone house: walls of dark porous basalt in irregular courses, a low rounded thatched
-    // roof (choga) held by a net of ropes, small wooden-framed windows (the street front keeps one per
-    // floor on the right), a batdam with the jeongnang gate, dol hareubang, a tangerine tree. Rooms
-    // with plastered walls over a warm wooden floor.
-    walls: { left: [[4, "wall"]], right: [[16, "wall"]] },
-    facade: "right",
-    pad: 4,
-    ext: {
-      wall: "#4c4b51", wallLine: "#2c2b31", stoneHi: "#68676e", stonePit: "#35343a", dryStone: "#55545b",
-      statue: "#7e7d84", statueDark: "#5f5e65", statueHi: "#9c9ba1",
-      plaster: "#e4d8bf", plasterShade: "#cdbfa2",
-      wood: "#6a4a32", woodLight: "#8c6a4a",
-      slab: "#6d6c72", slabTop: "#8a898f", slabShadow: "#2c2b31",
-      frame: "#6a4a32", plate: "#f4ecd9", ink: "#2e2a26", plateOn: "#e0772a", plateOnInk: "#ffffff",
-      thatch: "#d3bc88", thatchLight: "#e6d6aa", thatchDark: "#9e8656", thatchShade: "#1f1e23", rope: "#8a7048", ropeKnot: "#5e4a2f",
-      hanji: "#efe6cf", lattice: "#6a4a32",
-      doorWood: "#7a5638", doorPlank: "#5f422b", doorDark: "#3a291b", ring: "#3a3a3e",
-      pole: "#8b6a45", poleHi: "#a8865e",
-      leaf: "#3f7d3c", leafDark: "#2c5c2e", leafHi: "#5b9a4c", trunk: "#5e4230",
-      fruit: "#f08a24", fruitHi: "#ffc46a", fruitGreen: "#9cb848", blossom: "#fbf7ee",
-      jar: "#7a4a2e", jarHi: "#9c6642", jarDark: "#523019",
-      ground: "#8f8371", groundLine: "#776b5b", groundEdge: "#a69a86", gravelDot: "#4f4842",
-      shut: "#e6dabd", shutLine: "#6a4a32",
-    },
-    // After dark the straw keeps a little of its warmth under the moon, and the fruit its color.
-    night: {
-      thatch: "#706651", thatchLight: "#857a62", thatchDark: "#51483a", rope: "#463c2e", ropeKnot: "#3a3126",
-      fruit: "#c0692a", fruitHi: "#d98a40",
-    },
-    int: {
-      paper: "#efe6d1", paperLine: "#e0d4b9", ceiling: "#d8c7a4", base: "#6e4e34", beam: "#6e4e34",
-      floor: "#be8752", floorLine: "#9f6c3e", floorTop: "#d39f68", sill: "#6e4e34", winFrame: "#6e4e34",
-      lampShade: "#f7efd9",
-    },
-    lit: { plate: "#fff8e6", shut: "#f1d39a" },
   },
   tonglau: {
     // A Hong Kong tong lau block: mint tiles with pink bands, the street front down the right packed

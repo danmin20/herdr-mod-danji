@@ -440,9 +440,12 @@ export function lobbyTonglau(ctx) {
   const wallsOver = [...tiledFront(ctx, 0, 30, "lobby", true, false), rect(u, fx, 30, ctx.cells - fx, 4, p.granite), rect(u, fx, 30, ctx.cells - fx, 0.5, p.graniteLine),
     rect(u, 0, 30, x0, 4, p.granite), rect(u, 0, 30, x0, 0.5, p.graniteLine)];
   const front = [...neonBlade(ctx, a + 1, 1, ["da", "wang", "ji"], p.neonRed, p.neonYellow), ...neonBlade(ctx, fx + 5, 3, ["zhong", "ri", "shi"], p.neonPink, p.neonCyan)];
+  // A street tree at the shop's far end, clear of the gate and both neon blades; the crates move up
+  // beside the mailbox to make room for it.
+  const treeX = e - 25, tree = shop && treeX - s >= 20 ? { side: "right", x: treeX } : null;
   if (shop) {
     front.push(...mailbox(ctx, s + 1));
-    if (!night(ctx) && e - s >= 30) front.push(...crates(ctx, e - 13));
+    if (!night(ctx) && e - s >= 30) front.push(...crates(ctx, tree ? s + 9 : e - 13));
   } else front.push(...mailbox(ctx, g + 19));
-  return { back, wallsOver, front, tree: null, spots: {} };
+  return { back, wallsOver, front, tree, spots: {} };
 }

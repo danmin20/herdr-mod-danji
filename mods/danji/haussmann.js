@@ -393,5 +393,7 @@ export function lobbyHaussmann(ctx) {
   if (gr + 4 + 17 <= fx - 1) front.push(...bicycle(ctx, gr + 4, G));
   const over = [];
   if (fx + 6 + 9 <= cells - 1) over.push(...morris(ctx, fx + 6, G));
-  return { back, wallsOver, front, over, tree: null, spots: {} };
+  // A plane tree by the curb past the bicycle, its trunk clear of the door's arch.
+  const treeX = fx - 1, tree = treeX - 13 >= gr + 4 ? { side: "left", x: treeX } : null;
+  return { back, wallsOver, front, over, tree, spots: {} };
 }

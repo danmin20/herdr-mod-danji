@@ -55,7 +55,6 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   if (ctx.key === "apartment") back.push(rect(u, 0, 3, ctx.IW, 1, p.paperLine));
   if (ctx.key === "minka") back.push(rect(u, 0, 5, ctx.IW, 2, p.beam));
   if (ctx.key === "hanok") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
-  if (ctx.key === "jeju") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
   if (ctx.key === "terrace") {
     // Soft striped paper under a white picture rail.
     for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 1, 1.5, H - 1, p.paperLine));

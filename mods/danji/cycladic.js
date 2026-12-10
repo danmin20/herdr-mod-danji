@@ -203,7 +203,8 @@ export function crownCycladic(ctx) {
 // The lobby: the white wall with a whitewashed plinth; in the middle a blue door with a fanlight in a
 // white arch, two stone steps with white-painted edges before it; a shuttered window on the left and
 // an arched niche with a little jug on the right; geraniums in terracotta pots by the steps,
-// bougainvillea climbing the wall over the door, a ginger cat asleep on the top step.
+// bougainvillea climbing the wall over the door, a ginger cat asleep on the top step; the season tree
+// stands left of the pots.
 export function lobbyCycladic(ctx) {
   const { u, p } = ctx, dark = night(ctx);
   const x0 = ctx.WL, fx = facadeX(ctx), cx = x0 + Math.round((fx - x0) / 2);
@@ -264,5 +265,7 @@ export function lobbyCycladic(ctx) {
     ".wwOOOSOOSOOOt",
     "..tttttttttttt",
   ], { o: p.catEar, O: p.cat, S: p.catStripe, k: p.catInk, t: p.catStripe, w: p.catWhite }));
-  return { back, wallsOver, front, tree: null, spots: {} };
+  // The season tree left of the geranium pots, clear of the bougainvillea and the steps.
+  const treeX = sl - 15;
+  return { back, wallsOver, front, tree: treeX >= 22 ? { side: "left", x: treeX } : null, spots: {} };
 }

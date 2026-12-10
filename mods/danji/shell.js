@@ -8,7 +8,6 @@ import { LOBBY_H, GROUND_H } from "./styles.js";
 
 // Joint lines (tiles, stone or brick courses) over an area, if the style has them.
 export function texture(ctx, x, y, w, h) {
-  if (ctx.key === "jeju") return basalt(ctx, x, y, w, h);
   // The tin house's corrugated iron: fine vertical ribs, on one grid across the whole building.
   if (ctx.key === "tinhouse") {
     const out = [];
@@ -19,24 +18,6 @@ export function texture(ctx, x, y, w, h) {
   if (!n) return [];
   const out = [];
   for (let ty = y + n - 0.5; ty < y + h; ty += n) out.push(rect(ctx.u, x, ty, w, 0.5, ctx.p.wallLine));
-  return out;
-}
-
-// Jeju's basalt: courses 3 cells tall of dark porous stones 3 to 6 cells wide, staggered, each with a
-// lit top edge set a little high or low (so the courses look uneven), a dark crevice beside it and a pit.
-function basalt(ctx, x, y, w, h) {
-  const { u, p } = ctx, out = [];
-  for (let r = 0, ty = y; ty < y + h - 1; r++, ty += 3) {
-    out.push(rect(u, x, ty, w, 0.5, p.wallLine));
-    for (let i = 0, sx = x - (sceneHash(r, Math.floor(x)) % 4); sx < x + w; i++) {
-      const k = sceneHash(i + Math.floor(x), r);
-      const sw = 3 + (k % 4), a = Math.max(x, sx), b = Math.min(x + w, sx + sw), dy = (k >> 3) % 2 ? 0.5 : 0;
-      if (sx >= x) out.push(rect(u, sx, ty, 0.5, Math.min(3, y + h - ty), p.wallLine));
-      if (b - a > 1.5) out.push(rect(u, a + 0.5, ty + 0.5 + dy, b - a - 1, 0.5, p.stoneHi));
-      if ((k >> 5) % 2 && sx + 1.5 < x + w && sx + 1 >= x) out.push(rect(u, sx + 1 + ((k >> 6) % 2), ty + 1.5 + dy, 0.5, 0.5, p.stonePit));
-      sx += sw;
-    }
-  }
   return out;
 }
 
@@ -64,7 +45,6 @@ export function lintel(ctx, y) {
   const { p, key } = ctx, h = ctx.lintel;
   const out = [band(ctx, y, h, p.wall), ...bodyTexture(ctx, y, h)];
   if (key === "minka" || key === "hanok") out.push(band(ctx, y + h - 2, 2, p.wood), band(ctx, y, 1, p.wood));
-  else if (key === "jeju") out.push(band(ctx, y + h - 1.5, 1.5, p.wood), band(ctx, y + h - 1.5, 0.5, p.woodLight));
   else if (key === "brownstone") out.push(band(ctx, y + h - 2, 2, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
   else if (key === "haussmann") out.push(band(ctx, y + h - 1.5, 1, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
   else if (key === "hotel") out.push(band(ctx, y + h - 1.5, 1.5, p.gold), band(ctx, y + h - 0.5, 0.5, p.goldDark));
@@ -101,7 +81,7 @@ export function ground(ctx, y) {
   const { u, p, cells } = ctx;
   if (ctx.winter && ctx.key !== "tonglau" && ctx.key !== "cycladic") return [rect(u, 0, y, cells, GROUND_H, SNOW), rect(u, 0, y + GROUND_H - 1, cells, 1, mix(SNOW, "#8aa0b8", 0.18))];
   const out = [rect(u, 0, y, cells, GROUND_H, p.ground), rect(u, 0, y, cells, 1, p.groundEdge)];
-  if (ctx.key === "minka" || ctx.key === "hanok" || ctx.key === "jeju") {
+  if (ctx.key === "minka" || ctx.key === "hanok") {
     for (let gx = 1; gx < cells; gx += 5) out.push(rect(u, gx, y + 2 + (gx % 3), 1, 1, p.gravelDot));
     return out;
   }

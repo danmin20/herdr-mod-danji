@@ -136,7 +136,8 @@ export function crownHotel(ctx) {
 
 // The lobby: lobby windows, glass doors under a porte-cochere with chaser bulbs on gold columns, a red
 // carpet to the curb between brass stanchions with a velvet rope, a palm on each side in its gravel
-// bed, an agave and a barrel cactus at the left one's foot. No season tree: the palms stand in for it.
+// bed, an agave and a barrel cactus at the left one's foot; the season tree stands past the right palm
+// (or past the left one when the right side has no room).
 export function lobbyHotel(ctx) {
   const { u, p } = ctx, dark = night(ctx);
   const x0 = ctx.WL, fx = facadeX(ctx), cx = x0 + Math.round((fx - x0) / 2);
@@ -181,5 +182,10 @@ export function lobbyHotel(ctx) {
     // At the left palm's foot, the agave, a rock and the barrel cactus (art/desert-bed-*.svg).
     if (i === 0 && px + 2 + 24 <= cx - 21) over.push(box(u, px + 2, LOBBY_H - 10, 24, 11).child(art(`art/desert-bed-${t}.svg`).w(24 * u).h(11 * u)));
   });
-  return { back, wallsOver, front, over, tree: null, spots: {} };
+  // The season tree past the right palm, its crown tucked a little behind the palm's fronds; else past
+  // the left palm, clear of its desert bed.
+  let tree = null;
+  if (cx + 43 + 24 <= ctx.cells) tree = { side: "right", x: cx + 43 };
+  else if (cx - 48 + 2 >= 22) tree = { side: "left", x: cx - 48 + 2 };
+  return { back, wallsOver, front, over, tree, spots: {} };
 }

@@ -263,5 +263,7 @@ export function lobbyTinHouse(ctx) {
   if (kx + BIKE_BOX.w <= fx + 2) {
     front.push(bikeView(u, { time: ctx.time, winter: ctx.winter, color: "#2f8f9a" }).absolute().left(Math.round(kx * u)).top(Math.round((LOBBY_H + 1 - BIKE_BOX.h) * u)));
   }
-  return { back, wallsOver, front, tree: null, spots: {} };
+  // The tree on the far side of the right window, clear of the door and its porch.
+  const treeX = rwx + 14, tree = treeX + 22 <= fx + 4 ? { side: "right", x: treeX } : null;
+  return { back, wallsOver, front, tree, spots: {} };
 }
