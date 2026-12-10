@@ -2882,8 +2882,8 @@ mats("glow", rv_kirk=("#e6e4de", "#b4bbdf"), rv_kirk_md=("#cecbc3", "#959dc8"), 
      rv_lh=("#f3f2ee", "#c3c8e0"), rv_lh_lamp=("#f6e7a8", "#fff3b8"),
      rv_glint_c=("#b9d8e8", "#6fe6ff"), rv_glint_g=("#a9ccd8", "#7cf0a8"), rv_glint_m=("#b3cfe0", "#e07cff"),
      rv_glint_y=("#c6e0ec", "#ffd76a"),
-     rv_aur_hi=(None, "#1f4a5a"), rv_aur_md=(None, "#2a6a66"), rv_aur_lo=(None, "#3f9a7c"),
-     rv_aur_top=(None, "#2a3f6a"))
+     rv_aur_hi=(None, "#2b8c8a"), rv_aur_md=(None, "#3fd08e"), rv_aur_lo=(None, "#8affc0"),
+     rv_aur_top=(None, "#6a5ab0"), rv_aur_pink=(None, "#b06ac0"), rv_aur_haze=(None, "#1b3a55"))
 mats("win", rv_win=("#dfe8ee", "#262c4c"), rv_win_far=("#e8e4da", "#2a3050"),
      rv_hwin=("#b4cfe1", "#2e3a68"), rv_kirk_win=("#8d8a85", "#ffe6a0"))
 
@@ -2933,25 +2933,30 @@ def reykjavik_far():
 
 
 def reykjavik_aurora():
-    """The northern lights: drawn only at night (no day color)."""
-    w = 46
-    p = Pic(w, 42)
+    """The northern lights: drawn only at night (no day color). A wide curtain swinging across the sky:
+    a bright green lower edge, rays rising from it that fade to teal, a violet fringe at their tips
+    (pink where they rise highest), and a faint haze around it; folds every few columns."""
+    w, H = 72, 42
+    p = Pic(w, H)
     for x in range(w):
         t = x / (w - 1)
-        fade = math.sin(math.pi * t) ** 0.7
-        if fade < 0.25:
+        fade = math.sin(math.pi * t) ** 0.5
+        if fade < 0.2:
             continue
-        base = rnd(15 - 5 * t + 2.5 * math.sin(2 * math.pi * t * 1.4 + 0.3))
-        ray = rnd(fade * (4 + 5 * h01("ray", x)))
-        if x % 3 == 2:                          # the curtain's folds
-            ray = max(1, ray - 3)
+        base = rnd(24 - 8 * t + 3.5 * math.sin(2 * math.pi * t * 1.3 + 0.4))
+        ray = rnd(fade * (8 + 8 * h01("ray", x)))
+        if x % 4 == 3:                          # the curtain's folds
+            ray = max(2, ray - 5)
+        for k in range(ray + 3):                 # the haze behind it
+            if base - k - 1 >= 0:
+                p.put(x, base - k - 1, "rv_aur_haze")
         for k in range(ray):
             y = base - k
-            m = "rv_aur_lo" if k < 1 + (x % 2) else "rv_aur_md" if k < ray * 0.55 else "rv_aur_hi"
+            m = "rv_aur_lo" if k < 2 else "rv_aur_md" if k < ray * 0.6 else "rv_aur_hi"
             p.put(x, y, m)
-        p.put(x, base - ray, "rv_aur_top")
-        if fade > 0.7 and x % 2:
-            p.put(x, base + 1, "rv_aur_hi")
+        p.put(x, base - ray, "rv_aur_pink" if ray >= 13 else "rv_aur_top")
+        if x % 2:
+            p.put(x, base + 1, "rv_aur_md")
     return p
 
 
@@ -3213,7 +3218,7 @@ TOWNS = [
          cars=["#f1f0ec", "#c9463a", None, "#3f6f9e"],
          sky=dict(day=("#9cc3df", "#e4eef4"), sunset=("#5f6aa4", "#f5b38e"), night=("#0b1230", "#23315e")),
          ground=dict(day="#a3a39e", night="#3f4356"),
-         parts=[("far", reykjavik_far, "tile"), ("aurora", reykjavik_aurora, {"at": 0.42}),
+         parts=[("far", reykjavik_far, "tile"), ("aurora", reykjavik_aurora, {"at": 0.36}),
                 ("houses", reykjavik_houses, {"left": 1}), ("church", reykjavik_church, {"at": 0.29}),
                 ("harpa", reykjavik_harpa, {"at": 0.53}), ("shore", reykjavik_shore, {"right": 2})]),
 ]
