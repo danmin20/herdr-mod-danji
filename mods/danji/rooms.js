@@ -55,12 +55,31 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   if (ctx.key === "apartment") back.push(rect(u, 0, 3, ctx.IW, 1, p.paperLine));
   if (ctx.key === "minka") back.push(rect(u, 0, 5, ctx.IW, 2, p.beam));
   if (ctx.key === "hanok") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
+  if (ctx.key === "jeju") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
   if (ctx.key === "terrace") {
     // Soft striped paper under a white picture rail.
     for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 1, 1.5, H - 1, p.paperLine));
     back.push(rect(u, 0, 3, ctx.IW, 1, p.rail));
   }
   if (ctx.key === "hotel") back.push(rect(u, 0, 3, ctx.IW, 1, p.rail)); // a gold picture rail
+  if (ctx.key === "tonglau") for (let r = 0; r < rows; r++) back.push(rect(u, 0, r * ROW_H + 18, ctx.IW, 0.5, p.paperLine)); // a dado line
+  if (ctx.key === "haussmann") {
+    // A ceiling cornice and moulded wall panels (boiseries) on every row.
+    back.push(rect(u, 0, 1, ctx.IW, 1, p.moulding), rect(u, 0, 2, ctx.IW, 0.5, p.paperLine));
+    for (let r = 0; r < rows; r++) {
+      for (let x = 2; x + 10 < ctx.IW; x += 13) {
+        const y = r * ROW_H + (r ? 3 : 5), ph = ROW_H - (r ? 9 : 11);
+        back.push(rect(u, x, y, 10, 0.5, p.paperLine), rect(u, x, y + ph - 0.5, 10, 0.5, p.moulding),
+          rect(u, x, y, 0.5, ph, p.paperLine), rect(u, x + 9.5, y, 0.5, ph, p.moulding));
+      }
+    }
+  }
+  if (ctx.key === "cycladic") {
+    // A whitewashed vault: the ceiling curves down at both ends; an arched niche beside the window.
+    back.push(rect(u, 0, 0, ctx.IW, 6, p.vault), rect(u, 0, 1, ctx.IW, H + 8, p.paper).rounded(6 * u));
+    const nx = IW - pad - 26;
+    if (nx > pad + 4) back.push(rect(u, nx, 6, 5, 8, p.paperLine).rounded(2.5 * u), rect(u, nx, 9, 5, 5, p.paperLine), rect(u, nx - 0.5, 14, 6, 0.5, p.vault));
+  }
   if (ctx.key === "brownstone") {
     // Wood paneling up to a chair rail under the muted green paper, on every row.
     for (let r = 0; r < rows; r++) {
@@ -69,7 +88,26 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
       for (let x = 3; x < ctx.IW; x += 7) back.push(rect(u, x, y + 2, 5, ROW_H - 22, p.panelLine).opacity(0.45));
     }
   }
+  if (ctx.key === "burgher") {
+    // A painted beamed ceiling over a stencilled frieze; the green tiled stove in the left corner.
+    back.push(rect(u, 0, 0, ctx.IW, 2, p.ceiling));
+    for (let x = 1; x < ctx.IW; x += 6) back.push(rect(u, x, 0, 2.5, 2.5, p.beam), rect(u, x + 0.5, 0.5, 1.5, 0.5, p.paint));
+    back.push(rect(u, 0, 3.5, ctx.IW, 0.5, p.paperLine));
+    for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 4.5, 1, 1, x % 8 === 2 ? p.paint : p.paint2).opacity(0.55));
+    const sy = ROW_H - 3;
+    back.push(rect(u, 1, sy - 19, 7, 1, p.stoveTop), rect(u, 1.5, sy - 18, 6, 15, p.stove), rect(u, 1, sy - 3, 7, 1.5, p.stoveTop),
+      rect(u, 2, sy - 1.5, 1, 1.5, p.beam), rect(u, 6, sy - 1.5, 1, 1.5, p.beam), rect(u, 2, sy - 20, 5, 1, p.stoveTop));
+    for (let ty = sy - 15; ty < sy - 3; ty += 3) back.push(rect(u, 1.5, ty, 6, 0.5, p.stoveLine));
+    for (const tx of [3.5, 5.5]) back.push(rect(u, tx, sy - 18, 0.5, 15, p.stoveLine));
+    back.push(rect(u, 2, sy - 17.5, 1, 13, p.stoveHi).opacity(0.7), rect(u, 3.5, sy - 9, 2, 2, p.stoveLine));
+  }
   back.push(...windowOnWall(ctx, IW - pad - 17, 4));
+  if (ctx.key === "tinhouse") {
+    // A candle on the sill, lit (and glowing after dark).
+    const cx = IW - pad - 17 + 2.5;
+    if (night) back.push(rect(u, cx - 2.5, 10.5, 6, 6, "#ffd27a").rounded(3 * u).opacity(0.3));
+    back.push(rect(u, cx, 13.5, 1.25, 2.5, "#fbf7ee"), rect(u, cx + 0.375, 12.5, 0.5, 1, "#ffb347"), rect(u, cx - 0.5, 15.5, 2.25, 0.5, "#c9c2b4"));
+  }
   // The ceiling light (lit at night in rooms where someone is up).
   const lx = Math.round(ctx.IW / 2) - 4;
   if (night && !dark) back.push(rect(u, lx - 10, 0, 28, 12, "#ffd27a").rounded(6 * u).opacity(0.22));
@@ -116,6 +154,20 @@ function floorStrip(ctx, y) {
     out.push(rect(u, 0, y, 7, 3, mix(p.floor, "#8a5520", 0.22)));
     for (let x = 7; x < ctx.IW; x += 7) out.push(rect(u, x, y, 0.5, 3, p.floorLine));
     out.push(rect(u, 0, y + 1.5, ctx.IW, 0.5, p.floorLine).opacity(0.6));
+  } else if (ctx.key === "tonglau") {
+    // Small mint-and-cream tiles in a checker.
+    for (let x = 0; x < ctx.IW; x += 2) out.push(rect(u, x, y + ((x / 2) % 2 ? 1.5 : 0), 2, 1.5, p.tileB));
+    out.push(rect(u, 0, y, ctx.IW, 0.5, p.floorTop));
+  } else if (ctx.key === "haussmann") {
+    // Herringbone parquet: short blocks in two tones, staggered row over row.
+    for (let x = 0; x < ctx.IW; x += 2) {
+      const k = Math.round(x / 2) % 2;
+      out.push(rect(u, x, y + 1, 2, 1, k ? p.floorAlt : p.floor), rect(u, x + 1, y + 2, 2, 1, k ? p.floor : p.floorAlt),
+        rect(u, x, y + 1, 0.5, 1, p.floorLine).opacity(0.6));
+    }
+  } else if (ctx.key === "cycladic") {
+    // Blue and white tiles, checkered.
+    for (let x = 0, i = 0; x < ctx.IW; x += 2, i++) out.push(rect(u, x, y + 1 + (i % 2), 2, 1, i % 4 < 2 ? p.tile : p.tileLight));
   } else if (ctx.key === "hotel") {
     // Casino carpet: gold dots in a diamond lattice.
     for (let x = 1; x < ctx.IW; x += 4) out.push(rect(u, x, y + 1, 0.5, 0.5, p.carpetDot), rect(u, x + 2, y + 2, 0.5, 0.5, p.carpetDot));
@@ -146,17 +198,25 @@ function windowOnWall(ctx, x, y) {
   if (ctx.key === "minka") {
     for (const gx of [x + 6, x + 11]) out.push(rect(u, gx, y + 1, 1, 10, frame));
     out.push(rect(u, x + 1, y + 6, 15, 1, frame));
-  } else if (ctx.key === "brownstone" || ctx.key === "terrace") {
+  } else if (ctx.key === "haussmann") {
+    // French casements: the meeting stiles down the middle and small panes.
+    out.push(rect(u, x + 8, y + 1, 1, 10, frame), rect(u, x + 1, y + 4, 15, 0.5, frame), rect(u, x + 1, y + 7.5, 15, 0.5, frame));
+  } else if (ctx.key === "brownstone" || ctx.key === "terrace" || ctx.key === "tinhouse") {
     // Sash windows: the meeting rail across the middle and a bar down each sash.
     out.push(rect(u, x + 8, y + 1, 1, 10, frame), rect(u, x + 1, y + 6, 15, 1, frame));
   } else {
     out.push(rect(u, x + 8, y + 1, 1, 10, frame).opacity(0.85));
   }
   out.push(rect(u, x - 1, y + 12, 19, 1, p.sill));
-  if (ctx.key === "kapt" || ctx.key === "terrace" || ctx.key === "hotel") {
+  if (ctx.key === "kapt" || ctx.key === "terrace" || ctx.key === "hotel" || ctx.key === "haussmann") {
     out.push(rect(u, x - 2, y - 1, 4, 13, p.curtain), rect(u, x + 15, y - 1, 4, 13, p.curtain));
     out.push(rect(u, x - 1, y - 1, 1, 13, p.curtainLine), rect(u, x + 17, y - 1, 1, 13, p.curtainLine));
     out.push(rect(u, x - 3, y - 2, 23, 1, p.curtainLine));
+  }
+  if (ctx.key === "tonglau") {
+    // A metal security grille over the window.
+    for (let gx = x + 1.5; gx < x + 16; gx += 2) out.push(rect(u, gx, y + 1, 0.5, 10, p.grilleIn));
+    out.push(rect(u, x + 1, y + 3.5, 15, 0.5, p.grilleIn), rect(u, x + 1, y + 8, 15, 0.5, p.grilleIn));
   }
   if (ctx.key === "apartment") {
     out.push(rect(u, x + 1, y + 1, 15, 3, p.blind));

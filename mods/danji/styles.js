@@ -1,4 +1,4 @@
-// The seven building styles (Korean first, then by country): their walls, colors by day and night, and
+// The thirteen building styles (Korean first, then by country): their walls, colors by day and night, and
 // the measures shared by every drawing. Everything is in art cells (u px each). The building always
 // spans the block's full width, so its walls stay put and its rooms stretch.
 import { mix } from "./pixel.js";
@@ -11,6 +11,12 @@ export const BUILDINGS = [
   { key: "brownstone", title: "Brownstone (US)" },
   { key: "terrace", title: "Terrace (UK)" },
   { key: "hotel", title: "Hotel (US)" },
+  { key: "jeju", title: "Stone House (Jeju)" },
+  { key: "tonglau", title: "Tong Lau (HK)" },
+  { key: "haussmann", title: "Haussmann (FR)" },
+  { key: "burgher", title: "Burgher House (CZ)" },
+  { key: "cycladic", title: "Cycladic (GR)" },
+  { key: "tinhouse", title: "Tin House (IS)" },
 ];
 
 export const ROW_H = 30;   // one row of furniture in a room
@@ -208,6 +214,236 @@ export const STYLE = {
       winFrame: "#d9aa45", curtain: "#b3203a", curtainLine: "#8a1830", lampShade: "#fbf1dc",
     },
     lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", bulb: "#fff2b0", goldHi: "#ffe28a", signInk: "#fff8dc" },
+  },
+  jeju: {
+    // A Jeju stone house: walls of dark porous basalt in irregular courses, a low rounded thatched
+    // roof (choga) held by a net of ropes, small wooden-framed windows (the street front keeps one per
+    // floor on the right), a batdam with the jeongnang gate, dol hareubang, a tangerine tree. Rooms
+    // with plastered walls over a warm wooden floor.
+    walls: { left: [[4, "wall"]], right: [[16, "wall"]] },
+    facade: "right",
+    pad: 4,
+    ext: {
+      wall: "#4c4b51", wallLine: "#2c2b31", stoneHi: "#68676e", stonePit: "#35343a", dryStone: "#55545b",
+      statue: "#7e7d84", statueDark: "#5f5e65", statueHi: "#9c9ba1",
+      plaster: "#e4d8bf", plasterShade: "#cdbfa2",
+      wood: "#6a4a32", woodLight: "#8c6a4a",
+      slab: "#6d6c72", slabTop: "#8a898f", slabShadow: "#2c2b31",
+      frame: "#6a4a32", plate: "#f4ecd9", ink: "#2e2a26", plateOn: "#e0772a", plateOnInk: "#ffffff",
+      thatch: "#d3bc88", thatchLight: "#e6d6aa", thatchDark: "#9e8656", thatchShade: "#1f1e23", rope: "#8a7048", ropeKnot: "#5e4a2f",
+      hanji: "#efe6cf", lattice: "#6a4a32",
+      doorWood: "#7a5638", doorPlank: "#5f422b", doorDark: "#3a291b", ring: "#3a3a3e",
+      pole: "#8b6a45", poleHi: "#a8865e",
+      leaf: "#3f7d3c", leafDark: "#2c5c2e", leafHi: "#5b9a4c", trunk: "#5e4230",
+      fruit: "#f08a24", fruitHi: "#ffc46a", fruitGreen: "#9cb848", blossom: "#fbf7ee",
+      jar: "#7a4a2e", jarHi: "#9c6642", jarDark: "#523019",
+      ground: "#8f8371", groundLine: "#776b5b", groundEdge: "#a69a86", gravelDot: "#4f4842",
+      shut: "#e6dabd", shutLine: "#6a4a32",
+    },
+    // After dark the straw keeps a little of its warmth under the moon, and the fruit its color.
+    night: {
+      thatch: "#706651", thatchLight: "#857a62", thatchDark: "#51483a", rope: "#463c2e", ropeKnot: "#3a3126",
+      fruit: "#c0692a", fruitHi: "#d98a40",
+    },
+    int: {
+      paper: "#efe6d1", paperLine: "#e0d4b9", ceiling: "#d8c7a4", base: "#6e4e34", beam: "#6e4e34",
+      floor: "#be8752", floorLine: "#9f6c3e", floorTop: "#d39f68", sill: "#6e4e34", winFrame: "#6e4e34",
+      lampShade: "#f7efd9",
+    },
+    lit: { plate: "#fff8e6", shut: "#f1d39a" },
+  },
+  tonglau: {
+    // A Hong Kong tong lau block: mint tiles with pink bands, the street front down the right packed
+    // with small aluminium windows, grilles, AC units and a bamboo laundry pole; a billboard, water
+    // tanks, antennas and a rooftop cage hut on the roof; shopfronts with neon at street level. Rooms
+    // with tiled floors and a grilled window.
+    walls: { left: [[3, "wall"], [1, "edge"]], right: [[1, "edge"], [17, "wall"]] },
+    facade: "right",
+    texture: 2,
+    pad: 3,
+    ext: {
+      wall: "#a9dcc6", wallLine: "#97ccb5", edge: "#f2b8c0", trim: "#f4c3c9", trimShade: "#d99aa4",
+      slab: "#e6efea", slabTop: "#fbfdfb", slabShadow: "#7fae9b", coping: "#dfe7e2",
+      frame: "#c9d1d3", glass: "#9cc7d6", glassShine: "#d5ecf2", curtain: "#f2b8c0", curtainLine: "#d99aa4",
+      grille: "#4c5a5f", grilleHi: "#7a8a90", pot: "#c0653c", leaf: "#5f9f5a", leafDark: "#447a42",
+      ac: "#eceae4", acShade: "#c9c6bd", acGrille: "#a6a399", pipe: "#b9c0c2", pipeHi: "#dde2e3",
+      pole: "#d1b46a", poleKnot: "#a68d4b", clothHem: "#cfc8bb",
+      cloth1: "#f28c8c", cloth2: "#7fa9e6", cloth3: "#f7dc7a", cloth4: "#ffffff", cloth5: "#9bd18e",
+      steel: "#8a959b", steelDark: "#545e64", steelHi: "#c2cacd",
+      board: "#c8323c", boardDark: "#9a2530", boardNight: "#241a2c", boardInk: "#fff3d6", bladeFace: "#f7efdd",
+      neonPink: "#ff6fb1", neonCyan: "#6fe9f2", neonYellow: "#ffd84d", neonRed: "#ff4d5a", lampGlow: "#ffe7a3",
+      stair: "#d6d3ca", stairShade: "#b3b0a6", door: "#5d6a70", tank: "#8fbde0", tankShade: "#6697bf", tankTop: "#b9d8ee",
+      warn: "#b53a3a", warnLit: "#ff3b3b", dish: "#eceff1", dishShade: "#b8c0c5",
+      hutIn: "#5e6259", hutInLit: "#e9c27e", bulbOff: "#f1ecd8", chair: "#c0392b", mesh: "#5d6b62",
+      corr: "#b7bcc0", corrLine: "#8f969b", rust: "#b06a3b", foam: "#f4f4f0", foamShade: "#d6d6cf",
+      fence: "#3f8a68", fenceHi: "#63a886", cat: "#e8a65a", catEye: "#3a2a1e", frost: "#eef4fa",
+      fascia: "#1f4a3a", fasciaInk: "#f2c94c", shopFrame: "#3b4a4a", cafeIn: "#f1e2c2", cafeLine: "#d8c39e", cafeTile: "#e8efe4",
+      menu: "#e2574a", menuY: "#f6d36b", ink: "#2b3a36", tableTop: "#f4f2ea", cup: "#ffffff", tea: "#b07a4a", stool: "#d2463c",
+      granite: "#9aa39f", graniteLine: "#7f8985", awning: "#2f8a5f", awningStripe: "#f4efe4", awningDark: "#1f5c40",
+      stairIn: "#cfd8cf", stairInLit: "#e4f6ea", stairStep: "#aab6ab", stairEdge: "#e2e8e2", letterbox: "#b9c3c6", tubeOff: "#eef0ec",
+      gate: "#3d4a4f", gateHi: "#62727a", plate: "#fbfaf4", plateOn: "#d6455d", plateOnInk: "#ffffff",
+      shopBoard: "#f2c230", shopBoardDark: "#c99a18", shutter: "#aab0b3", shutterLine: "#8b9195", shutterDark: "#6c7276", poster: "#f4efe4",
+      shopIn: "#ece0c6", shelf: "#8a6a4a", counter: "#c79a64", counterTop: "#e2bb86",
+      goods1: "#ef8a3c", goods2: "#4a8fc9", goods3: "#e8504a", goods4: "#f2d35b", crate: "#c8a46a", crateLine: "#9c7c46",
+      mailbox: "#c8282e", mailboxTop: "#e2444a", mailboxSlot: "#2a1a1a", mailboxDark: "#8e1a1f",
+      ground: "#bdb8ad", groundLine: "#a5a095", groundEdge: "#d5d0c6", shut: "#d8ecdf", shutLine: "#97ccb5", lamp: "#efe9d6",
+    },
+    // After dark the mint deepens to a sea green instead of the general gray, the pink to a dusky rose.
+    night: {
+      wall: "#476b64", wallLine: "#3f6059", edge: "#7c5964", trim: "#7c5f67", trimShade: "#5f464e",
+      slab: "#5c6b69", slabTop: "#73827f", slabShadow: "#2f423e", coping: "#6a7674", frame: "#5d676a",
+      fence: "#24503d", fenceHi: "#356a52", granite: "#4c5452", graniteLine: "#3c4341", boardNight: "#241a2c",
+    },
+    int: {
+      paper: "#f1efe2", paperLine: "#dfdccb", ceiling: "#e6e3d5", base: "#8ea69c",
+      floor: "#ecead9", floorLine: "#c9c3b0", floorTop: "#f5f3ea", tileB: "#a7d3c1", sill: "#f4f4ef",
+      winFrame: "#c9d1d3", grilleIn: "#55636a", lampShade: "#fbfbf6",
+    },
+    lit: {
+      neonPink: "#ff6fb1", neonCyan: "#6fe9f2", neonYellow: "#ffd84d", neonRed: "#ff4d5a", lampGlow: "#ffe7a3", warnLit: "#ff3b3b",
+      hutInLit: "#e9c27e", stairInLit: "#e4f6ea", cafeIn: "#ffe6b0", fasciaInk: "#ffd866", plate: "#fffaf0", shut: "#f0cf8e", lamp: "#ffe08a",
+    },
+  },
+  haussmann: {
+    // A Paris Haussmann block: cream limestone with fine courses, tall French windows in stone
+    // surrounds with grey shutters, wrought-iron balconies, a grey-blue zinc mansard with dormers and
+    // chimney stacks, a stone cornice; a rusticated ground floor with a green porte cochere and a cafe
+    // under a striped awning. Rooms with cream panelled walls over herringbone parquet.
+    walls: { left: [[3, "wall"]], right: [[18, "wall"]] },
+    facade: "right",
+    texture: 4,
+    pad: 3,
+    ext: {
+      wall: "#ebe1ca", wallLine: "#ddd0b4", slab: "#e3d7bc", slabTop: "#f7f0e1", slabShadow: "#b7a888",
+      stone: "#f4ecda", stoneDark: "#c8b998", groove: "#cbbc9c", plinth: "#a99c86",
+      zinc: "#8396a9", zincHi: "#a3b4c4", zincLine: "#6f8296", zincDark: "#55667a",
+      iron: "#1f2127", ironHi: "#4a4d57",
+      trim: "#f8f5ee", frame: "#5c6470", glass: "#8fb2c8", glassShine: "#d0e4ee", shutter: "#cdcabf", shutterLine: "#a9a597",
+      pot: "#c0653c", potRim: "#da8a5e",
+      door: "#24473a", doorPanel: "#2c5546", doorShine: "#3f6d5b", doorDark: "#16302a", brass: "#d6ae55", brassHi: "#f2d98e",
+      fanGlass: "#4b5a63", lamp: "#efe7d2", lampGlass: "#f1e3b8", planter: "#a85d3c", leaf: "#5f8f4a", geranium: "#e0474c",
+      cafe: "#7a2432", cafeDark: "#56161f", cafeGold: "#e0b85c", cafeGlass: "#a3c2cf",
+      awning: "#c23b3b", awningCream: "#f6eddb", awningShade: "#6e1e22", bulb: "#fff0c0",
+      marble: "#efebe3", marbleShade: "#c6c0b4", cup: "#ffffff", rattan: "#c48d4c", rattanDark: "#8d5f2d",
+      bike: "#5fa596", tyre: "#2a2b30", wheelIn: "#c4c0b8", spoke: "#9a9da3", saddle: "#6b4228",
+      basket: "#c49a5e", basketDark: "#93703e", bread: "#e3ae5f", breadLine: "#b8823d",
+      morris: "#2f5a43", morrisHi: "#4a7d60", poster1: "#f0c04a", poster2: "#d9534f", poster3: "#4a78b5", poster4: "#f4efe3",
+      plate: "#fbf7ef", ink: "#2a2b33", plateOn: "#24473a", plateOnInk: "#ffffff",
+      ground: "#c4c0b8", groundLine: "#aaa69e", groundEdge: "#dad6ce", shut: "#e2dccc", shutLine: "#a9a597",
+    },
+    // After dark the zinc keeps its blue instead of going gray-brown with the general tint.
+    night: { zinc: "#3f4c62", zincHi: "#4f5e76", zincLine: "#354155", zincDark: "#2b3546" },
+    int: {
+      paper: "#f2ebdb", paperLine: "#e0d4bc", moulding: "#faf6ec", ceiling: "#ebe2cf", base: "#faf6ec",
+      floor: "#b9844f", floorLine: "#966639", floorTop: "#cc9a63", floorAlt: "#a6733f", sill: "#faf6ec", winFrame: "#faf6ec",
+      curtain: "#ebe4d6", curtainLine: "#d5ccbb", lampShade: "#fbf5e6",
+    },
+    lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", bulb: "#ffe6a0", cafeGold: "#ffd27a" },
+  },
+  burgher: {
+    // An Old Town Prague burgher house: ochre plaster with white stucco trim, a Baroque gable with
+    // scrolls and an oval window over a steep terracotta roof with dormers, a tall window in a stucco
+    // surround under a pediment down the right, an arcade of round arches at the street with the house
+    // door under its house sign, a trdelnik bakery and a cafe. Rooms with a painted beamed ceiling,
+    // wooden floorboards and a green tiled stove.
+    walls: { left: [[1, "stucco"], [2, "wall"]], right: [[15, "wall"], [1, "stucco"]] },
+    facade: "right",
+    pad: 9,
+    ext: {
+      wall: "#efcf8c", wallLine: "#dbb56e", stucco: "#fbf6ea", stuccoShade: "#e0d2b6", trim: "#fbf6ea",
+      slab: "#f4ecdb", slabTop: "#fffaf0", slabShadow: "#c4a160",
+      roof: "#d6703f", roofLine: "#b35a30", roofHi: "#e88b5a", roofDark: "#a24a24", ridge: "#9a4626",
+      frame: "#5e4636", glass: "#9cc4d4", glassShine: "#d2e8ef", shop: "#cfe2e6",
+      plate: "#fbf6ea", ink: "#3b2a1e", plateOn: "#3f7a66", plateOnInk: "#ffffff",
+      gold: "#d9ac45", goldHi: "#f4d57e", emblem: "#3f7a66",
+      door: "#6a4127", doorPanel: "#5a361f", doorDark: "#3f2515", brass: "#d8b25a", stone: "#d9ccb2",
+      iron: "#2d2f36", ironHi: "#4f525c", lampGlass: "#f3ead0",
+      vault: "#9a8670", passage: "#b9a68a", passageFloor: "#8f8273",
+      dough: "#c98a3e", doughDark: "#97602a", sugar: "#f8efdc",
+      ruby: "#b8304a", cobalt: "#3459a8", bottle: "#3f8a5c", amber: "#d99a2e",
+      box: "#8a5a3a", leaf: "#5f8f4a", geranium: "#e0473e",
+      ground: "#a59c8f", groundLine: "#857c70", groundEdge: "#c9c2b6", cobble: "#b2aa9d", cobbleHi: "#c8c1b5",
+      shut: "#9fc4b0", shutLine: "#6f9984",
+    },
+    // After dark the plaster keeps a warm ochre and the roof a deep terracotta.
+    night: {
+      wall: "#7f6a50", wallLine: "#6d5a43", roof: "#7c3d27", roofLine: "#65311f", roofHi: "#8e4a31", roofDark: "#57291a", ridge: "#4f2618",
+    },
+    int: {
+      paper: "#f5ead2", paperLine: "#e6d5b2", ceiling: "#6b4630", base: "#7a5236", beam: "#5a3a26",
+      paint: "#c0563a", paint2: "#3f7a66",
+      floor: "#b98552", floorLine: "#9c6c3e", floorTop: "#cc9a66", sill: "#fbf6ea", winFrame: "#fbf6ea",
+      stove: "#4f8a74", stoveHi: "#78ae98", stoveLine: "#386a56", stoveTop: "#ece1c8", lampShade: "#fbf3e0",
+    },
+    lit: { plate: "#fffaf0", shut: "#f1d39a", lampGlass: "#ffe08a" },
+  },
+  cycladic: {
+    // A whitewashed Cycladic house on the Santorini cliff: thick white walls with soft edges, a flat
+    // roof behind a rounded parapet with a blue dome and a bell gable, blue doors and shutters, arched
+    // niches, bougainvillea and geraniums in terracotta pots. Rooms whitewashed over a blue-tiled floor.
+    walls: { left: [[1, "wallEdge"], [3, "wall"]], right: [[15, "wall"], [1, "wallEdge"]] },
+    facade: "right",
+    pad: 3,
+    ext: {
+      wall: "#f8f6f0", wallLine: "#e3e3e2", wallEdge: "#e2e6ec", wallShade: "#cdd4de", outline: "#b9c2cf",
+      slab: "#f1eee6", slabTop: "#ffffff", slabShadow: "#cdc7b8", plinth: "#ebe7dd",
+      blue: "#2c6db5", blueDark: "#1f4f88", blueLight: "#5d96d4", glass: "#9cc9e2", glassShine: "#d6ecf7",
+      frame: "#2c6db5", plate: "#ffffff", ink: "#1f3550", plateOn: "#2c6db5", plateOnInk: "#ffffff",
+      cross: "#f2f0ea", bell: "#c9973f", bellHi: "#ecc56c", bellDark: "#8a6428", wood: "#7a5a3c", brass: "#d8b25a", lamp: "#f1e7c8",
+      niche: "#e2dccd",
+      pot: "#c9683f", potHi: "#e08a5c", potDark: "#9a4a2a", potRim: "#d97a4c",
+      leaf: "#5b8f45", leafLight: "#77ab58", geranium: "#e23b3b", geraniumHi: "#ff6f61",
+      bougain: "#c8307c", bougainHi: "#e8579f", bougainDark: "#9c2262", vine: "#7a5a3c",
+      step: "#c6beaf", stepEdge: "#ffffff", stepShade: "#a8a092",
+      cat: "#e39a4f", catStripe: "#c27632", catEar: "#d4883f", catInk: "#5a3a22", catWhite: "#fbf3e6",
+      ground: "#b8b0a2", groundLine: "#f4f1ea", groundEdge: "#d6d0c4",
+      shut: "#3f7cc0", shutLine: "#2a5c96",
+    },
+    // After dark the whitewash stays a moonlit pale blue-gray instead of fading to slate.
+    night: {
+      wall: "#a3a9c2", wallLine: "#9197b2", wallEdge: "#959bb5", wallShade: "#868ca8", outline: "#737a98", plinth: "#999fb9",
+      slab: "#9ca2bb", slabTop: "#b9bed3", slabShadow: "#6e738f", cross: "#c6cadb", groundLine: "#8e93a8",
+    },
+    int: {
+      paper: "#f7f4ec", paperLine: "#e9e4d8", ceiling: "#ece7da", base: "#dcd6c8",
+      floor: "#efebe2", floorLine: "#3a74b5", floorTop: "#f8f5ef", tile: "#3a74b5", tileLight: "#8fb4dc",
+      sill: "#ffffff", winFrame: "#2c6db5", lampShade: "#fbf8f0", vault: "#e9e4d7",
+    },
+    lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", cross: "#e9ddb0" },
+  },
+  tinhouse: {
+    // A Reykjavik tin house: red corrugated iron walls (fine vertical ribs), white window frames and
+    // trim, a steep charcoal corrugated roof with a dormer and a chimney, a concrete plinth. The
+    // street front keeps a white sash window per floor on the right. Rooms in white walls over pale
+    // birch boards, a candle on the sill.
+    walls: { left: [[3, "wall"]], right: [[18, "wall"]] },
+    facade: "right",
+    pad: 3,
+    ext: {
+      wall: "#c4493c", wallLine: "#a5372d", slab: "#f3f1ec", slabTop: "#ffffff", slabShadow: "#c9c4ba",
+      trim: "#f6f4ef", trimShade: "#d6d1c6", frame: "#f6f4ef", lace: "#ffffff",
+      roof: "#3d434e", roofHi: "#4f5866", roofDark: "#30353f", ridge: "#2a2f38",
+      chimney: "#e2ded6", chimneyLine: "#c4bfb5", chimneyCap: "#4d535e",
+      glass: "#a9cfe0", glassShine: "#d8ecf4",
+      door: "#f6f4ef", doorPanel: "#dcd7cc", doorGlass: "#f6d99b", brass: "#d0a650", lamp: "#efe7d2",
+      concrete: "#bcbab4", concreteTop: "#d6d4ce", concreteLine: "#a3a19b",
+      wood: "#8c6a4a", woodTop: "#a8825d", woodDark: "#6b4f36", grate: "#6e737c",
+      horse: "#a5643a", horseShade: "#87502d", mane: "#ecd9a8", hoof: "#3a2c22", puffinBlack: "#26282e", puffinWhite: "#f4f2ee", beak: "#ec7a3a", beakRed: "#c9423a", feet: "#f08a3c",
+      plate: "#fbfaf6", ink: "#2a2c33", plateOn: "#1f4e7a", plateOnInk: "#ffffff",
+      ground: "#bcbab4", groundLine: "#a5a39d", groundEdge: "#d4d2cc", shut: "#e9e6df", shutLine: "#c4493c",
+    },
+    // After dark the iron stays a deep red, the white trim a cool grey that still reads, the roof near black.
+    night: {
+      wall: "#7a3538", wallLine: "#652a2e", trim: "#b4b8c6", trimShade: "#8d91a0", frame: "#b4b8c6",
+      slab: "#a3a7b4", slabTop: "#bcc0cc", slabShadow: "#5d6070", door: "#b4b8c6", doorPanel: "#9a9eae",
+      roof: "#262a33", roofHi: "#363c48", roofDark: "#1a1d24", ridge: "#1a1d24", chimney: "#8f93a2", chimneyLine: "#7a7e8d",
+    },
+    int: {
+      paper: "#f7f6f2", paperLine: "#e9e7e0", ceiling: "#efeee9", base: "#e0dbd0",
+      floor: "#e6d3ad", floorLine: "#d0bb92", floorTop: "#f1e3c5", sill: "#ffffff", winFrame: "#ffffff",
+      lampShade: "#ffffff",
+    },
+    lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", doorGlass: "#f6d99b" },
   },
 };
 

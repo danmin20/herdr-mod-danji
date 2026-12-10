@@ -2,7 +2,7 @@
 // band of folded empty floors (emptyBand) and the lobby with the ground strip and the season's tree.
 // The styles and their colors are styles.js's; the shared pieces shell.js's; the roofs and lobbies
 // asia.js's (kapt, apartment, minka), west.js's (brownstone, terrace), vegas.js's (hotel) and
-// hanok.js's (hanok); the rooms rooms.js's.
+// hanok.js's (hanok), and one file each for jeju, tonglau, haussmann, burgher, cycladic, tinhouse; the rooms rooms.js's.
 import { div } from "gpui-kit";
 import { rect, box } from "./pixel.js";
 import { SLAB, LOBBY_H, GROUND_H } from "./styles.js";
@@ -11,6 +11,12 @@ import { crownKapt, crownApartment, crownMinka, lobbyKapt, lobbyApartment, lobby
 import { crownBrownstone, crownTerrace, lobbyBrownstone, lobbyTerrace, facadeStorey } from "./west.js";
 import { crownHotel, lobbyHotel, facadeHotel } from "./vegas.js";
 import { crownHanok, lobbyHanok, facadeHanok } from "./hanok.js";
+import { crownJeju, lobbyJeju, facadeJeju } from "./jeju.js";
+import { crownTonglau, lobbyTonglau, facadeTonglau } from "./tonglau.js";
+import { crownHaussmann, lobbyHaussmann, facadeHaussmann } from "./haussmann.js";
+import { crownBurgher, lobbyBurgher, facadeBurgher } from "./burgher.js";
+import { crownCycladic, lobbyCycladic, facadeCycladic } from "./cycladic.js";
+import { crownTinHouse, lobbyTinHouse, facadeTinHouse } from "./tinhouse.js";
 import { frontDoor } from "./props.js";
 
 export { BUILDINGS, context } from "./styles.js";
@@ -20,7 +26,7 @@ export { plate } from "./shell.js";
 // whatever the roof leaves open (a hipped roof's corners) shows the street carried on, not the sky.
 export function crown(ctx) {
   const make = { apartment: crownApartment, minka: crownMinka, brownstone: crownBrownstone, terrace: crownTerrace, hotel: crownHotel,
-    hanok: crownHanok }[ctx.key] ?? crownKapt;
+    hanok: crownHanok, jeju: crownJeju, tonglau: crownTonglau, haussmann: crownHaussmann, burgher: crownBurgher, cycladic: crownCycladic, tinhouse: crownTinHouse }[ctx.key] ?? crownKapt;
   const c = make(ctx);
   const { u } = ctx, top = c.overlap / u;
   const el = div().relative().w(ctx.W).h(c.height).flex_none()
@@ -40,7 +46,7 @@ export function storey(ctx, { id, roomCells, room, plateEl, onClick, onRight, ti
     .child(box(u, ctx.WL, L, ctx.IW, roomCells).overflow_hidden().child(room))
     .children(ledge(ctx, L + roomCells))
     .children(walls(ctx, 0, h))
-    .children(({ hotel: facadeHotel, hanok: facadeHanok }[ctx.key] ?? facadeStorey)(ctx, h, { index, lit, L, roomCells }))
+    .children(({ hotel: facadeHotel, hanok: facadeHanok, jeju: facadeJeju, tonglau: facadeTonglau, haussmann: facadeHaussmann, burgher: facadeBurgher, cycladic: facadeCycladic, tinhouse: facadeTinHouse }[ctx.key] ?? facadeStorey)(ctx, h, { index, lit, L, roomCells }))
     .child(div().absolute().left((ctx.WL + 2) * u).top((L * u - 15) / 2).child(plateEl))
     .when(Boolean(tip), (e) => e.tooltip(tip))
     .when(Boolean(onClick), (e) => e.cursor_pointer().on_click(onClick))
@@ -73,7 +79,7 @@ export function emptyBand(ctx, { id, plateEl, onClick, tip }) {
 export function lobby(ctx) {
   const { u } = ctx;
   const make = { apartment: lobbyApartment, minka: lobbyMinka, brownstone: lobbyBrownstone, terrace: lobbyTerrace, hotel: lobbyHotel,
-    hanok: lobbyHanok }[ctx.key] ?? lobbyKapt;
+    hanok: lobbyHanok, jeju: lobbyJeju, tonglau: lobbyTonglau, haussmann: lobbyHaussmann, burgher: lobbyBurgher, cycladic: lobbyCycladic, tinhouse: lobbyTinHouse }[ctx.key] ?? lobbyKapt;
   const body = make(ctx);
   const h = LOBBY_H + GROUND_H;
   const el = div().relative().w(ctx.W).h(h * u).flex_none()

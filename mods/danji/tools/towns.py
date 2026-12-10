@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Danji's town band: seven towns drawn as pixel art.
+"""Danji's town band: thirteen towns drawn as pixel art.
 
 Every town is a far row that repeats across the band plus a few landmarks, each drawn by day
 and by night. At night the windows light up here and there and the edges that face the sky
@@ -1455,6 +1455,1652 @@ def moon_pic():
 
 
 # =============================================================================================
+# Jeju
+
+mats(jj_sea=("#6fb0d6", "#1c2c58"), jj_sea_lt=("#a9d4ea", "#2c4274"), jj_sea_dk=("#5a9cc6", "#18264e"),
+     jj_oreum=("#86b878", "#21392f"), jj_oreum_lt=("#a2cb8c", "#2a4636"), jj_oreum_dk=("#6fa265", "#1a3028"),
+     jj_field=("#8fbf5e", "#26402f"), jj_field_dk=("#79aa4f", "#203729"), jj_canola=("#f2d43c", "#6a6440"),
+     jj_bwall=("#4a4a4e", "#1d1e2a"), jj_tiny_wall=("#efe9dc", "#4a4c63"),
+     jj_tiny_roof_o=("#e07a3a", "#5e3b3a"), jj_tiny_roof_b=("#4a86c0", "#243553"),
+     jj_halla=("#7fa6bb", "#1f2b48"), jj_halla_lt=("#9dbecf", "#283656"), jj_halla_dk=("#6d94ab", "#1a2540"),
+     jj_halla_rock=("#c3d2d6", "#334063"), jj_halla_wood=("#6f9f8c", "#1c2e3c"),
+     jj_tuff=("#a98b68", "#3b3442"), jj_tuff_lt=("#c4a782", "#4a414f"), jj_tuff_dk=("#8a6f52", "#2d2836"),
+     jj_sgrass=("#6fa75a", "#1f3a2c"), jj_sgrass_lt=("#8cbf6a", "#284733"), jj_sgrass_dk=("#5a914b", "#182e24"),
+     jj_rock=("#3f3f45", "#1a1a24"),
+     jj_basalt=("#4d4e55", "#1f2029"), jj_basalt_lt=("#6a6b71", "#2a2b36"), jj_basalt_dk=("#38393e", "#17171f"),
+     jj_thatch=("#d6b36a", "#5c5046"), jj_thatch_lt=("#e6c983", "#6a5c50"), jj_thatch_dk=("#b8944f", "#4a4039"),
+     jj_rope=("#8f7448", "#3d342f"), jj_door=("#7a5538", "#3a2e2e"), jj_eave=("#9a7a44", "#40372f"),
+     jj_post=("#7c7d82", "#34353f"), jj_post_lt=("#9a9b9f", "#40414d"), jj_bar=("#a87b4c", "#54402f"),
+     jj_tang=("#3f7d3e", "#1a3125"), jj_tang_lt=("#5a9a4a", "#22402e"), jj_tang_dk=("#2f6631", "#14271e"),
+     jj_tang_trunk=("#6e5038", "#352b2c"), jj_tang_fruit=("#f28a1e", "#8a5a3a"),
+     jj_hb=("#6c6d73", "#33343f"), jj_hb_lt=("#85868b", "#3e3f4b"), jj_hb_dk=("#4e4f55", "#25262f"),
+     jj_hb_base=("#56575c", "#2a2b34"),
+     jj_palm_trunk=("#9a7f5c", "#41373a"), jj_palm_ring=("#836a4a", "#362e31"), jj_palm_skirt=("#a88a55", "#4a3f36"),
+     jj_palm=("#4f9a4a", "#1f3d2c"), jj_palm_lt=("#6db45e", "#284a34"), jj_palm_dk=("#3d7f3d", "#183224"),
+     jj_grass=("#5e9a4c", "#203a2c"))
+mats("glow", jj_lamp=("#7a5538", "#ffd36e"))
+mats("win", jj_paper=("#efe7cf", "#2e2f47"), jj_tiny_win=("#efe9dc", "#2a2d45"))
+
+
+def jeju_far():
+    """The sea horizon, a row of oreum (small volcanic cones) and fields walled with black stone."""
+    H = 20
+    p = Pic(48, H, tile=True)
+    p.rect(0, H - 9, 48, 9, "jj_sea")
+    p.row(H - 9, 0, 47, "jj_sea_lt")
+    for x in range(0, 48, 5):
+        p.row(H - 7 + (x // 5) % 2, x, x + 1, "jj_sea_dk")
+    # the oreum: rounded cones, one with a shallow crater on top
+    for cx, r, hgt, crater in [(7, 8, 8, True), (22, 5, 5, False), (35, 9, 7, False), (44, 4, 4, False)]:
+        tops = {}
+        for x in range(int(cx - r), int(cx + r) + 1):
+            d = abs(x - cx) / r
+            if d >= 1:
+                continue
+            h = hgt * (1 - d ** 2) ** 0.7
+            if crater and abs(x - cx) <= 1:
+                h -= 1
+            tops[x] = H - 4 - rnd(h)
+        for x, top in tops.items():
+            p.col(x, top, H - 4, "jj_oreum")
+            if x < cx - 1:
+                p.put(x, top, "jj_oreum_lt")
+            elif x > cx + 1:
+                for y in range(top + 1, H - 3):
+                    if (x + y) % 3 == 0:
+                        p.put(x, y, "jj_oreum_dk")
+    # fields and black stone walls, a few yellow canola patches, two small houses
+    p.rect(0, H - 4, 48, 4, "jj_field")
+    for x in range(48):
+        if h01("jjf", x) < 0.3:
+            p.put(x, H - 2, "jj_field_dk")
+    for x0, x1 in [(14, 19), (38, 43)]:
+        p.rect(x0, H - 3, x1 - x0 + 1, 2, "jj_canola")
+    for x in range(48):
+        if h01("jjw", x) < 0.75:
+            p.put(x, H - 4, "jj_bwall")
+    for x in (5, 13, 20, 29, 37, 44):
+        p.col(x, H - 4, H - 1, "jj_bwall")
+    for hx, roof in [(24, "jj_tiny_roof_o"), (31, "jj_tiny_roof_b")]:
+        p.rect(hx, H - 6, 4, 2, "jj_tiny_wall")
+        p.row(H - 7, hx - 1, hx + 4, roof)
+        p.window(hx + 1, H - 5, m="jj_tiny_win", chance=0.7)
+    return p
+
+
+def jeju_halla():
+    """Hallasan: a broad, gentle shield volcano with a notched crater on top and small cones
+    (oreum) on its flanks."""
+    w, H = 76, 25
+    p = Pic(w, H)
+    c = (w - 1) / 2
+    ci = int(c)
+    tops = []
+    for x in range(w):
+        d = abs(x - c) / (w / 2)
+        h = 21 * max(0.0, 1 - d ** 2) ** 1.25
+        for bx, br, bh in [(13, 4, 1.6), (61, 5, 1.6), (22, 3, 0.9)]:
+            if abs(x - bx) < br:
+                h += bh * (1 - ((x - bx) / br) ** 2)
+        tops.append(H - rnd(h))
+    # the summit: a short flat crater rim, the notch of Baengnokdam, a higher rocky west rim
+    for x in range(ci - 4, ci + 6):
+        tops[x] = H - 21
+    for x in (ci - 3, ci - 2):
+        tops[x] -= 1
+    for x in (ci + 1, ci + 2):
+        tops[x] += 1
+    for x, top in enumerate(tops):
+        if top >= H:
+            continue
+        p.col(x, top, H - 1, "jj_halla")
+        if x < c and (x == 0 or top <= tops[x - 1]):
+            p.put(x, top, "jj_halla_lt")
+        elif x > c + 4:
+            p.put(x, top, "jj_halla_dk")
+    # lava ridges running down the slopes, forest on the lower flanks, bare rock at the top
+    for x0, side in [(ci - 7, -1), (ci - 15, -1), (ci + 9, 1), (ci + 17, 1), (ci + 25, 1)]:
+        for k in range(7):
+            x = x0 + side * (k // 2)
+            y = tops[x] + 2 + k
+            if y < H and p.at(x, y):
+                p.put(x, y, "jj_halla_dk" if side > 0 else "jj_halla_lt")
+    for x in range(w):
+        edge = H - 6 + rnd(1.5 * math.sin(x * 0.7) + h01("tl", x))
+        for y in range(max(tops[x] + 1, edge), H):
+            p.put(x, y, "jj_halla_wood")
+        if abs(x - c) <= 6 and tops[x] < H:
+            p.put(x, tops[x], "jj_halla_rock")
+            if abs(x - c) <= 3:
+                p.put(x, tops[x] + 1, "jj_halla_rock")
+    return p
+
+
+SEONGSAN = [2, 2, 3, 3, 3, 4, 4, 5, 6, 8, 10, 13, 15, 16] + [17] * 14 + [16, 15, 13, 10, 7, 4, 2]
+SEONGSAN_CROWN = [2, 1, 0, 1, 2, 0, 1, 0, 1, 2, 0, 1, 0, 2]
+
+
+def jeju_seongsan():
+    """Seongsan Ilchulbong: a tuff cone rising straight from the sea, its flat crater rim jagged
+    like a crown, its cliffs ribbed by the rain, green at its foot."""
+    w, H = 40, 22
+    p = Pic(w, H)
+    c0, c1 = 14, 27                         # the crater rim
+    tops = {x: H - h for x, h in enumerate(SEONGSAN)}
+    for x, top in tops.items():
+        p.col(x, top, H - 1, "jj_tuff")
+        if x < c0 and (x - 1 not in tops or top < tops[x - 1]):
+            p.put(x, top, "jj_tuff_lt")
+            p.put(x + 1, top, "jj_tuff_lt")
+        if x > c1:
+            p.put(x, top, "jj_tuff_dk")
+        if 9 <= x <= 32 and x % 2 == 0:     # rain-cut ribs down the cliffs
+            p.col(x, top + 2, H - 4, "jj_tuff_dk" if x > c0 + 2 else "jj_tuff_lt")
+    # the crown: a ring of rock teeth with grass between them
+    for i, x in enumerate(range(c0, c1 + 1)):
+        top = tops[x]
+        p.put(x, top, "jj_sgrass" if x > c0 + 1 else "jj_sgrass_lt")
+        for k in range(1, SEONGSAN_CROWN[i] + 1):
+            p.put(x, top - k, "jj_tuff_lt" if x < (c0 + c1) / 2 else "jj_tuff")
+    # green skirt on the lower slopes, a black rock shore and the sea on the east
+    for x, top in tops.items():
+        edge = H - 5 + rnd(1.2 * math.sin(x * 0.9)) if x > 6 else top
+        if x < 6:
+            edge = top
+        for y in range(max(top, edge), H):
+            m = "jj_sgrass_dk" if (x + 2 * y) % 7 == 0 else "jj_sgrass"
+            if y == max(top, edge) and x < c0:
+                m = "jj_sgrass_lt"
+            p.put(x, y, m)
+    p.rect(29, H - 3, w - 29, 3, "jj_sea")
+    p.row(H - 3, 31, w - 1, "jj_sea_lt")
+    for x in range(31, w, 4):
+        p.row(H - 2 + (x // 4) % 2, x, x + 1, "jj_sea_dk")
+    for x, y in [(29, H - 3), (30, H - 3), (29, H - 2), (30, H - 2), (31, H - 2), (32, H - 1), (29, H - 1),
+                 (30, H - 1), (31, H - 1), (28, H - 1)]:
+        p.put(x, y, "jj_rock")
+    return p
+
+
+def jeju_tangerine(p, cx, cy, r):
+    ty = int(cy + r - 1)
+    p.rect(cx, ty, 1, p.h - ty, "jj_tang_trunk")
+    p.oval(cx, cy, r + 0.5, r, "jj_tang")
+    p.oval(cx - 1, cy - 1, r * 0.6, r * 0.5, "jj_tang_lt")
+    p.oval(cx + 1, cy + r * 0.5, r * 0.6, r * 0.4, "jj_tang_dk")
+    for i in range(int(r * r * 0.8)):
+        fx = cx + rnd((h01("tf", cx, i) - 0.5) * 2 * r)
+        fy = cy + rnd((h01("tfy", cx, i) - 0.5) * 2 * r * 0.9)
+        if p.at(fx, fy) in ("jj_tang", "jj_tang_dk", "jj_tang_lt") and h01("tff", cx, i) < 0.8:
+            p.put(fx, fy, "jj_tang_fruit")
+
+
+CHOGA = [
+    ".......tttttttttttttttttttt.......",
+    "....tttttttttttttttttttttttttt....",
+    "..tttttttttttttttttttttttttttttt..",
+    ".tttttttttttttttttttttttttttttttt.",
+    ".tttttttttttttttttttttttttttttttt.",
+    "..eeeeeeeeeeeeeeeeeeeeeeeeeeeeee..",
+    "....bbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "....BBBBBBBBBBBBBBBBBBBBBBBBBB....",
+]
+
+
+def jeju_house():
+    """A choga: dark basalt walls under a loaf of thatch held by a rope net, tangerine trees, a
+    black stone wall (batdam) with a jeongnang gate: two stone posts and three wooden bars."""
+    w, H = 44, 19
+    p = Pic(w, H)
+    jeju_tangerine(p, 39, 9, 4)
+    hx, hy = 3, 4
+    p.stamp(hx, hy, CHOGA, {"t": "jj_thatch", "e": "jj_eave", "b": "jj_basalt", "B": "jj_basalt_dk"})
+    jeju_tangerine(p, 3, 11, 3)
+    # the thatch: lit on top, darker toward the eave, a net of ropes over it
+    for x in range(hx, hx + 34):
+        for y in range(hy, hy + 5):
+            if p.at(x, y) == "jj_thatch":
+                if p.at(x, y - 1) is None:
+                    p.put(x, y, "jj_thatch_lt")
+                elif y == hy + 4:
+                    p.put(x, y, "jj_thatch_dk")
+    for x in range(hx + 5, hx + 30, 4):
+        for y in range(hy, hy + 5):
+            if p.at(x, y) is not None and p.at(x, y).startswith("jj_thatch"):
+                p.put(x, y, "jj_rope")
+    for x in range(hx + 2, hx + 32):
+        if p.at(x, hy + 2).startswith("jj_thatch"):
+            p.put(x, hy + 2, "jj_rope")
+    # the basalt walls, a wooden door and paper windows
+    for y in range(hy + 6, hy + 11):
+        for x in range(hx + 4, hx + 30):
+            if h01("bs", x, y) < 0.25:
+                p.put(x, y, "jj_basalt_lt")
+    p.rect(hx + 15, hy + 7, 4, 5, "jj_door")
+    p.col(hx + 17, hy + 7, hy + 11, "jj_eave")
+    p.window(hx + 7, hy + 7, 4, 2, "jj_paper", chance=0.75)
+    p.window(hx + 23, hy + 7, 4, 2, "jj_paper", chance=0.6)
+    p.put(hx + 17, hy + 6, "jj_lamp")
+    # the batdam in front, its top uneven, an opening for the gate
+    g0, g1 = 16, 26                         # the gate posts
+    for x in range(w):
+        if g0 <= x <= g1:
+            continue
+        top = H - 4 + (1 if h01("bd", x) < 0.35 else 0)
+        p.col(x, top, H - 1, "jj_basalt")
+        for y in range(top, H):
+            r = h01("bdl", x, y)
+            if r < 0.22:
+                p.put(x, y, "jj_basalt_lt")
+            elif r < 0.4:
+                p.put(x, y, "jj_basalt_dk")
+    for gx in (g0, g1):
+        p.rect(gx - 1, H - 7, 3, 7, "jj_post")
+        p.col(gx - 1, H - 7, H - 1, "jj_post_lt")
+        p.put(gx + 1, H - 7, "jj_post_lt")
+    for y in (H - 6, H - 4, H - 2):
+        p.row(y, g0 + 2, g1 - 2, "jj_bar")
+    return p
+
+
+HAREUBANG = [
+    "...hhhh...",
+    "..hhhhhh..",
+    "..hhhhhh..",
+    ".HHHHHHHH.",
+    "..ssssss..",
+    ".sLEssLEs.",
+    ".sEEssEEs.",
+    ".sssnnsss.",
+    "..ssnnss..",
+    "..ssmmss..",
+    ".ssssssss.",
+    ".sHHHHsss.",
+    ".ssssssss.",
+    ".sssHHHHs.",
+    ".ssssssss.",
+    "bbbbbbbbbb",
+]
+
+
+def jeju_palms():
+    """Two Washingtonia palms, one taller, with skirts of old fronds under their fans."""
+    w, H = 15, 33
+    p = Pic(w, H)
+
+    def palm(x, top):
+        p.col(x, top + 3, H - 1, "jj_palm_trunk")
+        for y in range(top + 7, H, 3):
+            p.put(x, y, "jj_palm_ring")
+        for y, hw in [(top + 3, 2), (top + 4, 2), (top + 5, 1), (top + 6, 1)]:     # the skirt of old fronds
+            p.row(y, x - hw, x + hw, "jj_palm_skirt")
+        for dx, dy, m in [(-5, 2, "jj_palm"), (-4, 0, "jj_palm_lt"), (-2, -2, "jj_palm_lt"), (0, -3, "jj_palm"),
+                          (2, -2, "jj_palm"), (4, 0, "jj_palm"), (5, 2, "jj_palm_dk")]:
+            p.line(x, top + 2, x + dx, top + 2 + dy, m)
+        for dx, dy, m in [(-5, 3, "jj_palm"), (-4, 1, "jj_palm"), (5, 3, "jj_palm_dk"), (4, 1, "jj_palm_dk"),
+                          (-1, -2, "jj_palm"), (1, -2, "jj_palm_dk")]:
+            p.put(x + dx, top + 2 + dy, m)
+        p.row(top + 2, x - 1, x + 1, "jj_palm_dk")
+
+    palm(5, 3)
+    palm(9, 11)
+    for x in range(2, 13):
+        p.put(x, H - 1, "jj_grass")
+    return p
+
+
+def jeju_hareubang():
+    """A dol hareubang, the stone grandfather: a mushroom hat, bulging eyes, a broad nose and his
+    hands on his belly, one above the other."""
+    p = Pic(12, 17)
+    p.stamp(1, 1, HAREUBANG,
+            {"h": "jj_hb", "H": "jj_hb_dk", "s": "jj_hb", "L": "jj_hb_lt", "E": "jj_hb_dk", "n": "jj_hb_lt",
+             "m": "jj_hb_dk", "b": "jj_hb_base"})
+    p.col(2, 6, 14, "jj_hb_lt")                      # the lit side of the stone
+    p.put(0, 16, "jj_grass")
+    p.put(11, 16, "jj_grass")
+    p.put(11, 15, "jj_grass")
+    return p
+
+
+# =============================================================================================
+# Hong Kong
+
+mats(hk_peak=("#7fa88c", "#1d2a40"), hk_peak_lt=("#9cbf9f", "#243450"), hk_peak_dk=("#6a937b", "#192437"),
+     hk_fa=("#d8d3c8", "#30365c"), hk_fb=("#b5c4cf", "#2a3156"), hk_fc=("#e4d5c4", "#353a60"),
+     hk_fd=("#9fb2c3", "#2c3359"), hk_froof=("#8f98a2", "#222846"),
+     hk_boc=("#7296bd", "#2c3a66"), hk_boc_dk=("#557aa2", "#222d56"),
+     hk_ifc=("#b9c9d6", "#38436e"), hk_ifc_sd=("#94a8ba", "#2e3862"), hk_ifc_rib=("#dde6ee", "#46527f"),
+     hk_pod=("#cdd3d8", "#3d4467"),
+     hk_ta=("#e6c9c0", "#4a3c5e"), hk_ta_sd=("#cdafa6", "#3d3252"),
+     hk_tb=("#bcd6c9", "#34465e"), hk_tb_sd=("#a1bfb0", "#2b3b52"), hk_troof=("#9a958e", "#262b45"),
+     hk_ac=("#d9dcdf", "#4a5070"), hk_shop=("#6d6a70", "#2a2b40"),
+     hk_hull=("#7a4a2c", "#3a2a2c"), hk_hull_dk=("#5c3520", "#2a1f24"), hk_deck=("#a7774a", "#4a3a34"),
+     hk_sail=("#c9482f", "#93384a"), hk_sail_dk=("#a83826", "#6e2a3c"),
+     hk_sea=("#6f9fc6", "#1c2a52"), hk_sea_lt=("#a6c8e2", "#3a4f86"))
+mats("flat", hk_pole=("#8c8f96", "#555a78"), hk_batten=("#5a2a1e", "#3a1c22"), hk_mast=("#5a3a24", "#3a2a2c"))
+mats("glow", hk_frame=("#e9eef3", "#d6e2ff"), hk_crown=("#dfe8ef", "#bfe4ff"), hk_peak_lamp=("#7fa88c", "#ffd98a"),
+     hk_neon_r=("#d9453a", "#ff5a6e"), hk_neon_y=("#efc23e", "#ffe36a"), hk_neon_g=("#3fae7a", "#5dffb0"),
+     hk_neon_b=("#4a8fd6", "#6fc8ff"), hk_neon_p=("#d65a9e", "#ff7ad0"), hk_shop_in=("#e6e1d2", "#ffe6a8"),
+     hk_lantern=("#d9453a", "#ffb35e"), hk_glint=("#a6c8e2", "#c9a46a"), hk_cloth_a=("#e8e2d6", "#6a6f8c"), hk_cloth_b=("#6fa6d8", "#3f5a86"),
+     hk_cloth_c=("#e3a24a", "#7a5a44"))
+mats("win", hk_fwin=("#8f9ea9", "#232945"), hk_bwin=("#9ab9d6", "#2a3662"), hk_bwin_dk=("#7799bd", "#222c54"), hk_iwin=("#a6bccd", "#2b3561"),
+     hk_twin=("#7f8a95", "#24284a"), hk_pwin=("#b9d2e2", "#36416e"))
+
+
+def hk_far():
+    h = 28
+    p = Pic(48, h, tile=True)
+    # Victoria Peak: a green ridge, highest near the middle of the tile
+    tops = []
+    for x in range(48):
+        a = 2 * math.pi * x / 48
+        hgt = 20.5 + 5.0 * math.sin(a - 1.2) + 1.8 * math.sin(2 * a + 0.6) + 0.9 * math.sin(5 * a)
+        tops.append(h - rnd(hgt))
+    for x, top in enumerate(tops):
+        p.col(x, top, h - 1, "hk_peak")
+        if top <= tops[x - 1]:
+            p.put(x, top, "hk_peak_lt")
+        for y in range(top + 2, h):
+            if h01("pk", x, y) < 0.12:
+                p.put(x, y, "hk_peak_dk")
+    # the Peak Tower: a small bowl on the ridge, and a few lamps on the slopes
+    px = min(range(48), key=lambda i: tops[i])
+    pt = tops[px]
+    p.row(pt - 3, px - 2, px + 2, "hk_fa")
+    p.row(pt - 2, px - 1, px + 1, "hk_fb")
+    p.col(px - 1, pt - 1, pt, "hk_froof")
+    p.col(px + 1, pt - 1, pt, "hk_froof")
+    for x, dy in [(px - 9, 3), (px - 5, 2), (px + 4, 2), (px + 8, 4), (px + 13, 6), (px - 14, 5)]:
+        x %= 48
+        p.put(x, tops[x] + dy, "hk_peak_lamp")
+    # dense towers at the foot of the hill
+    blocks = [(3, 11, "hk_fa"), (4, 15, "hk_fb"), (3, 8, "hk_fc"), (4, 13, "hk_fd"), (3, 17, "hk_fa"),
+              (4, 10, "hk_fc"), (3, 14, "hk_fb"), (4, 7, "hk_fa"), (3, 12, "hk_fd"), (4, 16, "hk_fc"),
+              (3, 9, "hk_fb"), (4, 13, "hk_fa"), (3, 6, "hk_fc"), (3, 11, "hk_fd")]
+    x = 0
+    for i, (w, bh, m) in enumerate(blocks):
+        top = h - bh
+        p.rect(x, top, w, bh, m)
+        p.row(top, x, x + w - 1, "hk_froof")
+        for y in range(top + 2, h - 1, 2):
+            for wx in range(x + (w > 3), x + w - 1):
+                if h01("hkw", x, wx, y) < 0.8:
+                    p.window(wx, y, m="hk_fwin", chance=0.66)
+        if i in (4, 9):
+            p.col(x + 1, top - 3, top - 1, "steel_dk")
+            p.put(x + 1, top - 4, "red_light")
+        if i in (2, 7):
+            p.rect(x, top - 2, w, 2, ["hk_neon_r", "hk_neon_b"][i % 2 == 1])
+        x += w
+    return p
+
+
+def hk_boc():
+    """The Bank of China Tower: stepped glass prisms with slanted tops, white X bracing, twin masts."""
+    w, h = 15, 44
+    p = Pic(w, h)
+    x0, x1 = 1, 13
+
+    def top(x):                       # the sawtooth: three prisms, each top slanting up to the right
+        if x <= 4:
+            return 31 - (x - 1)
+        if x <= 8:
+            return 21 - (x - 5) * 2
+        return 12 - (x - 9) * 2
+
+    mods = [(31, 43, x0, x1), (21, 31, 5, x1), (12, 21, 9, x1)]
+    for x in range(x0, x1 + 1):
+        for y in range(top(x), h):
+            m = "hk_boc"
+            for y0, y1, xa, xb in mods:
+                if y0 <= y <= y1 and xa <= x <= xb:      # side triangles of the X are the shaded facets
+                    u, v = (x - xa) / (xb - xa), (y - y0) / (y1 - y0)
+                    if (u < v) != (u < 1 - v):
+                        m = "hk_boc_dk"
+                    break
+            p.put(x, y, m)
+    for x in range(x0 + 1, x1):
+        for y in range(top(x) + 2, h - 2, 2):
+            if h01("boc", x, y) < 0.5:
+                p.window(x, y, m="hk_bwin" if p.at(x, y) == "hk_boc" else "hk_bwin_dk", chance=0.35)
+    # the white frame: edges, slanted tops, module lines and the big X in each module
+    for x in range(x0, x1 + 1):
+        p.put(x, top(x), "hk_frame")
+    p.col(x0, top(x0), h - 1, "hk_frame")
+    p.col(x1, top(x1), h - 1, "hk_frame")
+    p.col(5, top(5), 31, "hk_frame")
+    p.col(9, top(9), 21, "hk_frame")
+    for y0, y1, xa, xb in mods:
+        p.row(y0, xa, xb, "hk_frame")
+        p.line(xa, y0, xb, y1, "hk_frame")
+        p.line(xb, y0, xa, y1, "hk_frame")
+    for mx, mt in [(10, 3), (12, 0)]:                    # twin masts
+        p.col(mx, mt + 1, top(mx) - 1, "steel")
+        p.put(mx, mt, "red_light")
+    p.row(h - 1, 0, w - 1, "ink")
+    return p
+
+
+def hk_ifc():
+    """IFC2: a tall pale tower tapering in small steps, ribbed glass, an open crown of fins."""
+    w, h = 15, 44
+    p = Pic(w, h)
+    cx = 7
+    for y in range(6, 40):
+        hw = 3 if y < 12 else (4 if y < 22 else 5)
+        for x in range(cx - hw, cx + hw + 1):
+            if x == cx + hw:
+                m = "hk_ifc_sd"
+            elif x == cx - hw or (x - cx) % 2 == 0:
+                m = "hk_ifc_rib"
+            else:
+                m = "hk_ifc"
+            p.put(x, y, m)
+        if y % 2 == 1 and y > 7:
+            for x in range(cx - hw + 1, cx + hw, 2):
+                p.window(x, y, m="hk_iwin", chance=0.55)
+    p.row(12, cx - 4, cx + 4, "hk_ifc_sd")
+    p.row(22, cx - 5, cx + 5, "hk_ifc_sd")
+    # the crown: uneven fins around an open top
+    for x, t in [(cx - 3, 3), (cx - 2, 1), (cx, 0), (cx + 2, 1), (cx + 3, 3)]:
+        p.col(x, t, 5, "hk_crown")
+    for x in (cx - 1, cx + 1):
+        p.col(x, 4, 5, "hk_crown")
+    p.row(6, cx - 3, cx + 3, "hk_crown")
+    p.put(cx, 0, "red_light")
+    # the podium (the mall) at its foot
+    p.rect(0, 40, w, 4, "hk_pod")
+    p.row(40, 0, w - 1, "hk_ifc_sd")
+    for x in range(1, w - 1, 3):
+        p.window(x, 42, 2, 1, m="hk_pwin", chance=0.9)
+    return p
+
+
+def hk_tenements():
+    """Two narrow, crowded residential blocks: tiny windows, AC boxes, laundry poles, neon below."""
+    w, h = 22, 27
+    p = Pic(w, h)
+    for bx, bw, top, face, side in [(3, 9, 0, "hk_ta", "hk_ta_sd"), (12, 9, 4, "hk_tb", "hk_tb_sd")]:
+        p.rect(bx, top, bw, h - top, face)
+        p.col(bx + bw - 1, top, h - 1, side)
+        p.row(top, bx, bx + bw - 1, "hk_troof")
+        p.rect(bx + 1, top - 2, 2, 2, "hk_troof")           # water tank / stair hut
+        p.col(bx + bw - 2, top - 3, top - 1, "hk_pole")     # aerial
+        for y in range(top + 2, 20, 2):
+            for wx in range(bx + 1, bx + bw - 1, 2):
+                p.window(wx, y, m="hk_twin", chance=0.72)
+                r = h01("hkac", wx, y)
+                if r < 0.3:
+                    p.put(wx + 1, y, "hk_ac")                # an AC box beside the window
+                elif r < 0.42 and y < 18:
+                    p.put(wx + 1, y + 1, ["hk_cloth_a", "hk_cloth_b", "hk_cloth_c"][int(r * 100) % 3])
+    # laundry poles sticking out of the left block
+    for y in (7, 13):
+        p.row(y, 0, 2, "hk_pole")
+        p.put(1, y + 1, "hk_cloth_a" if y == 7 else "hk_cloth_c")
+        p.put(0, y + 1, "hk_cloth_b")
+    # ground-floor shops
+    p.rect(3, 23, 18, 4, "hk_shop")
+    for x in range(4, 20, 4):
+        p.rect(x, 24, 3, 3, "hk_shop_in")
+    # neon signs hanging over the street
+    p.rect(0, 15, 3, 8, "hk_neon_r")
+    for y in range(16, 22, 2):
+        p.put(1, y, "hk_neon_y")
+    p.rect(13, 20, 8, 2, "hk_neon_b")
+    p.row(20, 14, 19, "hk_neon_p")
+    p.rect(4, 20, 6, 2, "hk_neon_g")
+    p.row(21, 5, 8, "hk_neon_y")
+    p.rect(19, 13, 3, 5, "hk_neon_p")
+    p.put(20, 14, "hk_neon_y")
+    p.put(20, 16, "hk_neon_y")
+    return p
+
+
+def hk_junk():
+    """A junk with red battened sails on the harbour."""
+    w, h = 20, 18
+    p = Pic(w, h)
+    # sails: fan-shaped, with dark battens
+    for mx, top, bot, span in [(6, 1, 12, 5), (12, 3, 12, 4), (16, 7, 12, 3)]:
+        p.col(mx, top - 1, 13, "hk_mast")
+        for y in range(top, bot + 1):
+            t = (y - top) / (bot - top)
+            reach = rnd(span * (0.55 + 0.45 * t))
+            for x in range(mx - reach, mx + 1):
+                p.put(x, y, "hk_sail_dk" if x == mx - reach else "hk_sail")
+            if (y - top) % 3 == 2:
+                p.row(y, mx - reach, mx - 1, "hk_batten")
+    # hull: raised stern on the right
+    p.row(13, 2, 19, "hk_deck")
+    p.rect(15, 11, 5, 2, "hk_hull")
+    p.row(14, 2, 19, "hk_hull")
+    p.row(15, 4, 18, "hk_hull_dk")
+    p.put(1, 13, "hk_hull")
+    p.put(17, 10, "hk_lantern")
+    p.put(3, 12, "hk_lantern")
+    p.put(10, 12, "hk_lantern")
+    # the harbour
+    for y in range(15, h):
+        for x in range(w):
+            if p.at(x, y) is None:
+                p.put(x, y, "hk_sea_lt" if (x * 2 + y * 3) % 7 == 0 else "hk_sea")
+    for x, y in [(3, 16), (10, 16), (17, 16), (16, 17)]:      # lantern light on the water
+        p.put(x, y, "hk_glint")
+    return p
+
+
+# =============================================================================================
+# Paris
+
+mats(pa_stone=("#ebe5d6", "#3d3f61"), pa_stone_b=("#e2dbca", "#383a5b"), pa_stone_sd=("#cfc6b1", "#30324f"),
+     pa_zinc=("#9dabbe", "#2b3052"), pa_zinc_dk=("#808fa5", "#232849"), pa_chim=("#c9a38c", "#3a3550"),
+     pa_shopf=("#6f7889", "#272b49"),
+     pa_hill=("#86ad6a", "#24382f"), pa_hill_lt=("#9cbd7c", "#2a4034"), pa_tree=("#5f9452", "#1b2e27"),
+     pa_steps=("#ddd6c6", "#4a4c62"),
+     pa_morris=("#3f6e55", "#243c38"), pa_morris_lt=("#5a8a6c", "#2f4a44"),
+     pa_cafe_wall=("#efe4cc", "#45465f"), pa_awn_r=("#c9473d", "#7a3a44"), pa_awn_w=("#f4eee3", "#8a8496"),
+     pa_table=("#5a4a40", "#2a2636"))
+mats("flat", pa_iron=("#454a59", "#1c2038"))
+mats("glow", pa_eif=("#98795f", "#eba845"), pa_eif_lt=("#b59777", "#ffd66e"), pa_eif_dk=("#7a604d", "#c98a36"),
+     pa_eif_deck=("#836853", "#ffe08a"), pa_spark=("#b59777", "#fff6d8"), pa_beacon=("#d8473c", "#ff7a6e"),
+     pa_arc=("#dfcca4", "#d9c69c"), pa_arc_sd=("#c5af84", "#b59e74"), pa_arc_dk=("#a38d64", "#8f7a58"),
+     pa_sc=("#f6f3ec", "#e0deee"), pa_sc_sd=("#d9d6cf", "#b3b3d0"), pa_sc_dk=("#b8b5ae", "#8d8fb4"), pa_sc_hi=("#ffffff", "#f2f0fa"),
+     pa_cafe_in=("#d6cab0", "#ffdf9a"), pa_post_a=("#e0b24a", "#f2c66a"), pa_post_b=("#d9604f", "#f08070"),
+     pa_post_c=("#5e8fc8", "#7fb0e8"), pa_poster=("#eee3c8", "#e6d3a0"), pa_poster_sd=("#d3c6a8", "#bfa97c"), pa_lamp=("#3f4452", "#ffe9a8"))
+mats("win", pa_win=("#b6c3d2", "#262b4c"), pa_dormer=("#c6d0dc", "#2a2f50"), pa_sc_win=("#9aa6b4", "#3a3d5e"))
+
+
+def paris_far():
+    p = Pic(48, 18, tile=True)
+    x = 0
+    for i, w in enumerate([13, 11, 12, 12]):
+        roof = 5 if i % 2 == 0 else 6        # the mansard's top line
+        body = "pa_stone" if i % 2 == 0 else "pa_stone_b"
+        p.rect(x, roof + 4, w, 18 - roof - 4, body)
+        # zinc mansard: steep sides, flat top, dormers
+        for k in range(4):
+            p.row(roof + k, x + (1 if k < 3 else 0) + (1 if k == 0 else 0), x + w - 1 - (1 if k < 3 else 0) - (1 if k == 0 else 0), "pa_zinc")
+        p.row(roof, x + 2, x + w - 3, "pa_zinc_dk")
+        for dx in range(2, w - 2, 3):
+            p.put(x + dx, roof + 1, "pa_stone_sd")
+            p.window(x + dx, roof + 2, m="pa_dormer", chance=0.45)
+        # chimney stacks with pots
+        for cx in (x + 2, x + w - 4):
+            if h01("pa_chim", i, cx) < 0.8:
+                p.rect(cx, roof - 2, 2, 2, "pa_chim")
+                p.put(cx, roof - 3, "pa_chim")
+        # cornice, windows and wrought-iron balconies
+        p.row(roof + 4, x, x + w - 1, "pa_stone_sd")
+        for y in range(roof + 6, 15, 2):
+            for wx in range(x + 1, x + w - 1, 2):
+                p.window(wx, y, m="pa_win", chance=0.55)
+            if y in (roof + 6, 13 - (roof % 2)):
+                p.row(y + 1, x + 1, x + w - 2, "pa_iron")
+        # ground floor shops
+        p.row(15, x, x + w - 1, "pa_stone_sd")
+        for sx in range(x + 1, x + w - 2, 4):
+            p.rect(sx, 16, 2, 2, "pa_shopf")
+        p.col(x + w - 1, roof + 4, 17, "pa_stone_sd")
+        x += w
+    return p
+
+
+def paris_eiffel():
+    w = 21
+    p = Pic(w, 43)
+    cx = 10
+
+    def hw(y):
+        return 0.3 + 9.7 * ((y - 4) / 38) ** 2.1
+
+    p.put(cx, 0, "pa_beacon")
+    p.col(cx, 1, 3, "pa_eif_dk")
+    p.put(cx, 4, "pa_eif_deck")
+    # the upper shaft, a needle thickening downward
+    for y in range(5, 21):
+        h = rnd(hw(y) - 0.15)
+        p.row(y, cx - h, cx + h, "pa_eif")
+        if h >= 1:
+            p.put(cx + h, y, "pa_eif_dk")
+        if h >= 2 and y % 3 == 0:
+            p.row(y, cx - h + 1, cx + h - 1, "pa_eif_lt")
+    for y in (8, 13, 17):
+        p.put(cx - (y % 2), y, "pa_spark")
+    # the second floor
+    p.row(21, cx - 3, cx + 3, "pa_eif_deck")
+    p.row(22, cx - 2, cx + 2, "pa_eif_dk")
+    # the middle: open lattice between solid edges
+    for y in range(23, 30):
+        h = rnd(hw(y))
+        p.put(cx - h, y, "pa_eif")
+        p.put(cx + h, y, "pa_eif_dk")
+        for x in range(cx - h + 1, cx + h):
+            d = abs(x - cx)
+            if (d + y) % 3 == 0 or (y - d) % 3 == 0 or d == h - 1:
+                p.put(x, y, "pa_eif_lt" if d < h - 1 else "pa_eif")
+    for x, y in [(cx - 1, 25), (cx + 2, 28)]:
+        p.put(x, y, "pa_spark")
+    # the first floor
+    p.row(30, cx - 6, cx + 6, "pa_eif_deck")
+    p.row(31, cx - 5, cx + 5, "pa_eif")
+    for x in range(cx - 4, cx + 5, 2):
+        p.put(x, 31, "pa_eif_lt")
+    p.row(32, cx - 5, cx + 5, "pa_eif_dk")
+    # the legs, with the great arch between them
+    for y in range(33, 43):
+        h = rnd(hw(y))
+        t = (42 - y) / 9.6
+        xi = rnd(6.5 * math.sqrt(max(0.0, 1 - t * t)))
+        for s in (-1, 1):
+            for d in range(xi, h + 1):
+                x = cx + s * d
+                if d == h:
+                    p.put(x, y, "pa_eif_dk" if s > 0 else "pa_eif")
+                elif d == xi:
+                    p.put(x, y, "pa_eif_lt")
+                elif (d + y) % 2 == 0:
+                    p.put(x, y, "pa_eif")
+    p.row(33, cx - 1, cx + 1, "pa_eif_lt")
+    p.put(cx - 8, 41, "pa_spark")
+    p.put(cx + 6, 37, "pa_spark")
+    return p
+
+
+def paris_arc():
+    w = 17
+    p = Pic(w, 18)
+    p.row(0, 1, w - 2, "pa_arc_sd")              # the attic's top
+    p.rect(1, 1, w - 2, 3, "pa_arc")
+    for x in range(2, w - 2, 2):
+        p.put(x, 2, "pa_arc_sd")
+    p.row(4, 0, w - 1, "pa_arc_dk")               # cornice
+    p.rect(1, 5, w - 2, 13, "pa_arc")
+    p.row(5, 1, w - 2, "pa_arc_sd")
+    # relief panels on the piers
+    for x0 in (2, w - 5):
+        p.rect(x0, 7, 3, 3, "pa_arc_sd")
+        p.put(x0 + 1, 8, "pa_arc_dk")
+    # the great arch
+    p.erase(6, 9, 5, 9)
+    p.row(8, 7, 9, None)
+    p.put(5, 9, "pa_arc_sd")
+    p.put(11, 9, "pa_arc_sd")
+    p.row(7, 6, 10, "pa_arc_sd")
+    p.put(8, 7, "pa_arc_dk")                      # keystone
+    # side arches
+    for x0 in (2, w - 4):
+        p.erase(x0, 13, 2, 5)
+    p.col(0, 5, 17, "pa_arc_sd")
+    p.col(w - 1, 5, 17, "pa_arc_sd")
+    p.col(1, 5, 17, "pa_arc_sd")
+    return p
+
+
+def paris_sacrecoeur():
+    w = 30
+    p = Pic(w, 30)
+    # the hill of Montmartre, with trees and the long steps
+    for x in range(w):
+        t = (x - 14.5) / 15
+        top = 20 + rnd(8 * t * t)
+        p.col(x, top, 29, "pa_hill")
+        p.put(x, top, "pa_hill_lt")
+    for x0, y0 in [(1, 25), (4, 23), (24, 22), (27, 24), (7, 21), (20, 21)]:
+        p.oval(x0 + 1, y0 + 1, 1.6, 1.4, "pa_tree")
+    for y in range(21, 30):
+        k = (y - 19) // 2
+        p.row(y, 14 - k, 15 + k, "pa_steps" if y % 2 else "pa_hill_lt")
+    # the campanile behind, right
+    p.rect(22, 6, 3, 9, "pa_sc_sd")
+    p.row(5, 22, 24, "pa_sc_sd")
+    p.put(23, 4, "pa_sc_sd")
+    p.put(23, 3, "pa_sc_dk")
+    p.window(23, 8, 1, 2, "pa_sc_win", chance=0.7)
+    # the great dome: lantern, egg-shaped shell, drum
+    p.put(15, 0, "pa_sc_dk")
+    p.put(15, 1, "pa_sc")
+    p.row(2, 14, 16, "pa_sc")
+    p.row(3, 14, 16, "pa_sc_sd")
+    for y, h in [(4, 2), (5, 3), (6, 3), (7, 4), (8, 4)]:
+        p.row(y, 15 - h, 15 + h, "pa_sc")
+        p.put(15 + h, y, "pa_sc_sd")
+        p.put(16 + h // 2, y, "pa_sc_sd")
+    p.put(14, 5, "pa_sc_hi")
+    p.put(13, 6, "pa_sc_hi")
+    p.row(9, 11, 19, "pa_sc_dk")
+    p.rect(11, 10, 9, 5, "pa_sc")
+    p.col(19, 10, 14, "pa_sc_sd")
+    for x in (12, 14, 16, 18):
+        p.window(x, 11, 1, 2, "pa_sc_win", chance=0.6)
+    # the two small front domes on their towers
+    for dx in (7, 23):
+        p.put(dx, 9, "pa_sc_dk")
+        p.put(dx, 10, "pa_sc")
+        p.row(11, dx - 1, dx + 1, "pa_sc")
+        p.row(12, dx - 1, dx + 1, "pa_sc")
+        p.put(dx + 1, 12, "pa_sc_sd")
+        p.row(13, dx - 1, dx + 1, "pa_sc_dk")
+        p.rect(dx - 1, 14, 3, 2, "pa_sc")
+    # the body and its porch of three arches
+    p.rect(6, 15, 19, 6, "pa_sc")
+    p.row(15, 6, 24, "pa_sc_sd")
+    p.col(24, 15, 20, "pa_sc_sd")
+    for wx in (8, 22):
+        p.window(wx, 17, 1, 2, "pa_sc_win", chance=0.6)
+    for ax in (11, 14, 17):
+        p.window(ax, 17, 2, 3, "pa_sc_win", chance=0.8)
+    p.row(20, 6, 24, "pa_sc_sd")
+    return p
+
+
+CAFE = [
+    "..........zzzzzzzzzzzzz",
+    ".........ZZZZZZZZZZZZZZ",
+    "..mm.....wwwwwwwwwwwwww",
+    ".mMMm....wpwwpwwpwwpwwp",
+    ".MMMM....wpwwpwwpwwpwwp",
+    ".oooo....wiiiiiiiiiiiii",
+    ".eeeE.lll.wwwwwwwwwwwww",
+    ".ebeE..i.rWrWrWrWrWrWrW",
+    ".eeaE..i.RWRWRWRWRWRWRW",
+    ".eeeE..i.wqqqqwddwqqqqq",
+    ".eceE..i.wqqqqwddwqqqqq",
+    ".eeeE..i.wqqqqwddwqqqqq",
+    ".oooo..i....t..t.....t.",
+    ".MMMM.iii..tTt.Tt...tTt",
+]
+
+
+def paris_cafe():
+    p = Pic(23, 14)
+    key = {"e": "pa_poster", "E": "pa_poster_sd", "z": "pa_zinc_dk", "Z": "pa_zinc", "m": "pa_morris_lt", "M": "pa_morris", "o": "pa_morris", "a": "pa_post_a", "b": "pa_post_b",
+           "c": "pa_post_c", "w": "pa_cafe_wall", "p": "pa_win", "i": "pa_iron", "r": "pa_awn_r",
+           "R": "pa_awn_r", "W": "pa_awn_w", "q": "pa_cafe_in", "d": "pa_shopf", "t": "pa_table",
+           "T": "pa_table", "l": "pa_lamp"}
+    p.stamp(0, 0, CAFE, key, chance=0.65)
+    return p
+
+
+# =============================================================================================
+# Prague
+
+mats(pr_roof=("#d9784a", "#4b3048"), pr_roof_dk=("#b65f3c", "#3c2740"), pr_roof_lt=("#e8956a", "#563752"),
+     pr_fa=("#efe3c6", "#3d4068"), pr_fb=("#ecd598", "#433f66"), pr_fc=("#e9c3b3", "#40395f"),
+     pr_fd=("#c9dcc5", "#36425f"), pr_fe=("#f3eee2", "#3a3d64"),
+     pr_cu=("#72b59c", "#2f5a58"), pr_cu_dk=("#4f927d", "#25484b"), pr_spire=("#4a4e5c", "#1d2138"),
+     pr_hill=("#6c9c55", "#22392f"), pr_hill_dk=("#578646", "#1c3029"), pr_hill_lt=("#86b468", "#2a4436"),
+     pr_wall=("#cfc3a6", "#5a5068"), pr_br=("#bcb19c", "#4f4b62"), pr_br_dk=("#998e7a", "#3b384f"),
+     pr_statue=("#4b4a52", "#1b1e33"), pr_slate=("#454a58", "#1f2238"), pr_slate_lt=("#5d6372", "#2a2e48"),
+     pr_tram_roof=("#9fa2a6", "#4a4c60"), pr_wheel=("#33353d", "#15172a"))
+mats("glow", pr_cas=("#ece4d1", "#e9c47e"), pr_cas_sd=("#d3c8b1", "#c99f62"),
+     pr_vit=("#77747a", "#b98a52"), pr_vit_dk=("#5a5862", "#8e6640"), pr_vit_lt=("#9a969a", "#dcab66"),
+     pr_tyn=("#55565f", "#8a6a4a"), pr_tyn_dk=("#3f404a", "#5e4636"),
+     pr_oth=("#cdbf9c", "#d6a560"), pr_oth_sd=("#b0a283", "#b0844c"),
+     pr_brt=("#77706a", "#b0864f"), pr_brt_dk=("#5e5852", "#8a6640"),
+     pr_dial=("#3d6fb2", "#5f92e0"), pr_dial_lt=("#8fb6de", "#9cc4ff"), pr_gold=("#e0b04a", "#ffd56a"),
+     pr_tram=("#d23c33", "#e0564a"), pr_tram_cr=("#f1e7cb", "#d9cfb4"), pr_hill_lamp=("#6c9c55", "#ffd98a"))
+mats("win", pr_win=("#7f8c9b", "#262b4a"), pr_cwin=("#9a978c", "#7a5a48"), pr_gwin=("#3f4a66", "#6a4a3a"),
+     pr_twin=("#cfe0ea", "#3a3a58"))
+
+
+def pr_house(p, x0, w, h, face, H, roof="pr_roof", rh=3, key=0):
+    """A pastel house with a steep terracotta roof standing on row H-1."""
+    top = H - h
+    p.rect(x0, top, w, h, face)
+    for k in range(rh):
+        a, b = x0 + k, x0 + w - 1 - k
+        if a > b:
+            break
+        p.row(top - 1 - k, a, b, roof)
+        p.put(a, top - 1 - k, "pr_roof_lt")
+    for y in range(top + 1, H - 1, 2):
+        for x in range(x0 + 1, x0 + w - 1, 2):
+            if h01("prw", x, y, key) < 0.85:
+                p.window(x, y, m="pr_win", chance=0.55)
+
+
+def prague_far():
+    H = 18
+    p = Pic(48, H, tile=True)
+    # a back row of roofs, a step higher
+    x = 0
+    k = 0
+    while x < 48:
+        w = 5 + int(h01("prb", k) * 3)
+        h = 8 + int(h01("prbh", k) * 3)
+        pr_house(p, x, w, h, ["pr_fd", "pr_fa", "pr_fc"][k % 3], H, roof="pr_roof_dk", rh=3, key=k + 50)
+        x += w
+        k += 1
+    # a green dome and two spires behind the front row
+    p.oval(11, 5.5, 2.6, 2.4, "pr_cu")
+    p.rect(9, 6, 5, 6, "pr_fe")
+    p.row(6, 9, 13, "pr_cu_dk")
+    p.col(11, 1, 3, "pr_cu_dk")
+    p.put(11, 0, "pr_gold")
+    for x in (10, 12):
+        p.window(x, 8, 1, 2, m="pr_win", chance=0.6)
+    for sx, top in [(31, 0), (42, 3)]:
+        p.col(sx, top, top + 3, "pr_spire")
+        p.rect(sx - 1, top + 4, 3, 2, "pr_spire")
+        p.rect(sx - 1, top + 6, 3, 8, "pr_fa")
+        p.window(sx, top + 8, 1, 2, m="pr_win", chance=0.6)
+    # the front row: pastel houses with steep red roofs
+    x = 0
+    k = 0
+    faces = ["pr_fa", "pr_fb", "pr_fc", "pr_fe", "pr_fd", "pr_fb", "pr_fc", "pr_fa"]
+    while x < 48:
+        w = 5 + int(h01("prf", k) * 3)
+        w = min(w, 48 - x) if 48 - x >= 4 else w
+        h = 5 + int(h01("prfh", k) * 3)
+        pr_house(p, x, w, h, faces[k % len(faces)], H, rh=3, key=k)
+        if k % 3 == 1:
+            p.col(x + 1, H - h - 3, H - h - 2, "pr_roof_dk")     # chimney
+        x += w
+        k += 1
+    return p
+
+
+def prague_castle():
+    W, H = 50, 42
+    p = Pic(W, H)
+    # the hill
+    tops = []
+    for x in range(W):
+        if x < 14:
+            hgt = 2 + 10 * (x / 14) ** 1.3
+        elif x < 40:
+            hgt = 12
+        else:
+            hgt = 12 - 8 * ((x - 39) / 10) ** 1.2
+        tops.append(H - rnd(hgt))
+    for x, top in enumerate(tops):
+        p.col(x, top, H - 1, "pr_hill")
+        if x < 14:
+            p.put(x, top, "pr_hill_lt")
+    for j, y in enumerate(range(33, H, 3)):
+        for x in range((j % 2) * 2, W, 4):
+            if p.at(x, y - 1) and p.at(x + 1, y - 1):
+                p.put(x, y, "pr_hill_dk")
+                p.put(x + 1, y, "pr_hill_dk")
+                p.put(x, y - 1, "pr_hill_lt")
+    for x, y in [(4, 39), (8, 37), (12, 35), (20, 38), (26, 36), (33, 39), (40, 36), (44, 39)]:
+        if p.at(x, y):
+            p.put(x, y, "pr_hill_lamp")
+    # the castle wall along the hilltop
+    p.row(30, 8, 43, "pr_wall")
+    p.row(31, 7, 44, "pr_wall")
+    # St. Vitus: a steep dark roof over a row of tall windows, pinnacles along the eaves
+    for y in range(12, 17):
+        k = 16 - y
+        p.row(y, 23 + k, 43 - k // 2, "pr_vit_dk")
+    p.rect(22, 17, 23, 4, "pr_vit")
+    for x in range(23, 44, 2):
+        p.window(x, 18, 1, 3, m="pr_gwin", chance=0.9)
+    for x in range(24, 45, 4):
+        p.col(x, 14, 16, "pr_vit_lt")
+        p.put(x, 13, "pr_vit_lt")
+    # the west front: twin spires
+    for tx in (16, 21):
+        p.rect(tx, 10, 3, 11, "pr_vit")
+        p.col(tx + 2, 10, 20, "pr_vit_dk")
+        p.window(tx + 1, 12, 1, 2, m="pr_gwin", chance=0.85)
+        p.window(tx + 1, 16, 1, 3, m="pr_gwin", chance=0.85)
+        p.row(9, tx - 1, tx + 3, "pr_vit_lt")
+        p.put(tx - 1, 8, "pr_vit_lt")
+        p.put(tx + 3, 8, "pr_vit_lt")
+        p.row(8, tx, tx + 2, "pr_vit")
+        p.row(7, tx, tx + 2, "pr_vit")
+        p.put(tx + 2, 7, "pr_vit_dk")
+        p.put(tx + 2, 8, "pr_vit_dk")
+        p.col(tx + 1, 3, 6, "pr_vit")
+        p.put(tx + 1, 2, "pr_gold")
+    p.rect(19, 12, 2, 9, "pr_vit")
+    p.row(11, 19, 20, "pr_vit_lt")
+    p.oval(19.5, 15.5, 1.1, 1.1, "pr_gwin")
+    # the great south tower with its green bulbous top
+    tx = 30
+    p.rect(tx, 7, 5, 14, "pr_vit")
+    p.col(tx + 4, 7, 20, "pr_vit_dk")
+    p.row(6, tx - 1, tx + 5, "pr_vit_lt")
+    p.window(tx + 2, 9, 1, 2, m="pr_gwin", chance=0.9)
+    p.window(tx + 1, 13, 1, 3, m="pr_gwin", chance=0.85)
+    p.window(tx + 3, 13, 1, 3, m="pr_gwin", chance=0.85)
+    p.row(5, tx, tx + 4, "pr_cu")
+    p.row(4, tx, tx + 4, "pr_cu")
+    p.row(3, tx + 1, tx + 3, "pr_cu")
+    p.col(tx + 4, 4, 5, "pr_cu_dk")
+    p.put(tx + 3, 3, "pr_cu_dk")
+    p.col(tx + 2, 1, 2, "pr_cu_dk")
+    p.put(tx + 2, 0, "pr_gold")
+    # the apse pinnacles at the east end
+    for x in (42, 44):
+        p.col(x, 14, 20, "pr_vit")
+        p.put(x, 13, "pr_vit_lt")
+    # the long palace front
+    p.rect(4, 22, 44, 8, "pr_cas")
+    p.col(47, 22, 29, "pr_cas_sd")
+    p.row(21, 4, 47, "pr_roof_dk")
+    p.row(20, 5, 15, "pr_roof_dk")
+    p.row(20, 45, 46, "pr_roof_dk")
+    p.row(22, 4, 47, "pr_cas_sd")
+    for y in (24, 27):
+        for x in range(5, 47, 2):
+            p.window(x, y, 1, 2 if y == 27 else 1, m="pr_cwin", chance=0.65)
+    p.rect(25, 26, 3, 4, "pr_cas_sd")      # the gate
+    p.rect(26, 27, 1, 3, "pr_slate")
+    return p
+
+
+def prague_bridge():
+    W, H = 32, 22
+    p = Pic(W, H)
+    deck = 14
+    # the stone body, pierced by round arches with the river beneath
+    p.rect(0, deck, 24, H - deck, "pr_br")
+    p.row(deck + 2, 0, 23, "pr_br_dk")
+    for a, b in [(2, 7), (10, 15), (18, 23)]:
+        p.erase(a + 2, deck + 3, b - a - 3, 1)
+        p.erase(a + 1, deck + 4, b - a - 1, 1)
+        p.erase(a, deck + 5, b - a + 1, H - deck - 5)
+        p.rect(a, H - 3, b - a + 1, 3, "river")
+        p.put(a + 2, H - 2, "river_lt")
+        p.put(a + 4, H - 1, "river_lt")
+    for px in (0, 8, 16):
+        p.col(px + 1, deck + 3, H - 1, "pr_br_dk")
+    # the parapet with saints and lamps
+    p.row(deck - 1, 0, 24, "pr_br_dk")
+    for sx in (3, 11, 19):
+        p.put(sx, deck - 2, "pr_br_dk")
+        p.col(sx, deck - 4, deck - 3, "pr_statue")
+        p.put(sx + 1, deck - 3, "pr_statue")
+    for lx in (7, 15):
+        p.col(lx, deck - 3, deck - 2, "pr_slate")
+        p.put(lx, deck - 4, "lamp")
+    # the Old Town bridge tower
+    tx = 23
+    p.rect(tx, 7, 9, H - 7, "pr_brt")
+    p.col(tx + 8, 7, H - 1, "pr_brt_dk")
+    p.row(7, tx, tx + 8, "pr_brt_dk")
+    p.erase(tx + 3, H - 6, 3, 6)
+    p.row(H - 7, tx + 3, tx + 5, "pr_brt_dk")
+    p.window(tx + 2, 10, 1, 2, m="pr_gwin", chance=0.85)
+    p.window(tx + 6, 10, 1, 2, m="pr_gwin", chance=0.85)
+    p.window(tx + 4, 12, 1, 3, m="pr_gwin", chance=0.85)
+    p.row(15, tx + 1, tx + 7, "pr_brt_dk")
+    # the steep slate roof with corner turrets
+    for y in range(1, 7):
+        k = (6 - y) // 2
+        p.row(y, tx + 1 + k, tx + 7 - k, "pr_slate")
+        p.put(tx + 1 + k, y, "pr_slate_lt")
+    p.put(tx + 4, 0, "pr_gold")
+    for cx in (tx, tx + 8):
+        p.col(cx, 3, 6, "pr_slate")
+        p.put(cx, 2, "pr_gold")
+    return p
+
+
+def prague_tyn():
+    W, H = 17, 41
+    p = Pic(W, H)
+    # the nave gable between the towers
+    for y in range(13, 26):
+        k = (y - 13) // 2
+        p.row(y, 8 - k, 8 + k, "pr_tyn_dk")
+    # two dark towers, each crowned by a cluster of small spires
+    for tx in (1, 11):
+        p.rect(tx, 13, 5, H - 13, "pr_tyn")
+        p.col(tx + 4, 13, H - 1, "pr_tyn_dk")
+        p.row(13, tx, tx + 4, "pr_tyn_dk")
+        for y in range(16, 30, 4):
+            p.window(tx + 2, y, 1, 2, m="pr_gwin", chance=0.75)
+        # the cluster: a tall middle spire among four small spirelets
+        p.row(12, tx, tx + 4, "pr_tyn_dk")
+        p.rect(tx + 1, 8, 3, 4, "pr_tyn_dk")
+        p.col(tx + 2, 3, 7, "pr_tyn_dk")
+        p.put(tx + 2, 2, "pr_gold")
+        for cx in (tx, tx + 4):
+            p.col(cx, 9, 11, "pr_tyn_dk")
+            p.put(cx, 8, "pr_gold")
+        for cx in (tx + 1, tx + 3):
+            p.col(cx, 6, 7, "pr_tyn_dk")
+            p.put(cx, 5, "pr_gold")
+    # the Týn school in front: cream, with arcades and twin gables
+    p.rect(0, 30, W, H - 30, "pr_fe")
+    p.col(W - 1, 30, H - 1, "pr_fa")
+    for gx in (1, 9):
+        p.row(29, gx, gx + 6, "pr_fe")
+        p.row(28, gx + 1, gx + 5, "pr_fe")
+        p.row(27, gx + 2, gx + 4, "pr_fe")
+        p.put(gx + 3, 26, "pr_fe")
+        p.window(gx + 3, 28, m="pr_win", chance=0.6)
+    p.row(29, 0, W - 1, "pr_fe")
+    p.row(28, 7, 9, "pr_roof")
+    for x in range(1, W - 1, 2):
+        p.window(x, 32, 1, 2, m="pr_win", chance=0.55)
+    for x in range(1, W - 1, 4):
+        p.rect(x, 37, 3, 4, "pr_slate")
+        p.put(x, 37, "pr_fe")
+        p.put(x + 2, 37, "pr_fe")
+    return p
+
+
+def prague_hall():
+    W, H = 13, 37
+    p = Pic(W, H)
+    tx = 3
+    # the tower
+    p.rect(tx, 9, 7, H - 9, "pr_oth")
+    p.col(tx + 6, 9, H - 1, "pr_oth_sd")
+    p.row(9, tx - 1, tx + 7, "pr_oth_sd")
+    p.row(8, tx - 1, tx + 7, "pr_oth")
+    for x in range(tx, tx + 7, 2):
+        p.put(x, 8, "pr_oth_sd")
+    # the roof: a slate pyramid, corner turrets, gold tips
+    for y in range(2, 8):
+        k = (7 - y) // 2
+        p.row(y, tx + 1 + k, tx + 5 - k, "pr_slate")
+        p.put(tx + 1 + k, y, "pr_slate_lt")
+    p.col(tx + 3, 0, 1, "pr_slate")
+    p.put(tx + 3, 0, "pr_gold")
+    for cx in (tx - 1, tx + 7):
+        p.col(cx, 5, 7, "pr_slate")
+        p.put(cx, 4, "pr_gold")
+    p.window(tx + 3, 11, 1, 2, m="pr_gwin", chance=0.85)
+    p.oval(tx + 3, 15.5, 1.2, 1.2, "pr_gold")       # the small upper clock
+    p.window(tx + 1, 19, 1, 2, m="pr_gwin", chance=0.8)
+    p.window(tx + 5, 19, 1, 2, m="pr_gwin", chance=0.8)
+    # the astronomical clock: a blue dial in a gold ring
+    cx, cy = tx + 3, 25
+    p.oval(cx, cy, 3.4, 3.4, "pr_gold")
+    p.oval(cx, cy, 2.5, 2.5, "pr_dial")
+    p.row(cy, cx - 2, cx + 2, "pr_dial_lt")
+    p.put(cx, cy - 1, "pr_gold")
+    p.put(cx + 1, cy + 1, "pr_gold")
+    p.put(cx, cy, "pr_gold")
+    p.rect(tx + 1, 30, 5, 3, "pr_oth_sd")           # the calendar below
+    p.oval(cx, 31, 1.6, 1.3, "pr_gold")
+    # the hall wing at its foot
+    p.rect(0, 30, tx, H - 30, "pr_fc")
+    p.row(29, 0, tx - 1, "pr_roof")
+    p.row(28, 0, tx - 2, "pr_roof")
+    p.window(1, 32, 1, 2, m="pr_win", chance=0.7)
+    p.rect(tx + 7, 31, 3, H - 31, "pr_fb")
+    p.row(30, tx + 7, W - 1, "pr_roof")
+    p.row(29, tx + 8, W - 1, "pr_roof")
+    p.window(tx + 8, 33, 1, 2, m="pr_win", chance=0.7)
+    return p
+
+
+def prague_tram():
+    W, H = 18, 7
+    p = Pic(W, H)
+    p.row(0, 4, 13, "pr_tram_roof")
+    p.rect(1, 1, 16, 2, "pr_tram_cr")
+    p.rect(1, 3, 16, 3, "pr_tram")
+    p.put(0, 2, "pr_tram_cr")
+    p.put(17, 2, "pr_tram_cr")
+    p.rect(0, 3, 1, 2, "pr_tram")
+    p.rect(17, 3, 1, 2, "pr_tram")
+    for x in range(2, 16, 3):
+        p.window(x, 1, 2, 1, m="pr_twin", chance=0.95)
+    p.row(4, 1, 16, "pr_tram_cr")
+    for x in (3, 4, 13, 14):
+        p.put(x, 6, "pr_wheel")
+    return p
+
+
+# =============================================================================================
+# Santorini (Greece)
+
+mats(sa_sea=("#2f6fb3", "#142350"), sa_sea_dk=("#245d9e", "#101c42"),
+     sa_isle=("#9aa6c4", "#262e52"), sa_isle_lt=("#b2bcd5", "#2e3760"),
+     sa_cliff=("#b4806a", "#3b2d40"), sa_cliff_dk=("#8f5f52", "#2d2336"), sa_cliff_lt=("#d1a184", "#48374c"),
+     sa_cliff_ash=("#e0c7a4", "#4f4352"),
+     sa_far_wall=("#f6f3ec", "#5c6182"), sa_far_blue=("#3a78c8", "#26386a"), sa_hull=("#355b8e", "#1d2444"),
+     sa_wall=("#f8f6f0", "#61668a"), sa_wall_sd=("#dedad0", "#4f5476"), sa_wall_dk=("#c9c4b8", "#43476a"),
+     sa_ochre=("#f0cf8a", "#6c5c58"), sa_ochre_sd=("#d9b673", "#5a4c4c"),
+     sa_pink=("#f2c3b2", "#6b5468"), sa_pink_sd=("#dba897", "#59465a"),
+     sa_blue=("#2f6cc4", "#213a72"), sa_blue_lt=("#5592dc", "#2c4a86"), sa_blue_dk=("#24569e", "#1a2e5e"),
+     sa_door=("#2f6cc4", "#23325c"),
+     sa_bougain=("#d6358b", "#5e2a52"), sa_bougain_lt=("#f262ac", "#70325f"), sa_leaf=("#4e8a40", "#1e3529"),
+     sa_mill=("#f5f2ea", "#5f6486"), sa_mill_sd=("#d8d3c6", "#4c5174"),
+     sa_thatch=("#a87b4a", "#4a3a36"), sa_thatch_lt=("#c39a62", "#56443c"), sa_thatch_dk=("#7e5a38", "#382c2e"),
+     sa_cypress=("#3f6e3a", "#18291f"), sa_cypress_lt=("#55894a", "#203527"))
+mats("flat", sa_sail=("#ffffff", "#8e93ad"), sa_spoke=("#6b5034", "#4a3e3a"), sa_cloth=("#efe6d2", "#7c7f98"),
+     sa_mast=("#5a4a3c", "#3a3440"), sa_bell=("#c9973a", "#8c6c3c"), sa_glint=("#7fb4e6", "#2a3d72"))
+mats("glow", sa_lamp=("#e8e2d0", "#ffe08a"), sa_cross=("#f8f6f0", "#e8e4f2"))
+mats("win", sa_win=("#3a74c4", "#262c4c"), sa_far_win=("#5d8fcf", "#2a2d48"), sa_arch=("#5b4a3e", "#2a2640"))
+
+
+def santorini_far():
+    """The caldera seen across the water: red and ash cliffs with a white village along the rim,
+    a low hazy island beyond, the deep blue Aegean and a sailboat."""
+    H = 22
+    p = Pic(48, H, tile=True)
+    sea = H - 7
+    # the far island, low and hazy
+    for x in range(48):
+        a = 2 * math.pi * x / 48
+        top = sea - max(0, rnd(2.5 + 2.5 * math.sin(a + 2.2) + 1.0 * math.sin(3 * a)))
+        if top < sea:
+            p.col(x, top, sea - 1, "sa_isle")
+            p.put(x, top, "sa_isle_lt")
+    # the caldera rim: a long wall of layered cliffs, steep where it meets the sea
+    rim = {}
+    for x in range(17, 51):
+        d = abs(x - 34) / 17.0
+        h = 12 + 2.2 * math.sin(x * 0.45) + 1.0 * math.sin(x * 1.3) - 11 * max(0, d - 0.72) / 0.28
+        if h >= 1:
+            rim[x % 48] = sea - rnd(h)
+    for x, top in rim.items():
+        for y in range(top, sea):
+            k = (y + (x // 6)) % 5
+            m = "sa_cliff_dk" if k == 0 else "sa_cliff_ash" if k == 2 and y < sea - 3 else "sa_cliff"
+            if h01("sacl", x, y) < 0.1:
+                m = "sa_cliff_lt"
+            p.put(x, y, m)
+    # the village along the rim: little white cubes, two rows up, a few spilling down the slope
+    x = 21
+    while x < 48:
+        bw = 2 + int(h01("sab", x) * 2)
+        top = min(rim[i % 48] for i in range(x, x + bw))
+        bh = 1 + int(h01("sah", x) * 2)
+        p.rect(x, top - bh, bw, bh + 1, "sa_far_wall")
+        if h01("saw", x) < 0.6:
+            p.window(x + int(h01("sax", x) * bw), top - bh + 1, m="sa_far_win", chance=0.75)
+        for k in range(2, 6):
+            if h01("sad", x, k) < 0.45 - 0.08 * k:
+                p.row(top + k, x, x + 1, "sa_far_wall")
+        x += bw + (1 if h01("sag", x) < 0.25 else 0)
+    for x in (26, 37, 43):
+        top = min(rim[x - 1], rim[x], rim[x + 1])
+        p.row(top - 3, x - 1, x, "sa_far_blue")
+        p.rect(x - 1, top - 2, 2, 2, "sa_far_wall")
+    # the sea, with glints, and a sailboat
+    p.rect(0, sea, 48, H - sea, "sa_sea")
+    for y in range(sea, H):
+        for x in range(48):
+            r = h01("sag", x, y)
+            if r < 0.07:
+                p.row(y, x, x + 1, "sa_glint")
+            elif r > 0.9:
+                p.put(x, y, "sa_sea_dk")
+    bx = 9
+    p.col(bx, sea - 6, sea, "sa_mast")
+    for y in range(sea - 5, sea):
+        p.row(y, bx + 1, bx + 1 + (y - (sea - 5)) // 2 + 1, "sa_sail")
+        if y >= sea - 3:
+            p.put(bx - 1, y, "sa_sail")
+    p.row(sea, bx - 2, bx + 3, "sa_hull")
+    p.row(sea + 1, bx - 1, bx + 2, "sa_hull")
+    return p
+
+
+def santorini_mill():
+    """A windmill on the headland: a round white tower, a thatched cone cap and six spokes with
+    their sail cloths, and a low wall beside it."""
+    w, h = 21, 27
+    p = Pic(w, h)
+    cx = 10
+    # the tower, wider at the foot
+    for y in range(10, h):
+        hw = 3 + (y - 10) // 8
+        p.row(y, cx - hw, cx + hw, "sa_mill")
+        p.row(y, cx + hw - 1, cx + hw, "sa_mill_sd")
+    p.window(cx - 2, 16, m="sa_win", chance=0.6)
+    p.rect(cx - 1, h - 4, 2, 4, "sa_door")
+    p.put(cx - 1, h - 5, "sa_door")
+    p.window(cx + 1, 20, m="sa_win", chance=0.4)
+    p.row(h - 1, cx - 5, cx + 5, "sa_mill_sd")
+    # the thatched cone cap
+    for y in range(3, 11):
+        hw = (y - 2) * 5 // 8
+        p.row(y, cx - hw, cx + hw, "sa_thatch")
+        p.put(cx + hw, y, "sa_thatch_dk")
+        if hw > 1 and y % 2:
+            p.put(cx - hw + 1, y, "sa_thatch_lt")
+    p.put(cx, 2, "sa_thatch_dk")
+    p.row(10, cx - 4, cx + 4, "sa_thatch_dk")
+    # eight spokes on the cap's face, each with a sail cloth furled beside it
+    hx, hy = cx, 8
+    dirs = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
+    for i, (dx, dy) in enumerate(dirs):
+        n = 6 if i % 2 == 0 else 5
+        ox, oy = dirs[(i + 2) % 8] if i % 2 == 0 else dirs[(i + 1) % 8]
+        for d in range(2, n):
+            p.put(hx + dx * d + ox, hy + dy * d + oy, "sa_cloth")
+        for d in range(1, n + 1):
+            p.put(hx + dx * d, hy + dy * d, "sa_spoke")
+    p.put(hx, hy, "sa_thatch_dk")
+    # a cypress and a whitewashed wall to the right, a low wall to the left
+    p.col(17, 12, h - 3, "sa_cypress")
+    p.col(18, 14, h - 3, "sa_cypress")
+    p.col(16, 15, h - 3, "sa_cypress_lt")
+    p.put(17, 11, "sa_cypress_lt")
+    p.rect(14, h - 3, 7, 3, "sa_wall")
+    p.row(h - 3, 14, 20, "sa_wall_sd")
+    p.rect(0, h - 2, 5, 2, "sa_wall")
+    p.row(h - 2, 0, 4, "sa_wall_sd")
+    return p
+
+
+def _sa_house(p, x, base, w, h, face="sa_wall", side="sa_wall_sd", roof="flat", door=None, wins=(), key=""):
+    """A whitewashed cube standing on row `base` (its lowest row): flat with a parapet or a
+    barrel vault, a blue door and blue-shuttered windows."""
+    top = base - h + 1
+    p.rect(x, top, w, h, face)
+    p.col(x + w - 1, top, base, side)
+    if roof == "vault":
+        p.row(top - 1, x + 1, x + w - 2, face)
+        if w > 5:
+            p.row(top - 2, x + 2, x + w - 3, face)
+        p.put(x + w - 2, top - 1, side)
+    else:
+        p.row(top, x, x + w - 1, "sa_wall_dk" if face == "sa_wall" else side)
+    if door is not None:
+        p.col(x + door, base - 1, base, "sa_door")
+    for i, (wx, wy) in enumerate(wins):
+        p.window(x + wx, top + wy, m="sa_win", chance=0.45 + 0.4 * h01("saw", key, i))
+
+
+def santorini_village():
+    """Oia's houses stacked up the caldera's side: white cubes and cave houses, a few washed in
+    ochre and pink, blue doors, stairs, bougainvillea, and a small blue dome."""
+    w, h = 44, 31
+    p = Pic(w, h)
+    # the cliff they cling to, highest at the right
+    for x in range(w):
+        top = rnd(h - 4 - 22 * min(1, max(0, (x - 2) / 28.0)) ** 0.8)
+        for y in range(top, h):
+            p.put(x, y, "sa_cliff_dk" if (y + x // 4) % 5 == 0 else "sa_cliff")
+            if h01("svc", x, y) < 0.1:
+                p.put(x, y, "sa_cliff_lt")
+    # terraces, back (high) first; each house: x, base row, w, h, face, roof, door, windows
+    W, O, P = ("sa_wall", "sa_wall_sd"), ("sa_ochre", "sa_ochre_sd"), ("sa_pink", "sa_pink_sd")
+    houses = [
+        (36, 9, 8, 5, W, "vault", 2, [(5, 2)]),
+        (29, 10, 7, 5, O, "flat", None, [(1, 2), (4, 2)]),
+        (24, 12, 6, 4, W, "vault", 4, [(1, 1)]),
+        (38, 15, 6, 6, W, "flat", None, [(1, 2), (3, 2)]),
+        (31, 16, 7, 6, W, "flat", 1, [(4, 2)]),
+        (18, 16, 7, 5, P, "flat", None, [(1, 2), (4, 2)]),
+        (25, 18, 6, 6, W, "vault", 3, [(1, 2)]),
+        (11, 20, 7, 5, W, "vault", 1, [(4, 2)]),
+        (34, 22, 10, 6, P, "flat", None, [(1, 2), (5, 2), (7, 2)]),
+        (18, 23, 8, 7, W, "flat", 5, [(1, 2), (1, 5)]),
+        (4, 24, 7, 5, O, "flat", None, [(1, 2), (4, 2)]),
+        (26, 26, 8, 7, W, "vault", 1, [(4, 2), (4, 5)]),
+        (0, 30, 9, 5, W, "flat", 6, [(1, 1), (3, 1)]),
+        (9, 30, 9, 6, W, "vault", None, [(1, 2), (4, 2), (7, 2)]),
+        (34, 30, 10, 7, W, "flat", 2, [(5, 2), (7, 2), (5, 5)]),
+    ]
+    for i, (x, base, hw, hh, (face, side), roof, door, wins) in enumerate(houses):
+        _sa_house(p, x, base, hw, hh, face, side, roof, door, wins, key=i)
+    # a little chapel with a blue dome among the roofs
+    cx, cb = 22, 12
+    p.rect(cx - 2, cb - 3, 5, 4, "sa_wall")
+    p.col(cx + 2, cb - 3, cb, "sa_wall_sd")
+    p.row(cb - 4, cx - 2, cx + 2, "sa_blue")
+    p.row(cb - 5, cx - 1, cx + 1, "sa_blue")
+    p.put(cx - 1, cb - 5, "sa_blue_lt")
+    p.put(cx, cb - 6, "sa_cross")
+    p.put(cx, cb - 1, "sa_door")
+    p.put(cx, cb, "sa_door")
+    # whitewashed stairs zigzagging down between the houses
+    for x0, y0, n, d in [(31, 17, 4, -1), (25, 24, 3, -1), (17, 24, 6, 1)]:
+        for k in range(n):
+            p.put(x0 + d * k, y0 + k, "sa_wall_dk")
+    # bougainvillea spilling over walls, a lantern or two
+    for bx, by, r in [(17, 18, 2.2), (33, 23, 2.4), (10, 25, 1.8), (43, 16, 1.6), (25, 13, 1.5), (8, 29, 1.6)]:
+        p.oval(bx, by, r, r * 0.8, "sa_bougain")
+        p.put(bx, by - 1, "sa_bougain_lt")
+        p.put(bx - 1, by, "sa_bougain_lt")
+        p.put(bx + 1, by + 1, "sa_leaf")
+    p.put(29, 20, "sa_lamp")
+    p.put(14, 27, "sa_lamp")
+    p.put(41, 24, "sa_lamp")
+    return p
+
+
+def santorini_church():
+    """The blue-domed church: a white cube under a ribbed blue dome on its drum, a bell wall with
+    three bells in arches, crosses, and a terrace wall below."""
+    w, h = 28, 36
+    p = Pic(w, h)
+    # the terrace it stands on
+    p.rect(0, h - 6, w, 6, "sa_wall")
+    p.row(h - 6, 0, w - 1, "sa_wall_dk")
+    p.col(w - 1, h - 6, h - 1, "sa_wall_sd")
+    for x in range(2, w - 2, 5):
+        p.window(x, h - 3, 2, 2, m="sa_win", chance=0.55)
+    # the church body
+    bx0, bx1, btop = 2, 16, 17
+    p.rect(bx0, btop, bx1 - bx0 + 1, h - 6 - btop, "sa_wall")
+    p.col(bx1, btop, h - 7, "sa_wall_sd")
+    p.row(btop, bx0, bx1, "sa_wall_dk")
+    p.rect(8, h - 11, 3, 5, "sa_door")
+    p.put(9, h - 12, "sa_door")
+    p.window(4, btop + 4, 1, 3, m="sa_win", chance=0.8)
+    p.window(14, btop + 4, 1, 3, m="sa_win", chance=0.8)
+    p.put(9, btop + 2, "sa_blue")
+    # the drum and the dome
+    dcx = 9
+    p.rect(dcx - 4, btop - 4, 9, 4, "sa_wall")
+    p.col(dcx + 4, btop - 4, btop - 1, "sa_wall_sd")
+    for x in range(dcx - 3, dcx + 4, 2):
+        p.window(x, btop - 3, 1, 2, m="sa_win", chance=0.7)
+    p.row(btop - 5, dcx - 5, dcx + 5, "sa_wall_dk")
+    for y in range(btop - 11, btop - 5):
+        t = (btop - 5 - y) / 6.0
+        hw = rnd(5 * (1 - t * t) ** 0.5)
+        p.row(y, dcx - hw, dcx + hw, "sa_blue")
+        p.put(dcx + hw, y, "sa_blue_dk")
+        if hw >= 2:
+            p.put(dcx - hw + 1, y, "sa_blue_lt")
+    p.put(dcx - 2, btop - 9, "sa_blue_lt")
+    p.col(dcx, btop - 10, btop - 6, "sa_blue_dk")
+    p.put(dcx, btop - 12, "sa_wall")
+    p.col(dcx, btop - 15, btop - 13, "sa_cross")
+    p.row(btop - 14, dcx - 1, dcx + 1, "sa_cross")
+    # the bell wall, stepped, with three bells in arches
+    tx0, tx1, ttop = 18, 26, 8
+    p.rect(tx0, ttop, tx1 - tx0 + 1, h - 6 - ttop, "sa_wall")
+    p.col(tx1, ttop, h - 7, "sa_wall_sd")
+    p.rect(tx0 + 2, ttop - 4, 5, 4, "sa_wall")
+    p.col(tx0 + 6, ttop - 4, ttop - 1, "sa_wall_sd")
+    p.put(tx0 + 4, ttop - 5, "sa_wall")
+    p.col(tx0 + 4, ttop - 8, ttop - 6, "sa_cross")
+    p.row(ttop - 7, tx0 + 3, tx0 + 5, "sa_cross")
+    for ax, ay, aw in [(tx0 + 3, ttop - 3, 3), (tx0 + 1, ttop + 2, 3), (tx0 + 5, ttop + 2, 3)]:
+        p.rect(ax, ay, aw, 3, "sa_arch")
+        p.row(ay - 1, ax + 1, ax + aw - 2, "sa_arch")
+        p.put(ax + aw // 2, ay, "sa_bell")
+        p.row(ay + 1, ax + aw // 2 - (aw > 2), ax + aw // 2 + (aw > 2), "sa_bell")
+    p.row(ttop, tx0, tx1, "sa_wall_dk")
+    p.window(tx0 + 3, ttop + 9, 2, 3, m="sa_win", chance=0.6)
+    p.put(tx0 + 2, ttop + 15, "sa_lamp")
+    # bougainvillea over the terrace wall
+    p.oval(23, h - 7, 3, 2, "sa_bougain")
+    p.oval(1, h - 7, 2, 1.6, "sa_bougain")
+    for x, y in [(22, h - 8), (24, h - 7), (1, h - 8), (21, h - 6)]:
+        p.put(x, y, "sa_bougain_lt")
+    p.put(26, h - 6, "sa_leaf")
+    return p
+
+
+# =============================================================================================
+# Reykjavik
+
+mats(rv_esja=("#8d9cae", "#222a48"), rv_esja_lt=("#a6b3c2", "#2a3354"), rv_esja_dk=("#76869a", "#1c2340"),
+     rv_snow=("#eef3f7", "#5d6a92"), rv_snow_sd=("#d3dde6", "#48557d"),
+     rv_sea=("#6f9cbc", "#1d2b52"), rv_sea_lt=("#9dc0d8", "#2d3f6c"),
+     rv_far_a=("#d8d2c6", "#343a60"), rv_far_b=("#b8c4cc", "#2d3358"), rv_far_red=("#c06a5c", "#4a3550"),
+     rv_far_roof=("#5f6672", "#232843"),
+     rv_red=("#cf5a48", "#5e3446"), rv_red_dk=("#b44a3b", "#4f2c3e"),
+     rv_yel=("#ecc659", "#6a5a48"), rv_yel_dk=("#d4ad44", "#58493e"),
+     rv_teal=("#5fa8a6", "#2f4c5e"), rv_teal_dk=("#4c9190", "#273f52"),
+     rv_wht=("#f1efe8", "#5c6080"), rv_wht_dk=("#d8d6ce", "#4c506e"),
+     rv_roof_red=("#b5473c", "#4a2a3a"), rv_roof_blk=("#474d58", "#1f2336"), rv_roof_grn=("#4f8a6c", "#24394a"),
+     rv_trim=("#fbfaf6", "#8a8ea8"), rv_found=("#9c9a94", "#3e4056"), rv_chim=("#8b8780", "#3a3a4e"),
+     rv_harpa_base=("#4b5363", "#1a1e34"), rv_harpa_frame=("#56657a", "#20263f"),
+     rv_lh_red=("#c8463a", "#7a3440"), rv_rock=("#7b7e86", "#2e3248"), rv_rock_lt=("#959aa2", "#3a3f58"),
+     rv_plinth=("#a9aab0", "#4a4e66"),
+     rv_glass=("#7fa3bf", "#2c3a68"), rv_glass_lt=("#a6c4d9", "#3a4a7e"), rv_glass_dk=("#5f8099", "#232d56"))
+mats("flat", rv_ship=("#5f6b78", "#a3aecb"), rv_ship_dk=("#48525e", "#7a85a5"))
+mats("glow", rv_kirk=("#e6e4de", "#b4bbdf"), rv_kirk_md=("#cecbc3", "#959dc8"), rv_kirk_dk=("#b3b0a8", "#7880ac"),
+     rv_kirk_ink=("#7d7b78", "#4a5080"), rv_clock=("#f4f2ea", "#fff1c0"),
+     rv_lh=("#f3f2ee", "#c3c8e0"), rv_lh_lamp=("#f6e7a8", "#fff3b8"),
+     rv_glint_c=("#b9d8e8", "#6fe6ff"), rv_glint_g=("#a9ccd8", "#7cf0a8"), rv_glint_m=("#b3cfe0", "#e07cff"),
+     rv_glint_y=("#c6e0ec", "#ffd76a"),
+     rv_aur_hi=(None, "#1f4a5a"), rv_aur_md=(None, "#2a6a66"), rv_aur_lo=(None, "#3f9a7c"),
+     rv_aur_top=(None, "#2a3f6a"))
+mats("win", rv_win=("#dfe8ee", "#262c4c"), rv_win_far=("#e8e4da", "#2a3050"),
+     rv_hwin=("#b4cfe1", "#2e3a68"), rv_kirk_win=("#8d8a85", "#ffe6a0"))
+
+
+def reykjavik_far():
+    H = 22
+    p = Pic(48, H, tile=True)
+    # Mount Esja across the bay: long and flat-topped, snow lying in its gullies
+    tops = []
+    for x in range(48):
+        a = 2 * math.pi * x / 48
+        hgt = 16 + 1.3 * math.sin(a + 0.6) + 0.7 * math.sin(2 * a + 2.4) + 0.4 * math.sin(4 * a + 1.0)
+        tops.append(H - rnd(hgt))
+    for x, top in enumerate(tops):
+        p.col(x, top, H - 1, "rv_esja")
+        if top < tops[x - 1]:
+            p.put(x, top, "rv_esja_lt")
+        if top < tops[(x + 1) % 48]:
+            p.put(x, top + 1, "rv_esja_dk")
+    for gx, n in [(2, 5), (7, 2), (12, 6), (15, 3), (21, 4), (27, 6), (31, 2), (36, 5), (42, 3), (45, 2)]:
+        y0 = tops[gx]                           # snow lying in the gullies below the rim
+        for k in range(n):
+            x = gx + (k * 2 // 5)
+            p.put(x, y0 + 1 + k, "rv_snow" if k < n - 1 else "rv_snow_sd")
+        p.put(gx, y0, "rv_snow")
+        if n >= 5:
+            p.put(gx + 1, y0, "rv_snow_sd")
+    for x in range(48):                         # darker scree at the foot
+        if h01("scree", x) < 0.35:
+            p.put(x, H - 8, "rv_esja_dk")
+    # the bay
+    p.rect(0, H - 7, 48, 4, "rv_sea")
+    for x in range(0, 48, 6):
+        p.row(H - 6 + (x // 6) % 2, x + 1, x + 3, "rv_sea_lt")
+    # the low town along the shore
+    x, k = 0, 0
+    while x < 48:
+        w = 3 + int(h01("rw", k) * 2)
+        h = 2 + int(h01("rh", k) * 2)
+        m = ["rv_far_a", "rv_far_b", "rv_far_red", "rv_far_a", "rv_far_b"][k % 5]
+        p.rect(x, H - h, w, h, m)
+        p.row(H - h - 1, x + 1, x + w - 2, "rv_far_roof")
+        p.window(x + 1, H - h + 1, m="rv_win_far", chance=0.55)
+        x += w + (2 if h01("gap", k) < 0.4 else 0)
+        k += 1
+    return p
+
+
+def reykjavik_aurora():
+    """The northern lights: drawn only at night (no day color)."""
+    w = 46
+    p = Pic(w, 42)
+    for x in range(w):
+        t = x / (w - 1)
+        fade = math.sin(math.pi * t) ** 0.7
+        if fade < 0.25:
+            continue
+        base = rnd(15 - 5 * t + 2.5 * math.sin(2 * math.pi * t * 1.4 + 0.3))
+        ray = rnd(fade * (4 + 5 * h01("ray", x)))
+        if x % 3 == 2:                          # the curtain's folds
+            ray = max(1, ray - 3)
+        for k in range(ray):
+            y = base - k
+            m = "rv_aur_lo" if k < 1 + (x % 2) else "rv_aur_md" if k < ray * 0.55 else "rv_aur_hi"
+            p.put(x, y, m)
+        p.put(x, base - ray, "rv_aur_top")
+        if fade > 0.7 and x % 2:
+            p.put(x, base + 1, "rv_aur_hi")
+    return p
+
+
+def reykjavik_houses():
+    w = 27
+    p = Pic(w, 15)
+
+    def house(x0, wd, hw, wall, dk, roof, gable=True):
+        top = 15 - 1 - hw
+        p.rect(x0, top, wd, hw, wall)
+        for x in range(x0 + 1, x0 + wd, 2):       # corrugated iron
+            p.col(x, top, 13, dk)
+        p.row(14, x0, x0 + wd - 1, "rv_found")
+        c = x0 + (wd - 1) / 2
+        if gable:                                  # a steep gable to the street
+            rows = (wd + 1) // 2 + 1
+            for r in range(rows):
+                half = r // 1 * 0.5 + 0.5
+                p.row(top - rows + r, rnd(c - half + 0.01), rnd(c + half - 0.01), roof)
+            p.put(x0 - 1, top, roof)
+            p.put(x0 + wd, top, roof)
+            p.row(top, x0, x0 + wd - 1, roof)
+        else:                                      # a long roof seen from the side
+            p.row(top, x0 - 1, x0 + wd, roof)
+            p.row(top - 1, x0, x0 + wd - 1, roof)
+            p.row(top - 2, x0 + 1, x0 + wd - 2, roof)
+        return top
+
+    # white with a red roof
+    t = house(1, 7, 8, "rv_wht", "rv_wht_dk", "rv_roof_red")
+    for wx in (2, 5):
+        p.rect(wx - 0 , t + 2, 1, 2, "rv_trim")
+        p.window(wx + 1, t + 2, 1, 2, "rv_win", chance=0.65)
+    p.rect(3, t + 5, 2, 3, "rv_roof_red")
+    p.put(4, t - 5, "rv_wht")
+    # yellow, side-on, with a chimney
+    t = house(9, 6, 7, "rv_yel", "rv_yel_dk", "rv_roof_blk", gable=False)
+    p.col(13, t - 4, t - 3, "rv_chim")
+    for wx in (10, 13):
+        p.row(t + 1, wx - 0, wx + 1, "rv_trim")
+        p.window(wx, t + 2, 2, 2, "rv_win", chance=0.6)
+    p.rect(11, t + 5, 2, 2, "rv_trim")
+    # teal
+    t = house(16, 5, 9, "rv_teal", "rv_teal_dk", "rv_roof_blk")
+    p.window(18, t - 2, 1, 1, "rv_win", chance=0.5)
+    p.row(t + 1, 17, 19, "rv_trim")
+    p.window(17, t + 2, 1, 2, "rv_win", chance=0.6)
+    p.window(19, t + 2, 1, 2, "rv_win", chance=0.6)
+    p.rect(18, t + 6, 1, 3, "rv_trim")
+    # red, with a green roof
+    t = house(22, 4, 6, "rv_red", "rv_red_dk", "rv_roof_grn")
+    p.row(t + 1, 22, 25, "rv_trim")
+    p.window(23, t + 2, 2, 2, "rv_win", chance=0.7)
+    return p
+
+
+def reykjavik_church():
+    w = 25
+    p = Pic(w, 43)
+    c = 12
+    base = 42
+    # the stepped wings, rising like basalt columns toward the tower
+    for i, top in enumerate([29, 25, 21, 17, 14]):
+        for dx in range(2):
+            for x in (2 * i + dx, w - 1 - 2 * i - dx):
+                lit = x < c
+                m = ("rv_kirk" if dx == 0 else "rv_kirk_md") if lit else ("rv_kirk_md" if dx == 1 else "rv_kirk_dk")
+                p.col(x, top + (1 if dx == 0 else 0), base, m)
+    # the central tower
+    for y in range(9, base + 1):
+        p.put(c - 2, y, "rv_kirk")
+        p.put(c - 1, y, "rv_kirk")
+        p.put(c, y, "rv_kirk_md")
+        p.put(c + 1, y, "rv_kirk_md")
+        p.put(c + 2, y, "rv_kirk_dk")
+    for y in range(13, 34, 4):                 # tall narrow slits up the tower
+        p.window(c, y, 1, 3, "rv_kirk_win", chance=0.5)
+    # belfry with a clock, then the spire and its cross
+    p.row(8, c - 2, c + 2, "rv_kirk_ink")
+    p.rect(c - 2, 5, 5, 3, "rv_kirk_md")
+    p.put(c - 1, 6, "rv_kirk_ink")
+    p.put(c + 1, 6, "rv_kirk_ink")
+    p.put(c, 6, "rv_clock")
+    p.row(4, c - 1, c + 1, "rv_kirk_dk")
+    p.col(c, 1, 3, "rv_kirk_dk")
+    p.row(1, c - 1, c + 1, "rv_kirk_dk")
+    p.put(c, 0, "rv_kirk_dk")
+    # the door under the tower and the low stair before it
+    p.rect(c - 1, 37, 3, 5, "rv_kirk_ink")
+    p.put(c, 36, "rv_kirk_ink")
+    p.window(c - 1, 38, 3, 1, "rv_kirk_win", chance=0.9)
+    p.row(base, 0, w - 1, "rv_kirk_dk")
+    return p
+
+
+def reykjavik_harpa():
+    w = 22
+    p = Pic(w, 18)
+    base = 17
+    # a faceted glass box whose roof climbs toward the water side, then drops sheer
+    tops = [rnd(8 - 6 * x / 17) if x < 18 else 2 for x in range(w)]
+    tones = ["rv_glass_lt", "rv_glass", "rv_glass", "rv_glass_dk"]
+    glints = ["rv_glint_c", "rv_glint_g", "rv_glint_m", "rv_glint_y"]
+    for x, top in enumerate(tops):
+        for y in range(top, base - 1):
+            # big diamond facets, each its own shade of glass
+            fa, fb = (x - y + 40) // 7, (x + y) // 7
+            tone = tones[int(h01("facet", fa, fb) * 4)]
+            if x >= 18:
+                tone = "rv_glass_dk"
+            row = y // 3
+            if (x + (row % 2) * 2) % 4 == 0 and y % 3 != 0:
+                p.put(x, y, "rv_harpa_frame" if tone != "rv_glass_lt" else "rv_glass")
+            elif h01("glint", x, y) < 0.09:
+                p.put(x, y, glints[(x // 2 + y) % 4])
+            else:
+                p.put(x, y, tone)
+    for x in range(w - 1):                      # the bright roof edge
+        p.put(x, tops[x], "rv_glass_lt")
+    p.col(w - 4, 2, base - 2, "rv_harpa_frame")
+    # a few lit rooms behind the glass, and the glazed entrance
+    for x, y in [(5, 12), (12, 10), (15, 13), (2, 14), (9, 8)]:
+        p.window(x, y, 2, 1, "rv_hwin", chance=0.65)
+    p.row(base - 1, 0, w - 1, "rv_harpa_base")
+    p.row(base, 0, w - 1, "rv_harpa_base")
+    p.window(8, base - 2, 4, 2, "rv_hwin", chance=0.95)
+    return p
+
+
+def reykjavik_shore():
+    w = 26
+    p = Pic(w, 24)
+    # the lighthouse on its rocks: a white tower, a red lantern house
+    lx = 20
+    p.rect(lx - 1, 22, 7, 2, "rv_rock")
+    p.row(22, lx, lx + 3, "rv_rock_lt")
+    for y in range(7, 22):
+        hw = 1 + (y - 7) // 8
+        p.row(y, lx + 2 - hw, lx + 2 + hw, "rv_lh")
+        p.put(lx + 2 + hw, y, "rv_kirk_dk")
+    p.window(lx + 2, 11, 1, 1, "rv_win", chance=0.7)
+    p.window(lx + 2, 16, 1, 1, "rv_win", chance=0.7)
+    p.row(6, lx, lx + 4, "rv_lh_red")
+    p.rect(lx + 1, 4, 3, 2, "rv_lh_lamp")
+    p.row(3, lx + 1, lx + 3, "rv_lh_red")
+    p.put(lx + 2, 2, "rv_lh_red")
+    # the Sun Voyager: a steel ship's skeleton, prow and stern swept high, on a low plinth
+    p.row(23, 1, 17, "rv_plinth")
+    p.row(22, 3, 15, "rv_plinth")
+    keel = {}
+    for x in range(1, 18):
+        t = (x - 9) / 8
+        keel[x] = 20 - rnd(9 * abs(t) ** 3.2)
+    for x in range(1, 18):
+        y = keel[x]
+        p.put(x, y, "rv_ship")
+        if 3 <= x <= 15:
+            p.put(x, y + 1, "rv_ship_dk")
+        prev = keel.get(x - 1)
+        if prev is not None and prev - y > 1:
+            p.col(x, y, prev - 1, "rv_ship")
+    p.col(9, 21, 21, "rv_ship_dk")               # the post on the plinth
+    p.put(0, keel[1] - 1, "rv_ship")             # stern tip
+    p.put(18, keel[17] - 1, "rv_ship")           # prow tip
+    for x in range(4, 15, 2):                     # ribs, spiking upward
+        top = keel[x] - 3 - rnd(1.2 * math.sin(math.pi * (x - 3) / 12))
+        p.col(x, top, keel[x] - 1, "rv_ship")
+        p.put(x, top, "rv_ship_dk")
+    p.line(4, 17, 14, 17, "rv_ship_dk")           # the rail joining the ribs
+    return p
+
+
+# =============================================================================================
 # The towns
 
 TOWNS = [
@@ -1470,6 +3116,14 @@ TOWNS = [
          ground=dict(day="#83ad52", night="#2d4636"),
          parts=[("far", kr_far, "tile"), ("jangseung", kr_jangseung, {"left": 5}),
                 ("house", kr_house, {"at": 0.31}), ("poles", kr_poles, {"right": 3})]),
+    dict(key="jeju", title="Jeju", place=(33.50, 126.53), street="road", keepLeft=False,
+         cars=["#f2f2ee", "#f08a24", None, "#3b6fb6"],
+         sky=dict(day=("#7cc0ee", "#dff1fb"), sunset=("#6168ad", "#ffb684"), night=("#0d1533", "#2a3768")),
+         ground=dict(day="#a6a49a", night="#43465a"),
+         parts=[("far", jeju_far, "tile"), ("halla", jeju_halla, {"left": 0}),
+                ("seongsan", jeju_seongsan, {"right": 2}), ("house", jeju_house, {"at": 0.34}),
+                ("palms", jeju_palms, {"left": 20}),
+                ("hareubang", jeju_hareubang, {"right": 44})]),
     dict(key="tokyo", title="Tokyo", place=(35.68, 139.77), street="road", keepLeft=True,
          cars=["#f4f4f1", "#24324f", "#a9afb7", "#c63d31"],
          sky=dict(day=("#92c5ec", "#dcebf6"), sunset=("#6962a8", "#ffab8a"), night=("#141936", "#38355f")),
@@ -1483,6 +3137,13 @@ TOWNS = [
          ground=dict(day="#7caa4e", night="#2c4636"),
          parts=[("far", country_far, "tile"), ("shrine", country_shrine, {"left": 5}),
                 ("farmhouse", country_farmhouse, {"at": 0.31}), ("poles", country_poles, {"right": 3})]),
+    dict(key="hongkong", title="Hong Kong", place=(22.28, 114.16), street="road", keepLeft=True,
+         cars=["#d33a2f", "#f1f1ec", None, "#d33a2f"],
+         sky=dict(day=("#8cc0e4", "#e2edf2"), sunset=("#5e5ca6", "#ffa98a"), night=("#0f1433", "#3b2f62")),
+         ground=dict(day="#aaa9a3", night="#40415a"),
+         parts=[("far", hk_far, "tile"), ("boc", hk_boc, {"left": 22}),
+                ("tenements", hk_tenements, {"at": 0.38}), ("ifc", hk_ifc, {"at": 0.6}),
+                ("junk", hk_junk, {"right": 3})]),
     dict(key="lasvegas", title="Las Vegas", place=(36.17, -115.14), street="road", keepLeft=False,
          cars=["#ebe7de", "#d2453b", None, "#3b6fb6"],
          sky=dict(day=("#6fb3ec", "#f3e3c6"), sunset=("#5a4f9f", "#ff9b6b"), night=("#140f2e", "#3e2b5d")),
@@ -1504,6 +3165,33 @@ TOWNS = [
          parts=[("far", ldn_far, "tile"), ("bigben", ldn_bigben, {"left": 22}),
                 ("shard", ldn_shard, {"at": 0.31}), ("bridge", ldn_bridge, {"at": 0.45}),
                 ("eye", ldn_eye, {"right": 3})]),
+    dict(key="paris", title="Paris", place=(48.86, 2.35), street="road", keepLeft=False,
+     cars=["#f1efe9", "#2c3a5a", None, "#b8433b"],
+     sky=dict(day=("#8fbde6", "#e3edf5"), sunset=("#62649e", "#f8b48e"), night=("#121935", "#36365e")),
+     ground=dict(day="#b3aa9a", night="#46465a"),
+     parts=[("far", paris_far, "tile"), ("eiffel", paris_eiffel, {"left": 23}),
+            ("arc", paris_arc, {"at": 0.46}), ("sacrecoeur", paris_sacrecoeur, {"right": 3}),
+            ("cafe", paris_cafe, {"left": 1})]),
+    dict(key="prague", title="Prague", place=(50.09, 14.42), street="road", keepLeft=False,
+         cars=["#d23c33", "#f1e7cb", None, "#3b5a8a"],
+         sky=dict(day=("#8dbce6", "#e0ebf2"), sunset=("#5f64a8", "#f6b08a"), night=("#121933", "#33385e")),
+         ground=dict(day="#aba394", night="#43455a"),
+         parts=[("far", prague_far, "tile"), ("castle", prague_castle, {"left": 8}),
+                ("bridge", prague_bridge, {"at": 0.34}), ("tyn", prague_tyn, {"at": 0.67}),
+                ("hall", prague_hall, {"right": 2}), ("tram", prague_tram, {"at": 0.12})]),
+    dict(key="santorini", title="Santorini", place=(36.42, 25.43), street="road", keepLeft=False,
+         cars=["#f4f2ec", "#2f6cc4", None, "#e2c26a"],
+         sky=dict(day=("#5fa8ea", "#dcefff"), sunset=("#41358a", "#ff7e45"), night=("#0d1638", "#2c3470")),
+         ground=dict(day="#d8cdb8", night="#4a4658"),
+         parts=[("far", santorini_far, "tile"), ("mill", santorini_mill, {"left": 3}),
+                ("village", santorini_village, {"at": 0.25}), ("church", santorini_church, {"right": 5})]),
+    dict(key="reykjavik", title="Reykjavik", place=(64.15, -21.94), street="road", keepLeft=False,
+         cars=["#f1f0ec", "#c9463a", None, "#3f6f9e"],
+         sky=dict(day=("#9cc3df", "#e4eef4"), sunset=("#5f6aa4", "#f5b38e"), night=("#0b1230", "#23315e")),
+         ground=dict(day="#a3a39e", night="#3f4356"),
+         parts=[("far", reykjavik_far, "tile"), ("aurora", reykjavik_aurora, {"at": 0.42}),
+                ("houses", reykjavik_houses, {"left": 1}), ("church", reykjavik_church, {"at": 0.29}),
+                ("harpa", reykjavik_harpa, {"at": 0.53}), ("shore", reykjavik_shore, {"right": 2})]),
 ]
 
 

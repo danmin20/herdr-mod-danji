@@ -378,6 +378,7 @@ export function createScene(cx, get) {
     else if (town.key === "london" && (isRed(color) || r < 0.2)) kind = "bus";
     else if (town.key === "london" && isDark(color)) kind = "cab";
     else if (town.key === "newyork" && isYellow(color)) kind = "taxi";
+    else if (town.key === "hongkong" && isRed(color)) kind = "taxi";
     else kind = ["sedan", "hatch", "van"][Math.floor(Math.random() * 3)];
     let body = color;
     if (kind === "bus") body = (town.cars ?? []).find((c) => c && isRed(c)) ?? "#c8262e";

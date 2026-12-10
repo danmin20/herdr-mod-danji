@@ -25,6 +25,7 @@ import { hash } from "./pixel.js";
 export const BUILDING_OF = {
   seoul: "kapt", countryside: "minka", koreancountry: "hanok", tokyo: "apartment", lasvegas: "hotel", newyork: "brownstone",
   london: "terrace",
+  jeju: "jeju", hongkong: "tonglau", paris: "haussmann", prague: "burgher", santorini: "cycladic", reykjavik: "tinhouse",
 };
 const DEFAULTS = { town: "seoul", sky: "auto", season: "auto", showEmpty: false };
 const CHOICES = { town: () => TOWNS, sky: () => SKIES, season: () => SEASONS };

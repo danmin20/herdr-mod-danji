@@ -8,10 +8,35 @@ import { LOBBY_H, GROUND_H } from "./styles.js";
 
 // Joint lines (tiles, stone or brick courses) over an area, if the style has them.
 export function texture(ctx, x, y, w, h) {
+  if (ctx.key === "jeju") return basalt(ctx, x, y, w, h);
+  // The tin house's corrugated iron: fine vertical ribs, on one grid across the whole building.
+  if (ctx.key === "tinhouse") {
+    const out = [];
+    for (let rx = Math.ceil(x / 1.5) * 1.5 + 0.5; rx < x + w - 0.25; rx += 1.5) out.push(rect(ctx.u, rx, y, 0.5, h, ctx.p.wallLine));
+    return out;
+  }
   const n = ctx.style.texture;
   if (!n) return [];
   const out = [];
   for (let ty = y + n - 0.5; ty < y + h; ty += n) out.push(rect(ctx.u, x, ty, w, 0.5, ctx.p.wallLine));
+  return out;
+}
+
+// Jeju's basalt: courses 3 cells tall of dark porous stones 3 to 6 cells wide, staggered, each with a
+// lit top edge set a little high or low (so the courses look uneven), a dark crevice beside it and a pit.
+function basalt(ctx, x, y, w, h) {
+  const { u, p } = ctx, out = [];
+  for (let r = 0, ty = y; ty < y + h - 1; r++, ty += 3) {
+    out.push(rect(u, x, ty, w, 0.5, p.wallLine));
+    for (let i = 0, sx = x - (sceneHash(r, Math.floor(x)) % 4); sx < x + w; i++) {
+      const k = sceneHash(i + Math.floor(x), r);
+      const sw = 3 + (k % 4), a = Math.max(x, sx), b = Math.min(x + w, sx + sw), dy = (k >> 3) % 2 ? 0.5 : 0;
+      if (sx >= x) out.push(rect(u, sx, ty, 0.5, Math.min(3, y + h - ty), p.wallLine));
+      if (b - a > 1.5) out.push(rect(u, a + 0.5, ty + 0.5 + dy, b - a - 1, 0.5, p.stoneHi));
+      if ((k >> 5) % 2 && sx + 1.5 < x + w && sx + 1 >= x) out.push(rect(u, sx + 1 + ((k >> 6) % 2), ty + 1.5 + dy, 0.5, 0.5, p.stonePit));
+      sx += sw;
+    }
+  }
   return out;
 }
 
@@ -39,8 +64,12 @@ export function lintel(ctx, y) {
   const { p, key } = ctx, h = ctx.lintel;
   const out = [band(ctx, y, h, p.wall), ...bodyTexture(ctx, y, h)];
   if (key === "minka" || key === "hanok") out.push(band(ctx, y + h - 2, 2, p.wood), band(ctx, y, 1, p.wood));
+  else if (key === "jeju") out.push(band(ctx, y + h - 1.5, 1.5, p.wood), band(ctx, y + h - 1.5, 0.5, p.woodLight));
   else if (key === "brownstone") out.push(band(ctx, y + h - 2, 2, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
+  else if (key === "haussmann") out.push(band(ctx, y + h - 1.5, 1, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
   else if (key === "hotel") out.push(band(ctx, y + h - 1.5, 1.5, p.gold), band(ctx, y + h - 0.5, 0.5, p.goldDark));
+  else if (key === "tonglau") out.push(band(ctx, y + h - 1.5, 1.5, p.trim), band(ctx, y + h - 0.5, 0.5, p.trimShade));
+  else if (key === "burgher") out.push(band(ctx, y + h - 1.5, 1.5, p.stucco), band(ctx, y + h - 0.5, 0.5, p.stuccoShade));
   else out.push(band(ctx, y + h - 1, 1, p.wallLine));
   return out;
 }
@@ -48,7 +77,8 @@ export function lintel(ctx, y) {
 // The ledge under a room: its top edge (snow in winter) and its face.
 export function ledge(ctx, y, h = 3) {
   const { p } = ctx;
-  return [band(ctx, y, h, p.slab), band(ctx, y, 1, ctx.winter ? SNOW : p.slabTop), band(ctx, y + h - 0.5, 0.5, p.slabShadow)];
+  const snow = ctx.winter && ctx.key !== "tonglau"; // no snow in Hong Kong
+  return [band(ctx, y, h, p.slab), band(ctx, y, 1, snow ? SNOW : p.slabTop), band(ctx, y + h - 0.5, 0.5, p.slabShadow)];
 }
 
 // The name plate: UI text on a small sign. on: the shown space's plate, lit in the style's color.
@@ -69,10 +99,24 @@ export const glow = (u, x, y, w, h, color, alpha) => rect(u, x, y, w, h, color).
 // hanok), white in winter.
 export function ground(ctx, y) {
   const { u, p, cells } = ctx;
-  if (ctx.winter) return [rect(u, 0, y, cells, GROUND_H, SNOW), rect(u, 0, y + GROUND_H - 1, cells, 1, mix(SNOW, "#8aa0b8", 0.18))];
+  if (ctx.winter && ctx.key !== "tonglau" && ctx.key !== "cycladic") return [rect(u, 0, y, cells, GROUND_H, SNOW), rect(u, 0, y + GROUND_H - 1, cells, 1, mix(SNOW, "#8aa0b8", 0.18))];
   const out = [rect(u, 0, y, cells, GROUND_H, p.ground), rect(u, 0, y, cells, 1, p.groundEdge)];
-  if (ctx.key === "minka" || ctx.key === "hanok") {
+  if (ctx.key === "minka" || ctx.key === "hanok" || ctx.key === "jeju") {
     for (let gx = 1; gx < cells; gx += 5) out.push(rect(u, gx, y + 2 + (gx % 3), 1, 1, p.gravelDot));
+    return out;
+  }
+  if (ctx.key === "cycladic") {
+    // Santorini's lanes: gray flagstones outlined in whitewash, staggered course by course.
+    out.push(rect(u, 0, y + 3, cells, 0.5, p.groundLine), rect(u, 0, y + 5.5, cells, 0.5, p.groundLine));
+    for (let gx = 0; gx < cells; gx += 7) out.push(rect(u, gx, y + 1, 0.5, 2, p.groundLine), rect(u, gx + 3.5, y + 3.5, 0.5, 2, p.groundLine));
+    return out;
+  }
+  if (ctx.key === "burgher") {
+    // Prague cobbles: rows of small square setts, staggered, each with a lit top edge.
+    for (let r = 0; r < 3; r++)
+      for (let gx = (r % 2) * 1.5 - 1; gx < cells; gx += 3) {
+        out.push(rect(u, gx + 0.25, y + 1 + r * 1.75, 2.5, 1.5, p.cobble), rect(u, gx + 0.5, y + 1 + r * 1.75, 2, 0.5, p.cobbleHi));
+      }
     return out;
   }
   // Pavers: KR and JP small, the New York sidewalk in big slabs, London's flagstones staggered.
