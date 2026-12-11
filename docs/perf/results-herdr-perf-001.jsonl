@@ -1,0 +1,46 @@
+{"run": "plan2", "r": {"name": "base a0", "app_cpu": 0.8, "core_cpu": 0.0, "rss_mb": 127, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "base a4", "app_cpu": 0.8, "core_cpu": 0.03, "rss_mb": 127, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul day a0", "app_cpu": 42.56, "core_cpu": 0.0, "rss_mb": 136, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul day a4", "app_cpu": 23.32, "core_cpu": 0.0, "rss_mb": 138, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul day a11", "app_cpu": 34.66, "core_cpu": 0.0, "rss_mb": 139, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul day a32", "app_cpu": 35.54, "core_cpu": 0.0, "rss_mb": 139, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji paris day a4", "app_cpu": 44.18, "core_cpu": 0.0, "rss_mb": 179, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji jeju day a4", "app_cpu": 46.64, "core_cpu": 0.0, "rss_mb": 194, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul sunset a4", "app_cpu": 26.44, "core_cpu": 0.0, "rss_mb": 195, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul night a4", "app_cpu": 33.46, "core_cpu": 0.0, "rss_mb": 196, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji sapporo winter day a4", "app_cpu": 42.22, "core_cpu": 0.0, "rss_mb": 224, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan2", "r": {"name": "danji seoul day a4 (repeat)", "app_cpu": 27.85, "core_cpu": 0.0, "rss_mb": 202, "sec": 30.0, "visible": 1.0, "active": 0.83}}
+{"run": "plan2", "r": {"name": "base a4 (repeat)", "app_cpu": 0.43, "core_cpu": 0.03, "rss_mb": 193, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "base a4", "app_cpu": 0.8, "core_cpu": 0.03, "rss_mb": 127, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul day a4 loops=True trans=True oneLoop=False", "app_cpu": 44.7, "core_cpu": 0.0, "rss_mb": 141, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul day a4 loops=False trans=True oneLoop=False", "app_cpu": 39.91, "core_cpu": 0.0, "rss_mb": 147, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul day a4 loops=False trans=False oneLoop=False", "app_cpu": 1.1, "core_cpu": 0.0, "rss_mb": 149, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul day a4 loops=False trans=False oneLoop=True", "app_cpu": 23.98, "core_cpu": 0.0, "rss_mb": 154, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "paris day a4 loops=True trans=True oneLoop=False", "app_cpu": 44.28, "core_cpu": 0.0, "rss_mb": 182, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "paris day a4 loops=False trans=True oneLoop=False", "app_cpu": 37.75, "core_cpu": 0.0, "rss_mb": 194, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "paris day a4 loops=False trans=False oneLoop=False", "app_cpu": 1.43, "core_cpu": 0.0, "rss_mb": 197, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "paris day a4 loops=False trans=False oneLoop=True", "app_cpu": 36.58, "core_cpu": 0.0, "rss_mb": 204, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul night a4 loops=True trans=True oneLoop=False", "app_cpu": 44.7, "core_cpu": 0.03, "rss_mb": 206, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul night a4 loops=False trans=False oneLoop=False", "app_cpu": 1.1, "core_cpu": 0.0, "rss_mb": 207, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan5", "r": {"name": "seoul day a4 all-on (repeat)", "app_cpu": 37.51, "core_cpu": 0.0, "rss_mb": 207, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a0 loops only, no cars", "app_cpu": 23.31, "core_cpu": 0.0, "rss_mb": 239, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a4 loops only, no cars", "app_cpu": 27.0, "core_cpu": 0.0, "rss_mb": 245, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a11 loops only, no cars", "app_cpu": 31.01, "core_cpu": 0.0, "rss_mb": 254, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a32 loops only, no cars", "app_cpu": 37.17, "core_cpu": 0.0, "rss_mb": 274, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a0 no animation", "app_cpu": 1.1, "core_cpu": 0.0, "rss_mb": 275, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a4 no animation", "app_cpu": 6.33, "core_cpu": 0.0, "rss_mb": 275, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a11 no animation", "app_cpu": 6.99, "core_cpu": 0.03, "rss_mb": 276, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan9", "r": {"name": "seoul day a32 no animation", "app_cpu": 8.16, "core_cpu": 0.03, "rss_mb": 280, "sec": 30.0, "visible": 1.0, "active": 1.0}}
+{"run": "plan6", "r": {"name": "base a0 + one 1px loop (probe mod)", "app_cpu": 8.79, "visible": 1.0, "active": 1.0}}
+{"run": "plan6", "r": {"name": "base a0 + one 1px loop (repeat)", "app_cpu": 8.79, "visible": 1.0, "active": 1.0}}
+{"run": "plan10", "r": {"name": "seoul a0 tree + one loop", "app_cpu": 23.08, "visible": 1.0, "active": 1.0}}
+{"run": "plan10", "r": {"name": "seoul a0 FLAT picture + one loop", "app_cpu": 8.56, "visible": 1.0, "active": 1.0}}
+{"run": "plan10", "r": {"name": "seoul a0 FLAT picture, no loop", "app_cpu": 0.7, "visible": 1.0, "active": 1.0}}
+{"run": "plan10", "r": {"name": "seoul a0 tree + one loop (repeat)", "app_cpu": 23.31, "visible": 1.0, "active": 1.0}}
+{"run": "plan10", "r": {"name": "base a4 (4 terminals, no danji)", "app_cpu": 4.7, "visible": 1.0, "active": 1.0}}
+{"run": "fps-hud", "r": {"name": "seoul a0 loops only", "fps_interval_ms": 63.3, "frame_ms": 12.0, "p95_ms": 13.7, "hud_cpu": 25}}
+{"run": "fps-hud", "r": {"name": "seoul a0 cars only", "fps_interval_ms": 16.7, "frame_ms": 6.7, "p95_ms": 8.0, "hud_cpu": 47}}
+{"run": "fps-hud", "r": {"name": "seoul a0 no animation", "fps_interval_ms": null, "frame_ms": 6.6, "p95_ms": 8.3, "hud_cpu": 2.5}}
+{"run": "plan7", "r": {"name": "seoul day a4 loops only (no cars)", "app_cpu": 23.38, "visible": 1.0, "active": 1.0}}
+{"run": "plan7", "r": {"name": "seoul day a4 one 1px top loop", "app_cpu": 22.85, "visible": 1.0, "active": 1.0}}
+{"run": "plan7", "r": {"name": "seoul day a4 one 1px opacity loop (repeat)", "app_cpu": 23.11, "visible": 1.0, "active": 1.0}}

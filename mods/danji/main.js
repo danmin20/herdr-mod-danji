@@ -20,6 +20,7 @@ import { room, roomCells } from "./rooms.js";
 import { officeFloor } from "./assistant-floor.js";
 import { initMenu, renderChoiceMenu, renderFloorMenu, choiceMenuSize, floorMenuSize } from "./menus.js";
 import { hash } from "./pixel.js";
+import { probeLoop, flatView } from "./perf.js"; // EXPERIMENT ONLY
 
 // The building each town stands for (kapt for a town not listed).
 export const BUILDING_OF = {
@@ -56,6 +57,7 @@ function load() {
 
 export default class Danji extends View {
   init(_props, cx) {
+    if (!(props() ?? {}).menu) cx.timer.every(1000, () => localStorage.setItem("perf.renders", String(globalThis.__perfRenders ?? 0))); // EXPERIMENT ONLY
     const p = props() ?? {};
     this.menu = p.menu ?? null;
     if (this.menu) { initMenu(this, cx); return; }
@@ -139,7 +141,7 @@ export default class Danji extends View {
     if (this.menu === "choices") return renderChoiceMenu(this);
     if (this.menu === "floor") return renderFloorMenu(this);
     if (this.paused && window()?.visible !== false) this.tick(cx);
-    return this.renderDanji();
+    return flatView() ?? this.renderDanji();
   }
 
   header(t, list) {
@@ -177,6 +179,7 @@ export default class Danji extends View {
   }
 
   renderDanji() {
+    globalThis.__perfRenders = (globalThis.__perfRenders ?? 0) + 1; // EXPERIMENT ONLY
     const t = theme();
     const W = this.width, u = unitFor(W);
     const town = this.town();
@@ -243,6 +246,7 @@ export default class Danji extends View {
           .child(this.scene.skyLayer(u, W))
           .child(div().id("danji-sky").flex_1().on_size_change((size) => this.scene.setAbove(size.height / zoom())))
           .children(parts)
+          .children([probeLoop()].filter(Boolean))
           .child(this.scene.snowfall(u, W))));
   }
 }
