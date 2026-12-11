@@ -1,4 +1,4 @@
-// The twelve building styles (Korean first, then by country): their walls, colors by day and night, and
+// The thirteen building styles (Korean first, then by country): their walls, colors by day and night, and
 // the measures shared by every drawing. Everything is in art cells (u px each). The building always
 // spans the block's full width, so its walls stay put and its rooms stretch.
 import { mix } from "./pixel.js";
@@ -8,6 +8,7 @@ export const BUILDINGS = [
   { key: "hanok", title: "Hanok (KR)" },
   { key: "apartment", title: "APT. (JP)" },
   { key: "minka", title: "Old House (JP)" },
+  { key: "ryokan", title: "Ryokan (JP)" },
   { key: "brownstone", title: "Brownstone (US)" },
   { key: "terrace", title: "Terrace (UK)" },
   { key: "hotel", title: "Hotel (US)" },
@@ -386,6 +387,39 @@ export const STYLE = {
       sill: "#ffffff", winFrame: "#2c6db5", lampShade: "#fbf8f0", vault: "#e9e4d7",
     },
     lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", cross: "#e9ddb0" },
+  },
+  ryokan: {
+    // A grand onsen ryokan: dark timber in fine vertical slats, a green copper roof with a gable and
+    // lanterns along the eaves, a round shoji window per floor on the right, a stone plinth
+    // (ryokan.js). Rooms of tatami under earthen walls, a dark beam, a hanging scroll, snow-viewing
+    // shoji (paper over a glass strip).
+    walls: { left: [[2, "wood"], [2, "wall"]], right: [[18, "wall"]] },
+    facade: "right",
+    pad: 4,
+    ext: {
+      wall: "#3d2f27", wallLine: "#56443a", wood: "#4a372b", woodLight: "#b08a5c", slab: "#4a382d", slabTop: "#b08a5c", slabShadow: "#241a15",
+      frame: "#4a372b", plate: "#f6eedb", ink: "#2b1f18", plateOn: "#6e2633", plateOnInk: "#ffffff",
+      copper: "#5e9c88", copperHi: "#7fb8a3", copperDark: "#457a68", copperSeam: "#4f8876", ridge: "#3e6658", ridgeTop: "#5a8a7a",
+      plaster: "#efe8d8", gold: "#d6a84a", rafterEnd: "#d9c29a", shojiDay: "#ece0c4", latticeOut: "#4a372b",
+      noren: "#6e2633", norenHem: "#561c27", crest: "#f4ecdc",
+      lantern: "#f6ead2", lanternRib: "#d9c7a6", lanternCap: "#2b1f18",
+      bamboo: "#a9a25a", bambooDark: "#837d3f", tie: "#3b2e22",
+      stone: "#a29e95", stoneTop: "#bdb9af", stoneDark: "#7a776f", plinth: "#85817a", plinthLine: "#6c6962",
+      parasol: "#c8343a", parasolDark: "#9c262c", felt: "#c8343a", feltDark: "#9c262c", benchWood: "#6e5340",
+      ground: "#d8d2c4", groundLine: "#c2bba9", groundEdge: "#e6e1d5", gravelDot: "#bdb5a2", shut: "#e2cfa6", shutLine: "#3d2f27",
+    },
+    // After dark the timber stays a deep brown that still shows its slats, the copper a dark green.
+    night: {
+      wall: "#2b2226", wallLine: "#3d3132", wood: "#33282a", slab: "#33282a", slabTop: "#6e5a48", slabShadow: "#161214",
+      copper: "#2f4d48", copperHi: "#3b5d57", copperDark: "#243d39", copperSeam: "#294540", ridge: "#1f3330", ridgeTop: "#2f4a45",
+      plaster: "#8f8aa0", woodLight: "#7a6450", stone: "#5f5d64", stoneTop: "#6f6d74", stoneDark: "#4a4850", plinth: "#4f4d54", plinthLine: "#3f3d44",
+    },
+    int: {
+      paper: "#e9dcbc", paperLine: "#d9c9a4", ceiling: "#d6c39c", base: "#4a372b", beam: "#4a372b",
+      floor: "#cdc690", floorLine: "#b9b17b", floorTop: "#dbd5a0", tatamiEdge: "#3f3b2c", sill: "#4a372b", winFrame: "#4a372b",
+      shojiIn: "#f6eedb", latticeIn: "#7a5c42", lampShade: "#f7efd9", scroll: "#f1ead8", scrollMount: "#7d6a52", scrollInk: "#3a3330",
+    },
+    lit: { plate: "#fff8e6", shut: "#f1d39a", lantern: "#ffe3a8" },
   },
   tinhouse: {
     // A Reykjavik tin house: red corrugated iron walls (fine vertical ribs), white window frames and

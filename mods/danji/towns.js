@@ -58,6 +58,22 @@ export const TOWNS = [
     ],
   },
   {
+    key: "sapporo", title: "Sapporo", place: [43.06, 141.35],
+    street: "road", keepLeft: true, snow: true,
+    cars: ["#f2f2ef", "#2f3a4f", "#b8bec6", "#c8402e"],
+    sky: { day: ["#86bcea", "#dbecf7"], sunset: ["#6466aa", "#ffb08a"], night: ["#10183a", "#323a66"] },
+    ground: { day: "#b0aea8", night: "#44465a" },
+    months: [3, 5, 8, 10],
+    snowSky: { day: ["#a3afbf", "#dfe5ec"], sunset: ["#8a87a6", "#e8c0aa"], night: ["#1b2138", "#46506c"] },
+    parts: [
+      { name: "hills", w: 96, h: 28, x: { at: 0.2 }, tops: [28, 28, 28, 28, 28, 27, 27, 27, 27, 26, 26, 25, 25, 24, 23, 22, 21, 20, 18, 17, 15, 14, 12, 11, 9, 8, 7, 6, 5, 0, 5, 5, 1, 6, 6, 7, 8, 9, 10, 11, 12, 13, 13, 13, 13, 13, 13, 12, 12, 12, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 19, 19, 20, 20, 21, 22, 23, 23] },
+      { name: "far", w: 48, h: 18, x: "tile", tops: [9, 9, 9, 9, 9, 5, 4, 4, 5, 11, 11, 11, 7, 7, 7, 7, 7, 3, 3, 0, 3, 10, 10, 10, 8, 8, 8, 8, 8, 8, 4, 3, 3, 4, 12, 12, 12, 6, 6, 6, 6, 6, 9, 9, 9, 7, 7, 7] },
+      { name: "tvtower", w: 23, h: 42, x: { left: 22 }, tops: [41, 39, 35, 33, 31, 19, 18, 13, 12, 10, 8, 0, 8, 10, 12, 13, 18, 19, 31, 33, 35, 39, 41] },
+      { name: "clocktower", w: 25, h: 26, x: { at: 0.48 }, tops: [17, 16, 16, 15, 15, 14, 14, 13, 13, 5, 2, 1, 0, 1, 2, 5, 13, 13, 14, 14, 15, 15, 16, 16, 17] },
+      { name: "akarenga", w: 33, h: 25, x: { right: 4 }, tops: [11, 10, 9, 8, 8, 7, 8, 8, 8, 7, 8, 8, 8, 6, 2, 1, 0, 1, 2, 6, 8, 8, 8, 7, 8, 8, 8, 7, 8, 8, 9, 10, 11] },
+    ],
+  },
+  {
     key: "countryside", title: "Countryside (JP)", place: [36.3, 137.9],
     street: "fields", keepLeft: true,
     cars: ["#f2f2ef", "#8fb6cc", null, "#d8cfb8"],
@@ -72,7 +88,7 @@ export const TOWNS = [
   },
   {
     key: "hongkong", title: "Hong Kong", place: [22.28, 114.16],
-    street: "road", keepLeft: true,
+    street: "road", keepLeft: true, seasons: false,
     cars: ["#d33a2f", "#f1f1ec", null, "#d33a2f"],
     sky: { day: ["#8cc0e4", "#e2edf2"], sunset: ["#5e5ca6", "#ffa98a"], night: ["#0f1433", "#3b2f62"] },
     ground: { day: "#aaa9a3", night: "#40415a" },
@@ -86,7 +102,7 @@ export const TOWNS = [
   },
   {
     key: "lasvegas", title: "Las Vegas", place: [36.17, -115.14],
-    street: "road", keepLeft: false,
+    street: "road", keepLeft: false, seasons: false,
     cars: ["#ebe7de", "#d2453b", null, "#3b6fb6"],
     sky: { day: ["#6fb3ec", "#f3e3c6"], sunset: ["#5a4f9f", "#ff9b6b"], night: ["#140f2e", "#3e2b5d"] },
     ground: { day: "#d6be92", night: "#4a3d52" },
@@ -157,7 +173,7 @@ export const TOWNS = [
   },
   {
     key: "santorini", title: "Santorini", place: [36.42, 25.43],
-    street: "road", keepLeft: false,
+    street: "road", keepLeft: false, seasons: false,
     cars: ["#f4f2ec", "#2f6cc4", null, "#e2c26a"],
     sky: { day: ["#5fa8ea", "#dcefff"], sunset: ["#41358a", "#ff7e45"], night: ["#0d1638", "#2c3470"] },
     ground: { day: "#d8cdb8", night: "#4a4658" },
@@ -184,7 +200,11 @@ export const TOWNS = [
     ],
   },
 ];
-export const partFile = (town, part, time) => `icons/town-${town}-${part}-${time}.svg`;  // time: "day" | "night"
+export const partFile = (town, part, time, snow = false) =>
+  `icons/town-${town}-${part}-${time}${snow ? "-snow" : ""}.svg`;  // time: "day" | "night"; snow: the snowed one (a town with snow)
+// The falling snow: tiles w by h cells, seamless both ways; layer far | near, variant a | b.
+export const SNOWFALL = { w: 60, h: 40 };
+export const snowfallFile = (layer, variant, time) => `icons/snowfall-${layer}-${variant}-${time}.svg`;
 export const CLOUD = { file: "icons/cloud.svg", w: 26, h: 7 };
 export const SUN = { file: "icons/sun.svg", w: 10, h: 10 };
 export const MOON = { file: "icons/moon.svg", w: 9, h: 9 };

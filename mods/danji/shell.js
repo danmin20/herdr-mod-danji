@@ -8,8 +8,9 @@ import { LOBBY_H, GROUND_H } from "./styles.js";
 
 // Joint lines (tiles, stone or brick courses) over an area, if the style has them.
 export function texture(ctx, x, y, w, h) {
-  // The tin house's corrugated iron: fine vertical ribs, on one grid across the whole building.
-  if (ctx.key === "tinhouse") {
+  // The tin house's corrugated iron and the ryokan's timber slats: fine vertical lines, on one grid
+  // across the whole building.
+  if (ctx.key === "tinhouse" || ctx.key === "ryokan") {
     const out = [];
     for (let rx = Math.ceil(x / 1.5) * 1.5 + 0.5; rx < x + w - 0.25; rx += 1.5) out.push(rect(ctx.u, rx, y, 0.5, h, ctx.p.wallLine));
     return out;
@@ -50,6 +51,7 @@ export function lintel(ctx, y) {
   else if (key === "hotel") out.push(band(ctx, y + h - 1.5, 1.5, p.gold), band(ctx, y + h - 0.5, 0.5, p.goldDark));
   else if (key === "tonglau") out.push(band(ctx, y + h - 1.5, 1.5, p.trim), band(ctx, y + h - 0.5, 0.5, p.trimShade));
   else if (key === "burgher") out.push(band(ctx, y + h - 1.5, 1.5, p.stucco), band(ctx, y + h - 0.5, 0.5, p.stuccoShade));
+  else if (key === "ryokan") out.push(band(ctx, y + h - 1.5, 1, p.woodLight), band(ctx, y + h - 0.5, 0.5, p.slabShadow));
   else out.push(band(ctx, y + h - 1, 1, p.wallLine));
   return out;
 }
@@ -81,7 +83,7 @@ export function ground(ctx, y) {
   const { u, p, cells } = ctx;
   if (ctx.winter && ctx.key !== "tonglau" && ctx.key !== "cycladic") return [rect(u, 0, y, cells, GROUND_H, SNOW), rect(u, 0, y + GROUND_H - 1, cells, 1, mix(SNOW, "#8aa0b8", 0.18))];
   const out = [rect(u, 0, y, cells, GROUND_H, p.ground), rect(u, 0, y, cells, 1, p.groundEdge)];
-  if (ctx.key === "minka" || ctx.key === "hanok") {
+  if (ctx.key === "minka" || ctx.key === "hanok" || ctx.key === "ryokan") {
     for (let gx = 1; gx < cells; gx += 5) out.push(rect(u, gx, y + 2 + (gx % 3), 1, 1, p.gravelDot));
     return out;
   }

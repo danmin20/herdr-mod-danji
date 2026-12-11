@@ -14,7 +14,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { spaces, agents, theme, run, props, openOverlay, nextCommand, checking, shared, setShared, window, settings } from "herdr";
 import { MOD } from "./mod-name.js";
 import { TOWNS } from "./towns.js";
-import { SKIES, SEASONS, skyNow, seasonNow, createScene } from "./scene.js";
+import { SKIES, SEASONS, skyNow, seasonFor, skyColors, createScene } from "./scene.js";
 import { context, crown, storey, plate, emptyBand, lobby } from "./building.js";
 import { room, roomCells } from "./rooms.js";
 import { officeFloor } from "./assistant-floor.js";
@@ -23,7 +23,8 @@ import { hash } from "./pixel.js";
 
 // The building each town stands for (kapt for a town not listed).
 export const BUILDING_OF = {
-  seoul: "kapt", countryside: "minka", koreancountry: "hanok", tokyo: "apartment", lasvegas: "hotel", newyork: "brownstone",
+  seoul: "kapt", countryside: "minka", koreancountry: "hanok", tokyo: "apartment", sapporo: "ryokan", lasvegas: "hotel",
+  newyork: "brownstone",
   london: "terrace",
   jeju: "hanok", hongkong: "tonglau", paris: "haussmann", prague: "burgher", santorini: "cycladic", reykjavik: "tinhouse",
 };
@@ -92,7 +93,7 @@ export default class Danji extends View {
 
   sceneArgs() {
     const town = this.town().key;
-    return { town, sky: skyNow(this.state.sky, town), season: seasonNow(this.state.season) };
+    return { town, sky: skyNow(this.state.sky, town), season: seasonFor(this.state.season, this.town()) };
   }
 
   set(key, value) {
@@ -181,8 +182,10 @@ export default class Danji extends View {
     const town = this.town();
     const { sky, season } = this.sceneArgs();
     const ctx = context(BUILDING_OF[town.key] ?? "kapt", u, W, sky, season, town);
-    // The secretary's office (the assistant mod) is furnished to suit the building, wherever it's drawn.
-    if (shared("danji.building") !== ctx.key) setShared("danji.building", ctx.key);
+    // The secretary's office (the assistant mod) is furnished to suit the building, wherever it's drawn
+    // (the ryokan as the old house: the assistant's room art has no theme of its own for it).
+    const officeKey = ctx.key === "ryokan" ? "minka" : ctx.key;
+    if (shared("danji.building") !== officeKey) setShared("danji.building", officeKey);
     const all = agents();
     const bySpace = new Map();
     for (const a of all) {
@@ -223,7 +226,7 @@ export default class Danji extends View {
     }
     parts.push(lobby(ctx).el);
 
-    const skyTop = (town.sky?.[sky] ?? town.sky?.day ?? ["#8cc4ec"])[0];
+    const skyTop = skyColors(town, sky, season)[0];
     const bodyH = Math.max(0, this.height - 22);
     return v_flex().id("danji-root").size_full().bg(t.chrome).overflow_hidden()
       .on_size_change((size, cx) => {
@@ -239,6 +242,7 @@ export default class Danji extends View {
           // The spare height over the building is open sky: the moon and stars spread over it too.
           .child(this.scene.skyLayer(u, W))
           .child(div().id("danji-sky").flex_1().on_size_change((size) => this.scene.setAbove(size.height / zoom())))
-          .children(parts)));
+          .children(parts)
+          .child(this.scene.snowfall(u, W))));
   }
 }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Danji's town band: thirteen towns drawn as pixel art.
+"""Danji's town band: fourteen towns drawn as pixel art.
 
 Every town is a far row that repeats across the band plus a few landmarks, each drawn by day
 and by night. At night the windows light up here and there and the edges that face the sky
-darken. The tool also draws the cloud, the sun and the moon, and writes towns.js, the table
-the scene reads.
+darken. A town with snow also gets each picture under deep snow for winter, and the tool draws
+the falling snow's tiles, the cloud, the sun and the moon, and writes towns.js, the table the
+scene reads.
 
     python3 tools/towns.py                      write icons/ and towns.js beside tools/
     python3 tools/towns.py --preview DIR        also draw each whole band into DIR
@@ -3130,8 +3131,311 @@ def reykjavik_shore():
 
 
 # =============================================================================================
+# Sapporo
+
+mats(sp_hill=("#9aabc0", "#252d4e"), sp_hill_dk=("#899bb2", "#20284a"), sp_hill_wood=("#8294ab", "#1d2443"),
+     sp_a=("#d9d3c8", "#353b60"), sp_b=("#c0c7ce", "#2e3459"), sp_c=("#cdb9a5", "#3a3a5e"),
+     sp_d=("#e4e2dc", "#3a4066"), sp_brickfar=("#b98370", "#3f3656"), sp_roof=("#7f868f", "#252a47"),
+     sp_tank=("#c4c8cd", "#3a3f5c"),
+     sp_base=("#d9d4c9", "#3d4266"), sp_base_sd=("#bdb8ad", "#33385a"),
+     sp_ct_wall=("#f1eee6", "#5f6384"), sp_ct_line=("#d9d5cb", "#4f5374"), sp_ct_roof=("#9a3b34", "#4a2638"),
+     sp_ct_roof_dk=("#7e2f2a", "#3d2030"), sp_ct_trim=("#6d6a66", "#2c2f48"),
+     sp_brick=("#b4513d", "#4f2c3e"), sp_brick_dk=("#9a4333", "#42263a"), sp_stone=("#e3dccd", "#6a6884"),
+     sp_slate=("#55636d", "#202640"), sp_slate_lt=("#6b7a84", "#2a3150"), sp_plinth=("#9d9a93", "#3e4056"))
+mats("glow", sp_tv=("#e2623d", "#f08a5c"), sp_tv_dk=("#c14f30", "#d06a44"), sp_tv_white=("#f2efe8", "#ffe2b0"),
+     sp_clock_bg=("#2c2f38", "#1a1c26"), sp_digit=("#f4f1e4", "#ffe9a0"),
+     sp_dial=("#f6f3ea", "#fff1c0"), sp_star=("#d8392f", "#ff5a4a"))
+mats("flat", sp_hand=("#3a3d47", "#4a3c2c"))
+mats("win", sp_win=("#dde6ee", "#262c4c"), sp_win_far=("#e6e2d8", "#2a3050"), sp_deck=("#a9c6dc", "#2c3460"),
+     sp_ct_win=("#6f8aa3", "#242a4c"), sp_ak_win=("#e9ecef", "#2a2e50"))
+
+
+def sapporo_hills():
+    """Mt Moiwa and the hills west of the city, hazy blue past the town and dark with forest in
+    patches; the TV masts on Moiwa's top."""
+    w, H = 96, 28
+    p = Pic(w, H)
+    peak = 30
+    tops = []
+    for x in range(w):
+        hgt = (23 * math.exp(-((x - peak) / 13) ** 2) + 15 * math.exp(-((x - 68) / 18) ** 2)
+               + 9 * math.exp(-((x - 50) / 8) ** 2) + 5 * math.exp(-((x - 88) / 10) ** 2))
+        tops.append(H - rnd(hgt))
+    for x, top in enumerate(tops):
+        if top >= H:
+            continue
+        lit = x <= peak or 50 <= x <= 66
+        p.col(x, top, H - 1, "sp_hill" if lit else "sp_hill_dk")
+        for y in range(top + 2, H):
+            if h01("spwood", x // 2, y // 2) < 0.16:
+                p.put(x, y, "sp_hill_wood")
+    t = tops[peak]
+    p.col(peak - 1, t - 4, t - 1, "steel_dk")
+    p.put(peak - 1, t - 5, "red_light")
+    p.col(peak + 2, t - 3, t - 1, "steel_dk")
+    p.put(peak + 2, t - 4, "red_light")
+    return p
+
+
+def sapporo_far():
+    H = 18
+    p = Pic(48, H, tile=True)
+    blocks = [(5, 9, "sp_a"), (4, 13, "sp_b"), (3, 7, "sp_brickfar"), (5, 11, "sp_d"), (4, 15, "sp_c"),
+              (3, 8, "sp_a"), (6, 10, "sp_b"), (4, 14, "sp_d"), (3, 6, "sp_c"), (5, 12, "sp_a"),
+              (3, 9, "sp_brickfar"), (3, 11, "sp_b")]
+    x = 0
+    for i, (w, h, m) in enumerate(blocks):
+        top = H - h
+        p.rect(x, top, w, h, m)
+        p.row(top, x, x + w - 1, "sp_roof")
+        for y in range(top + 2, H - 1, 2):
+            for wx in range(x + 1, x + w - 1):
+                if h01("spw", x, wx, y) < 0.7:
+                    p.window(wx, y, m="sp_win_far", chance=0.55)
+        if i in (1, 7):
+            p.row(top - 1, x + 1, x + 2, "sp_tank")
+        if i == 4:
+            p.col(x + 2, top - 3, top - 1, "steel_dk")
+            p.put(x + 2, top - 4, "red_light")
+        x += w
+    return p
+
+
+SP_CLOCK = [
+    "ttttttttttttt",
+    "tkkkkkkkkkkkt",
+    "tkd.dd.d.ddkt",
+    "tkd..d...d.kt",
+    "tkd.dd.d.ddkt",
+    "tkkkkkkkkkkkt",
+    "ttttttttttttt",
+]
+
+
+def sapporo_tv():
+    """Sapporo TV Tower at the east end of Odori Park: an orange lattice tower on a low base building,
+    the big digital clock under its observation deck, a mast above."""
+    w, H = 23, 42
+    p = Pic(w, H)
+    cx = 11
+    # the mast
+    p.put(cx, 0, "red_light")
+    p.col(cx, 1, 7, "sp_tv")
+    for y in (2, 5):
+        p.put(cx, y, "sp_tv_white")
+    # the upper lattice down to the deck
+    for y in range(8, 12):
+        hw = 1 + (y - 8) // 2
+        p.put(cx - hw, y, "sp_tv")
+        p.put(cx + hw, y, "sp_tv_dk")
+        if y % 2 == 0:
+            p.row(y, cx - hw, cx + hw, "sp_tv")
+    # the observation deck: a band of glass under a roof
+    p.row(12, cx - 3, cx + 3, "sp_tv_dk")
+    p.rect(cx - 4, 13, 9, 3, "sp_tv")
+    p.window(cx - 3, 14, 7, 1, m="sp_deck", chance=0.9)
+    p.row(16, cx - 4, cx + 4, "sp_tv_dk")
+    for y in (17, 18):
+        hw = 4 + (y - 17)
+        p.put(cx - hw, y, "sp_tv")
+        p.put(cx + hw, y, "sp_tv_dk")
+        p.put(cx - 2 + (y - 17) * 4, y, "sp_tv")
+    # the clock
+    p.stamp(cx - 6, 19, SP_CLOCK, {"t": "sp_tv", "k": "sp_clock_bg", "d": "sp_digit"})
+    # the lattice spreading from under the clock to the legs, braced
+    for y in range(26, 36):
+        t = (y - 26) / 9
+        hw = rnd(5 + 4 * t ** 1.4)
+        p.put(cx - hw, y, "sp_tv")
+        p.put(cx + hw, y, "sp_tv_dk")
+        for x in range(cx - hw + 1, cx + hw):
+            d = abs(x - cx)
+            if (d + y) % 4 == 0 or (y - d) % 4 == 0:
+                p.put(x, y, "sp_tv" if x <= cx else "sp_tv_dk")
+        if y in (26, 31):
+            p.row(y, cx - hw, cx + hw, "sp_tv")
+    # the legs, down past the base building
+    for y in range(36, 42):
+        hw = 9 + (y - 36) * 2 // 5
+        p.row(y, cx - hw, cx - hw + 1, "sp_tv")
+        p.row(y, cx + hw - 1, cx + hw, "sp_tv_dk")
+    # the base building between the legs
+    p.rect(cx - 7, 36, 15, 6, "sp_base")
+    p.col(cx + 7, 36, 41, "sp_base_sd")
+    p.row(36, cx - 7, cx + 7, "sp_base_sd")
+    p.windows(cx - 6, 38, 7, 2, m="sp_win", sx=2, sy=2, chance=0.7)
+    return p
+
+
+def sapporo_clocktower():
+    """The Clock Tower (the old agricultural college's drill hall): white clapboard, a red roof, a
+    porch with a balcony, the clock tower over the gable with its belfry, and the red star of the
+    Hokkaido settlers under the gable's peak."""
+    w, H = 25, 26
+    p = Pic(w, H)
+    cx = 12
+    # the tower: a vane, a little red spire, the belfry, the clock stage
+    p.put(cx, 0, "sp_ct_trim")
+    p.row(1, cx - 1, cx + 1, "sp_ct_roof")
+    p.row(2, cx - 2, cx + 2, "sp_ct_roof")
+    p.rect(cx - 2, 3, 5, 2, "sp_ct_wall")
+    p.put(cx - 1, 3, "sp_ct_trim")
+    p.put(cx + 1, 3, "sp_ct_trim")
+    p.row(5, cx - 3, cx + 3, "sp_ct_roof")
+    p.rect(cx - 3, 6, 7, 6, "sp_ct_wall")
+    p.col(cx + 3, 6, 11, "sp_ct_line")
+    p.oval(cx, 8.5, 2.2, 2.2, "sp_dial")
+    p.col(cx, 7, 8, "sp_hand")
+    p.put(cx + 1, 9, "sp_hand")
+    # the gable: red bargeboards over the white end wall, its peak under the clock
+    for r in range(6):
+        y, half = 12 + r, 3 + 2 * r
+        p.row(y, cx - half, cx + half, "sp_ct_wall")
+        p.row(y, cx - half, cx - half + 1, "sp_ct_roof")
+        p.row(y, cx + half - 1, cx + half, "sp_ct_roof_dk")
+    for x, y in ((cx, 13), (cx - 1, 14), (cx, 14), (cx + 1, 14), (cx, 15)):
+        p.put(x, y, "sp_star")
+    # the walls, clapboard in two storeys
+    p.rect(1, 18, w - 2, 7, "sp_ct_wall")
+    for y in (19, 21, 23):
+        p.row(y, 1, w - 2, "sp_ct_line")
+    for x in (3, 6, 17, 20):
+        p.window(x, 19, 1, 2, m="sp_ct_win", chance=0.6)
+        p.window(x, 22, 1, 2, m="sp_ct_win", chance=0.6)
+    # the porch, with the balcony on it
+    p.window(cx - 1, 18, 3, 2, m="sp_ct_win", chance=0.7)
+    for x in range(cx - 4, cx + 5, 2):
+        p.put(x, 20, "sp_ct_trim")
+    p.row(21, cx - 4, cx + 4, "sp_ct_trim")
+    p.col(cx - 4, 22, 24, "sp_ct_trim")
+    p.col(cx + 4, 22, 24, "sp_ct_trim")
+    p.rect(cx - 1, 22, 3, 3, "sp_ct_trim")
+    p.row(25, 0, w - 1, "sp_plinth")
+    return p
+
+
+def sapporo_akarenga():
+    """The old Hokkaido Government Office, Akarenga: red brick in two storeys on a stone plinth,
+    white-trimmed windows, a slate roof with dormers, a pediment over the middle bay and the
+    octagonal cupola above it."""
+    w, H = 33, 25
+    p = Pic(w, H)
+    cx = 16
+    # the cupola: a finial, a dome, the drum with its windows, its base
+    p.put(cx, 0, "sp_slate")
+    p.row(1, cx - 1, cx + 1, "sp_slate_lt")
+    p.row(2, cx - 2, cx + 2, "sp_slate")
+    p.rect(cx - 2, 3, 5, 3, "sp_stone")
+    p.window(cx - 1, 4, 1, 1, m="sp_ak_win", chance=0.7)
+    p.window(cx + 1, 4, 1, 1, m="sp_ak_win", chance=0.7)
+    p.row(6, cx - 3, cx + 3, "sp_slate")
+    # the roof, with dormers
+    p.row(8, 3, w - 4, "sp_slate_lt")
+    p.row(9, 2, w - 3, "sp_slate")
+    p.row(10, 1, w - 2, "sp_slate")
+    for x in (5, 9, 23, 27):
+        p.put(x, 7, "sp_slate")
+        p.window(x, 8, 1, 1, m="sp_ak_win", chance=0.5)
+    # the pediment over the middle bay
+    for r in range(4):
+        y, half = 7 + r, 1 + 2 * r
+        p.row(y, cx - half, cx + half, "sp_brick")
+        p.put(cx - half, y, "sp_stone")
+        p.put(cx + half, y, "sp_stone")
+    # the cornice, the walls, the string course between the storeys
+    p.row(11, 0, w - 1, "sp_stone")
+    p.rect(0, 12, w, 11, "sp_brick")
+    p.col(w - 1, 12, 22, "sp_brick_dk")
+    p.col(cx - 4, 12, 22, "sp_brick_dk")
+    p.col(cx + 4, 12, 22, "sp_brick_dk")
+    p.row(17, 0, w - 1, "sp_stone")
+    for x in range(2, w - 1, 3):
+        p.put(x, 13, "sp_stone")
+        p.window(x, 14, 1, 2, m="sp_ak_win", chance=0.6)
+        if abs(x - cx) > 1:
+            p.put(x, 18, "sp_stone")
+            p.window(x, 19, 1, 2, m="sp_ak_win", chance=0.6)
+    # the door in the middle bay, and the plinth
+    p.put(cx, 18, "sp_stone")
+    p.rect(cx - 1, 19, 3, 4, "sp_ct_trim")
+    p.rect(0, 23, w, 2, "sp_plinth")
+    return p
+
+
+# =============================================================================================
+# Snow: a deep cap on a picture's skyline, and the falling flakes
+
+mats("flat", snow_cap=("#f4f8fc", "#c6cfe2"), snow_cap_sd=("#dce4ee", "#aab4cb"))
+
+
+def snowed(pic):
+    """The picture under deep snow: a cap on its skyline wherever snow can lie: two cells deep on
+    level stretches, one on slopes and edges, none on thin spikes (masts, finials) or windows."""
+    q = Pic(pic.w, pic.h, pic.tile)
+    q.m = [r[:] for r in pic.m]
+    q.wid = [r[:] for r in pic.wid]
+    q.chance = dict(pic.chance)
+
+    def top(x):
+        if pic.tile:
+            x %= pic.w
+        elif not 0 <= x < pic.w:
+            return None
+        for y in range(pic.h):
+            m = pic.m[y][x]
+            if m is not None and MATS[m].day is not None:
+                return y
+        return None
+
+    for x in range(pic.w):
+        t = top(x)
+        if t is None or MATS[pic.m[t][x]].kind == "win":
+            continue
+        near = [n - t for n in (top(x - 1), top(x + 1)) if n is not None]
+        if all(d >= 3 for d in near):
+            continue                            # a spike: nothing to lie on
+        deep = len(near) == 2 and all(abs(d) <= 1 for d in near)
+        cells = [t - 2, t - 1] if deep else [t - 1]
+        cells = [y for y in cells if y >= 0] or [t]
+        for k, y in enumerate(cells):
+            q.put(x, y, "snow_cap_sd" if deep and k == len(cells) - 1 and len(cells) > 1 else "snow_cap")
+    return q
+
+
+SNOWFALL = dict(w=60, h=40)
+# The flake layers: (grid step, flake size in cells, share of grid cells with a flake,
+# (day color, opacity), (night color, opacity)).
+FLAKES = dict(far=(6, 1, 0.75, ("#ffffff", 0.8), ("#cfd8ec", 0.7)),
+              near=(11, 2, 0.8, ("#ffffff", 0.95), ("#e1e7f4", 0.9)))
+
+
+def snowfall_svg(layer, variant, time):
+    """One tile of falling snow, seamless both ways: a flake in most cells of a grid, jittered."""
+    W, H = SNOWFALL["w"], SNOWFALL["h"]
+    step, size, share, day, night = FLAKES[layer]
+    color, alpha = night if time == "night" else day
+    rects = []
+    for gy in range(0, H, step):
+        for gx in range(0, W, step):
+            if h01("sf", layer, variant, gx, gy) >= share:
+                continue
+            x = gx + int(h01("sfx", layer, variant, gx, gy) * (min(step, W - gx) - size + 1))
+            y = gy + int(h01("sfy", layer, variant, gx, gy) * (min(step, H - gy) - size + 1))
+            rects.append('<rect x="%d" y="%d" width="%d" height="%d"/>' % (x, y, size, size))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
+            'shape-rendering="crispEdges"><g fill="%s" fill-opacity="%s">%s</g></svg>\n'
+            % (W, H, W * PX, H * PX, color, alpha, "".join(rects)))
+
+
+# =============================================================================================
 # The towns
 
+# seasons=False: a town with no seasons to see (no snow, no blossom or autumn leaves): it always
+# looks as drawn, whatever the season menu says, and has no street or door trees.
+# snow=True: a snowy winter: its pictures under deep snow, deep snow on the street, snow falling,
+# and the snowSky colors instead of sky, with no sun, moon or stars.
+# months: the months (0 = January) its spring, summer, autumn and winter start, when not
+# March, June, September and December.
 TOWNS = [
     dict(key="seoul", title="Seoul", place=(37.57, 126.98), street="road", keepLeft=False,
          cars=["#f2f2ee", "#2b2f37", "#9aa4ae", "#e8772d"],
@@ -3160,20 +3464,29 @@ TOWNS = [
          parts=[("fuji", tokyo_fuji, {"at": 0.5}), ("far", tokyo_far, "tile"), ("skytree", tokyo_skytree, {"right": 27}),
                 ("offices", tokyo_offices, {"at": 0.38}), ("tower", tokyo_tower, {"left": 22}),
                 ("store", tokyo_store, {"right": 3})]),
+    dict(key="sapporo", title="Sapporo", place=(43.06, 141.35), street="road", keepLeft=True, snow=True,
+         months=(3, 5, 8, 10),
+         cars=["#f2f2ef", "#2f3a4f", "#b8bec6", "#c8402e"],
+         sky=dict(day=("#86bcea", "#dbecf7"), sunset=("#6466aa", "#ffb08a"), night=("#10183a", "#323a66")),
+         snowSky=dict(day=("#a3afbf", "#dfe5ec"), sunset=("#8a87a6", "#e8c0aa"), night=("#1b2138", "#46506c")),
+         ground=dict(day="#b0aea8", night="#44465a"),
+         parts=[("hills", sapporo_hills, {"at": 0.2}), ("far", sapporo_far, "tile"),
+                ("tvtower", sapporo_tv, {"left": 22}), ("clocktower", sapporo_clocktower, {"at": 0.48}),
+                ("akarenga", sapporo_akarenga, {"right": 4})]),
     dict(key="countryside", title="Countryside (JP)", place=(36.30, 137.90), street="fields", keepLeft=True,
          cars=["#f2f2ef", "#8fb6cc", None, "#d8cfb8"],
          sky=dict(day=("#7cc0f0", "#e0f2fb"), sunset=("#6a6cae", "#ffbf80"), night=("#0c1330", "#283463")),
          ground=dict(day="#7caa4e", night="#2c4636"),
          parts=[("far", country_far, "tile"), ("shrine", country_shrine, {"left": 5}),
                 ("farmhouse", country_farmhouse, {"at": 0.31}), ("poles", country_poles, {"right": 3})]),
-    dict(key="hongkong", title="Hong Kong", place=(22.28, 114.16), street="road", keepLeft=True,
+    dict(key="hongkong", title="Hong Kong", place=(22.28, 114.16), street="road", keepLeft=True, seasons=False,
          cars=["#d33a2f", "#f1f1ec", None, "#d33a2f"],
          sky=dict(day=("#8cc0e4", "#e2edf2"), sunset=("#5e5ca6", "#ffa98a"), night=("#0f1433", "#3b2f62")),
          ground=dict(day="#aaa9a3", night="#40415a"),
          parts=[("far", hk_far, "tile"), ("boc", hk_boc, {"left": 22}),
                 ("tenements", hk_tenements, {"at": 0.38}), ("ifc", hk_ifc, {"at": 0.6}),
                 ("junk", hk_junk, {"right": 3})]),
-    dict(key="lasvegas", title="Las Vegas", place=(36.17, -115.14), street="road", keepLeft=False,
+    dict(key="lasvegas", title="Las Vegas", place=(36.17, -115.14), street="road", keepLeft=False, seasons=False,
          cars=["#ebe7de", "#d2453b", None, "#3b6fb6"],
          sky=dict(day=("#6fb3ec", "#f3e3c6"), sunset=("#5a4f9f", "#ff9b6b"), night=("#140f2e", "#3e2b5d")),
          ground=dict(day="#d6be92", night="#4a3d52"),
@@ -3208,7 +3521,7 @@ TOWNS = [
          parts=[("far", prague_far, "tile"), ("castle", prague_castle, {"left": 8}),
                 ("bridge", prague_bridge, {"at": 0.34}), ("tyn", prague_tyn, {"at": 0.67}),
                 ("hall", prague_hall, {"right": 2}), ("tram", prague_tram, {"at": 0.12})]),
-    dict(key="santorini", title="Santorini", place=(36.42, 25.43), street="road", keepLeft=False,
+    dict(key="santorini", title="Santorini", place=(36.42, 25.43), street="road", keepLeft=False, seasons=False,
          cars=["#f4f2ec", "#2f6cc4", None, "#e2c26a"],
          sky=dict(day=("#5fa8ea", "#dcefff"), sunset=("#41358a", "#ff7e45"), night=("#0d1638", "#2c3470")),
          ground=dict(day="#d8cdb8", night="#4a4658"),
@@ -3275,11 +3588,21 @@ def towns_js(drawn):
         out += [
             "  {",
             '    key: "%s", title: "%s", place: %s,' % (town["key"], town["title"], js_list(town["place"])),
-            '    street: "%s", keepLeft: %s,' % (town["street"], js_str(town["keepLeft"])),
+            '    street: "%s", keepLeft: %s,%s%s' % (town["street"], js_str(town["keepLeft"]),
+                                               "" if town.get("seasons", True) else " seasons: false,",
+                                               " snow: true," if town.get("snow") else ""),
             "    cars: %s," % js_list(town["cars"]),
             "    sky: { day: %s, sunset: %s, night: %s }," % (js_list(sky["day"]), js_list(sky["sunset"]),
                                                              js_list(sky["night"])),
             '    ground: { day: "%s", night: "%s" },' % (town["ground"]["day"], town["ground"]["night"]),
+        ]
+        if "months" in town:
+            out.append("    months: %s," % js_list(town["months"]))
+        if "snowSky" in town:
+            snow = town["snowSky"]
+            out.append("    snowSky: { day: %s, sunset: %s, night: %s }," % (
+                js_list(snow["day"]), js_list(snow["sunset"]), js_list(snow["night"])))
+        out += [
             "    parts: [",
         ]
         for name, _, rule in town["parts"]:
@@ -3294,8 +3617,12 @@ def towns_js(drawn):
         out += ["    ],", "  },"]
     out += [
         "];",
-        "export const partFile = (town, part, time) => `icons/town-${town}-${part}-${time}.svg`;  "
-        '// time: "day" | "night"',
+        "export const partFile = (town, part, time, snow = false) =>",
+        '  `icons/town-${town}-${part}-${time}${snow ? "-snow" : ""}.svg`;  // time: "day" | "night"; '
+        "snow: the snowed one (a town with snow)",
+        "// The falling snow: tiles w by h cells, seamless both ways; layer far | near, variant a | b.",
+        "export const SNOWFALL = { w: %d, h: %d };" % (SNOWFALL["w"], SNOWFALL["h"]),
+        "export const snowfallFile = (layer, variant, time) => `icons/snowfall-${layer}-${variant}-${time}.svg`;",
         'export const CLOUD = { file: "icons/cloud.svg", w: 26, h: 7 };',
         'export const SUN = { file: "icons/sun.svg", w: 10, h: 10 };',
         'export const MOON = { file: "icons/moon.svg", w: 9, h: 9 };',
@@ -3327,11 +3654,12 @@ def sun_corner_problems(town, drawn, widths):
     return found
 
 
-def band(town, drawn, time, width):
-    """The SVG body of the whole band: sky, sun or moon, a cloud, far row, landmarks, ground."""
-    sky = town["sky"][time]
+def band(town, drawn, time, width, snow=False):
+    """The SVG body of the whole band: sky, sun or moon, a cloud, far row, landmarks, ground. snow:
+    the town's winter (the snowed pictures under the snow sky, no sun, moon or cloud)."""
+    sky = town["snowSky" if snow else "sky"][time]
     pics = "day" if time == "sunset" else time
-    gid = "sky-" + time
+    gid = "sky-" + time + ("-snow" if snow else "")
     body = ['<defs><linearGradient id="%s" x1="0" y1="0" x2="0" y2="1">'
             '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>'
             % ((gid,) + tuple(sky)),
@@ -3340,13 +3668,17 @@ def band(town, drawn, time, width):
     def put(grid, x, y):
         body.append('<g transform="translate(%d %d)">%s</g>' % (x, y, rects_svg(grid)))
 
-    if pics == "day":
+    if snow:
+        pass
+    elif pics == "day":
         put(sun_pic(), 5, 3 if time == "day" else 11)
         put(cloud_pic(), 52, 4)
     else:
         put(moon_pic(), 6, 3)
     for name, _, rule in town["parts"]:
         pic = drawn[(town["key"], name)]
+        if snow:
+            pic = snowed(pic)
         grid = colors(pic, pics, town["key"] + "-" + name)
         if rule == "tile":
             for x in range(0, width, pic.w):
@@ -3354,6 +3686,8 @@ def band(town, drawn, time, width):
         else:
             put(grid, place_x(rule, pic.w, width), TOWN_H - pic.h)
     ground = town["ground"]["night" if time == "night" else "day"]
+    if snow:
+        ground = "#c3cde0" if time == "night" else "#f4f8fc"
     body.append('<rect x="0" y="%d" width="%d" height="%d" fill="%s"/>' % (TOWN_H, width, PREVIEW_GROUND, ground))
     return "".join(body)
 
@@ -3371,15 +3705,16 @@ def previews(drawn, folder, width, times):
     written = []
     for town in TOWNS:
         rows = []
-        for i, time in enumerate(times):
-            body = band(town, drawn, time, width)
-            path = os.path.join(folder, "band-%s-%s.svg" % (town["key"], time))
+        looks = [(t, False) for t in times] + ([(t, True) for t in times] if town.get("snow") else [])
+        for i, (time, snow) in enumerate(looks):
+            body = band(town, drawn, time, width, snow)
+            path = os.path.join(folder, "band-%s-%s%s.svg" % (town["key"], time, "-snow" if snow else ""))
             with open(path, "w", encoding="utf-8") as f:
                 f.write(svg_doc(width, tall, body))
             written.append(path)
             rows.append('<svg y="%d" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>'
                         % (i * (tall + 1), width, tall, width, tall, body))
-        side = max(width, len(times) * (tall + 1))
+        side = max(width, len(looks) * (tall + 1))
         path = os.path.join(folder, "sheet-%s.svg" % town["key"])
         with open(path, "w", encoding="utf-8") as f:
             f.write(svg_doc(side, side, '<rect width="%d" height="%d" fill="#ffffff"/>' % (side, side) + "".join(rows)))
@@ -3400,7 +3735,7 @@ def main():
     icons = os.path.join(ROOT, "icons")
     os.makedirs(icons, exist_ok=True)
     drawn = {}
-    changed = 0
+    changed = snowy = 0
     for town in TOWNS:
         for name, draw, _ in town["parts"]:
             pic = draw()
@@ -3410,6 +3745,15 @@ def main():
             for time in ("day", "night"):
                 changed += svg_file(os.path.join(icons, "town-%s-%s-%s.svg" % (town["key"], name, time)),
                                     colors(pic, time, town["key"] + "-" + name))
+                if town.get("snow"):
+                    changed += svg_file(os.path.join(icons, "town-%s-%s-%s-snow.svg" % (town["key"], name, time)),
+                                        colors(snowed(pic), time, town["key"] + "-" + name))
+                    snowy += 1
+    for layer in FLAKES:
+        for variant in ("a", "b"):
+            for time in ("day", "night"):
+                changed += write_text(os.path.join(icons, "snowfall-%s-%s-%s.svg" % (layer, variant, time)),
+                                      snowfall_svg(layer, variant, time))
     changed += svg_file(os.path.join(icons, "cloud.svg"), cloud_pic())
     changed += svg_file(os.path.join(icons, "sun.svg"), sun_pic())
     changed += svg_file(os.path.join(icons, "moon.svg"), moon_pic())
@@ -3421,7 +3765,8 @@ def main():
             print("sun corner: %s/%s is %d tall at x %d (band %d wide)" % (town["key"], name, h, x, width))
             problems += 1
             break
-    print("%d town pictures, 3 sky pictures and towns.js; %d files changed" % (2 * len(drawn), changed))
+    print("%d town pictures (%d snowed), %d snowfall tiles, 3 sky pictures and towns.js; %d files changed"
+          % (2 * len(drawn) + snowy, snowy, 4 * len(FLAKES), changed))
 
     if args.preview:
         for path in previews(drawn, args.preview, args.width, args.times.split(",")):

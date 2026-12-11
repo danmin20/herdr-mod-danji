@@ -55,6 +55,16 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   if (ctx.key === "apartment") back.push(rect(u, 0, 3, ctx.IW, 1, p.paperLine));
   if (ctx.key === "minka") back.push(rect(u, 0, 5, ctx.IW, 2, p.beam));
   if (ctx.key === "hanok") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
+  if (ctx.key === "ryokan") {
+    // A dark beam under the ceiling; a hanging scroll (a mountain in ink) between the light and the window.
+    back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam));
+    const sx = Math.round(ctx.IW / 2) + 8;
+    if (sx + 8 < IW - pad - 19) {
+      back.push(rect(u, sx - 0.5, 3, 7, 0.75, p.beam), rect(u, sx, 3.75, 6, 11, p.scrollMount), rect(u, sx + 1, 4.5, 4, 9, p.scroll),
+        rect(u, sx + 1.5, 9, 1, 1, p.scrollInk), rect(u, sx + 2.5, 8, 1, 1, p.scrollInk), rect(u, sx + 3.5, 9.5, 1, 1, p.scrollInk),
+        rect(u, sx + 1, 10.5, 4, 0.5, p.scrollInk).opacity(0.5), rect(u, sx - 0.5, 14.75, 7, 0.75, p.beam));
+    }
+  }
   if (ctx.key === "terrace") {
     // Soft striped paper under a white picture rail.
     for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 1, 1.5, H - 1, p.paperLine));
@@ -147,7 +157,7 @@ export const roomCells = (ctx, count, quiet) => (quiet ? 1 : roomRows(count, Mat
 function floorStrip(ctx, y) {
   const { u, p } = ctx;
   const out = [rect(u, 0, y - 1, ctx.IW, 1, p.base), rect(u, 0, y, ctx.IW, 3, p.floor), rect(u, 0, y, ctx.IW, 1, p.floorTop)];
-  if (ctx.key === "minka") {
+  if (ctx.key === "minka" || ctx.key === "ryokan") {
     for (let x = 14; x < ctx.IW; x += 18) out.push(rect(u, x, y, 1, 3, p.tatamiEdge));
   } else if (ctx.key === "hanok") {
     out.push(rect(u, 0, y, 7, 3, mix(p.floor, "#8a5520", 0.22)));
@@ -177,7 +187,8 @@ function floorStrip(ctx, y) {
 }
 
 // The window on the back wall, 17 x 12 cells at (x, y), with the town's sky in it (in the hanok, a
-// closed hanji lattice window instead; Jeju's choga keeps the plain window onto the sky).
+// closed hanji lattice window instead; Jeju's choga keeps the plain window onto the sky). While it
+// snows in the town (scene.js snowingIn), its snow sky with flakes going by.
 function windowOnWall(ctx, x, y) {
   const { u, p, time } = ctx;
   if (ctx.key === "hanok" && ctx.town?.key !== "jeju") {
@@ -187,12 +198,25 @@ function windowOnWall(ctx, x, y) {
     out.push(rect(u, x + 8, y + 1, 1, 10, p.winFrame), rect(u, x - 1, y + 12, 19, 1, p.sill));
     return out;
   }
-  const sky = ctx.town?.sky?.[time] ?? ctx.town?.sky?.day ?? ["#8cc4ec", "#d4ecfa"];
+  const snowy = ctx.winter && ctx.town?.snow === true;
+  const sky = (snowy && ctx.town?.snowSky?.[time]) || ctx.town?.sky?.[time] || ctx.town?.sky?.day || ["#8cc4ec", "#d4ecfa"];
   const [top, bottom] = sky;
+  if (ctx.key === "ryokan") {
+    // Snow-viewing shoji: paper panes over a strip of glass at the bottom, the view (and any snow) under them.
+    const out = [rect(u, x, y, 17, 12, p.winFrame), rect(u, x + 1, y + 7, 15, 4, mix(top, bottom, 0.6)), rect(u, x + 1, y + 1, 15, 6, p.shojiIn)];
+    for (let bx = x + 3; bx < x + 16; bx += 2.5) out.push(rect(u, bx, y + 1, 0.5, 6, p.latticeIn));
+    out.push(rect(u, x + 1, y + 3.75, 15, 0.5, p.latticeIn), rect(u, x + 1, y + 6.5, 15, 0.75, p.winFrame), rect(u, x + 8, y + 7, 1, 4, p.winFrame));
+    if (snowy) for (const [fx, fy] of [[3, 8], [6, 9.5], [11, 8.5], [14, 10]]) out.push(rect(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
+    if (ctx.winter) out.push(rect(u, x + 1, y + 10, 15, 1, "#ffffff").opacity(0.75));
+    out.push(rect(u, x - 1, y + 12, 19, 1, p.sill));
+    return out;
+  }
   const frame = ctx.key === "minka" ? p.beam : p.winFrame ?? "#ffffff";
   const out = [rect(u, x, y, 17, 12, ctx.key === "minka" ? p.beam : p.winFrame ?? mix(p.paperLine, "#7f8a96", 0.4)),
     rect(u, x + 1, y + 1, 15, 3, top), rect(u, x + 1, y + 4, 15, 4, mix(top, bottom, 0.5)), rect(u, x + 1, y + 8, 15, 3, bottom)];
-  if (time === "night") out.push(rect(u, x + 4, y + 2, 1, 1, "#f4f1d0"), rect(u, x + 12, y + 3, 1, 1, "#dfe6ff"), rect(u, x + 9, y + 6, 1, 1, "#f4f1d0"));
+  if (snowy) {
+    for (const [fx, fy] of [[3, 2], [7, 4], [12, 2], [5, 7], [10, 6], [14, 8], [2, 9], [8, 9]]) out.push(rect(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
+  } else if (time === "night") out.push(rect(u, x + 4, y + 2, 1, 1, "#f4f1d0"), rect(u, x + 12, y + 3, 1, 1, "#dfe6ff"), rect(u, x + 9, y + 6, 1, 1, "#f4f1d0"));
   else out.push(rect(u, x + 3, y + 6, 5, 1, "#ffffff").opacity(0.75), rect(u, x + 4, y + 5, 2, 1, "#ffffff").opacity(0.75));
   if (ctx.key === "minka") {
     for (const gx of [x + 6, x + 11]) out.push(rect(u, gx, y + 1, 1, 10, frame));
