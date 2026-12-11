@@ -7,7 +7,7 @@
 // and rattan bistro chairs, a bicycle with a baguette in its basket, a Morris column).
 import { div } from "gpui-kit";
 import { SNOW } from "./scene.js";
-import { rect, mix, hash } from "./pixel.js";
+import { rect, shape, flat, mix, hash } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS, DARK_GLASS } from "./styles.js";
 import { walls, band, bodyTexture, texture, glow, facadeX } from "./shell.js";
 
@@ -100,7 +100,7 @@ export function facadeHaussmann(ctx, h, { index, lit, L, roomCells }) {
     out.push(rect(u, 0, y, cells, 1.5, p.stone), rect(u, 0, y + 1.5, cells, 0.5, p.stoneDark));
     for (let cx = 2; cx < cells - 2; cx += 12) out.push(rect(u, cx, y + 2, 2, 1, p.stone), rect(u, cx + 0.5, y + 3, 1, 1, p.stoneDark));
     out.push(...railing(ctx, 0, y - 5, cells, 5));
-    if (ctx.winter) out.push(rect(u, 0, y - 0.5, cells, 0.5, SNOW).opacity(0.9));
+    if (ctx.winter) out.push(shape(u, 0, y - 0.5, cells, 0.5, SNOW).opacity(0.9));
   } else {
     out.push(rect(u, x0 + 2, y, 14, 1, p.stone), ...railing(ctx, x0 + 3, y - 4.5, 12, 4.5));
     // Geraniums in a box behind the railing on some floors (not in winter).
@@ -175,12 +175,12 @@ export function crownHaussmann(ctx) {
     if (top < BRIS) out.push(rect(u, x, top, w, BRIS - top, p.zincHi));
     const bt = Math.max(top, BRIS);
     out.push(rect(u, x, bt, w, EAVE - bt, x % 3 === 0 ? p.zincLine : p.zinc));
-    if (x % 3 === 1) out.push(rect(u, x, bt, w * 0.5, EAVE - bt, p.zincHi).opacity(0.35));
+    if (x % 3 === 1) out.push(shape(u, x, bt, w * 0.5, EAVE - bt, p.zincHi).opacity(0.35));
     if (ctx.winter) {
       // Snow lies on the flatter terrasson; on the steep brisis only a ragged rim and a few streaks.
       const ragged = (x * 7) % 5 === 0 ? 2 : (x * 3) % 4 === 0 ? 1 : 0;
       out.push(rect(u, x, top - 0.5, w, (top < BRIS ? BRIS - top : 1) + 0.5 + ragged, SNOW));
-      if ((x * 5) % 7 === 0) out.push(rect(u, x, EAVE - 4, w, 1, SNOW).opacity(0.75));
+      if ((x * 5) % 7 === 0) out.push(shape(u, x, EAVE - 4, w, 1, SNOW).opacity(0.75));
     }
   }
   out.push(rect(u, 3, BRIS - 0.5, cells - 6, 0.5, p.zincDark));
@@ -217,8 +217,8 @@ export function crownHaussmann(ctx) {
   // The face under the cornice: the frieze with the side walls.
   out.push(band(ctx, CORN + 3, h - CORN - 3, p.wall), ...walls(ctx, CORN + 3, h - CORN - 3));
   for (let x = 1; x < cells - 1; x += 3) out.push(rect(u, x, CORN + 3, 1.5, 1.5, p.stone), rect(u, x + 1, CORN + 3, 0.5, 1.5, p.stoneDark));
-  out.push(rect(u, 0, CORN + 4.5, cells, 0.5, p.slabShadow).opacity(0.6), rect(u, 0, h - 1, cells, 1, p.wallLine));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (TERR + 1) * u };
+  out.push(shape(u, 0, CORN + 4.5, cells, 0.5, p.slabShadow).opacity(0.6), rect(u, 0, h - 1, cells, 1, p.wallLine));
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: (TERR + 1) * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -228,7 +228,7 @@ function rustic(ctx, x, w, y, h) {
   const { u, p } = ctx, out = [];
   for (let k = 0, gy = y + 3; gy < y + h; gy += 3, k++) {
     out.push(rect(u, x, gy - 0.5, w, 0.5, p.groove), rect(u, x, gy, w, 0.5, p.stone));
-    for (let jx = x + (k % 2) * 4 + 2; jx < x + w - 1; jx += 8) out.push(rect(u, jx, gy - 3, 0.5, 2.5, p.groove).opacity(0.6));
+    for (let jx = x + (k % 2) * 4 + 2; jx < x + w - 1; jx += 8) out.push(shape(u, jx, gy - 3, 0.5, 2.5, p.groove).opacity(0.6));
   }
   return out;
 }
@@ -258,16 +258,16 @@ function bicycle(ctx, x, g) {
   const { u, p } = ctx, r = 3.5, wy = g - r - 0.25;
   const out = [];
   for (const wx of [x + 3.5, x + 13.5]) {
-    out.push(rect(u, wx - r, wy - r, 2 * r, 2 * r, p.tyre).rounded(r * u), rect(u, wx - r + 0.75, wy - r + 0.75, 2 * r - 1.5, 2 * r - 1.5, p.wheelIn).rounded((r - 0.75) * u));
+    out.push(shape(u, wx - r, wy - r, 2 * r, 2 * r, p.tyre).rounded(r * u), shape(u, wx - r + 0.75, wy - r + 0.75, 2 * r - 1.5, 2 * r - 1.5, p.wheelIn).rounded((r - 0.75) * u));
     out.push(...line(u, wx - 2.4, wy, wx + 2.4, wy, p.spoke, 0.35), ...line(u, wx, wy - 2.4, wx, wy + 2.4, p.spoke, 0.35), rect(u, wx - 0.5, wy - 0.5, 1, 1, p.ironHi));
   }
   const rear = [x + 3.5, wy], front = [x + 13.5, wy], crank = [x + 7.5, wy], seat = [x + 6, g - 9.5], head = [x + 12, g - 9];
   out.push(...line(u, ...rear, ...crank, p.bike), ...line(u, ...rear, ...seat, p.bike), ...line(u, ...crank, ...seat, p.bike),
     ...line(u, ...crank, ...head, p.bike), ...line(u, seat[0] + 0.5, seat[1] + 0.5, ...head, p.bike), ...line(u, ...head, ...front, p.bike));
   out.push(rect(u, x + 4.5, g - 11, 3.5, 1, p.saddle), rect(u, x + 11.5, g - 11.5, 1, 2.5, p.iron), rect(u, x + 10, g - 12, 3.5, 0.75, p.iron),
-    rect(u, x + 6.75, wy - 1, 1.5, 1.5, p.ironHi).rounded(0.75 * u));
+    shape(u, x + 6.75, wy - 1, 1.5, 1.5, p.ironHi).rounded(0.75 * u));
   // The basket and the baguette.
-  out.push(rect(u, x + 15.5, g - 14.5, 1.25, 5, p.bread).rounded(0.5 * u), rect(u, x + 15.75, g - 14, 0.5, 0.5, p.breadLine), rect(u, x + 15.75, g - 12.5, 0.5, 0.5, p.breadLine),
+  out.push(shape(u, x + 15.5, g - 14.5, 1.25, 5, p.bread).rounded(0.5 * u), rect(u, x + 15.75, g - 14, 0.5, 0.5, p.breadLine), rect(u, x + 15.75, g - 12.5, 0.5, 0.5, p.breadLine),
     rect(u, x + 13, g - 11, 4.5, 3, p.basket), rect(u, x + 13, g - 11, 4.5, 0.5, p.basketDark), rect(u, x + 13, g - 9.5, 4.5, 0.5, p.basketDark));
   if (ctx.winter) out.push(rect(u, x + 4.5, g - 11.5, 3.5, 0.5, SNOW), rect(u, x + 13, g - 11.5, 4.5, 0.5, SNOW));
   return out;
@@ -281,12 +281,12 @@ function morris(ctx, x, g) {
     rect(u, x + 0.5, g - 21, 7, 19, p.morris),
     rect(u, x + 1, g - 19, 3, 5, p.poster1), rect(u, x + 4.5, g - 19.5, 2.5, 6, p.poster4), rect(u, x + 1, g - 13, 2.5, 6, p.poster3),
     rect(u, x + 4, g - 12.5, 3, 4.5, p.poster2), rect(u, x + 1, g - 6.5, 6, 3, p.poster4),
-    rect(u, x + 1.5, g - 17.5, 1.5, 0.5, p.ink), rect(u, x + 5, g - 18, 1.5, 2, p.poster2).opacity(0.7), rect(u, x + 1.5, g - 11, 1.5, 2, p.poster4).opacity(0.6),
+    rect(u, x + 1.5, g - 17.5, 1.5, 0.5, p.ink), shape(u, x + 5, g - 18, 1.5, 2, p.poster2).opacity(0.7), shape(u, x + 1.5, g - 11, 1.5, 2, p.poster4).opacity(0.6),
     rect(u, x + 6.5, g - 21, 1, 19, mix(p.morris, "#000000", 0.25)),
     rect(u, x - 0.5, g - 23, 9, 2, p.morris), rect(u, x - 0.5, g - 23, 9, 0.5, p.morrisHi),
-    rect(u, x + 0.5, g - 25, 7, 2, p.morris).rounded(1 * u), rect(u, x + 1.5, g - 26.5, 5, 2, p.morris).rounded(1.5 * u),
+    shape(u, x + 0.5, g - 25, 7, 2, p.morris).rounded(1 * u), shape(u, x + 1.5, g - 26.5, 5, 2, p.morris).rounded(1.5 * u),
     rect(u, x + 3.5, g - 28, 1, 1.5, p.morris), rect(u, x + 3.25, g - 28.5, 1.5, 0.75, p.brass)];
-  if (ctx.winter) out.push(rect(u, x + 1.5, g - 27, 5, 1, SNOW).rounded(0.5 * u), rect(u, x - 0.5, g - 23.5, 9, 0.5, SNOW));
+  if (ctx.winter) out.push(shape(u, x + 1.5, g - 27, 5, 1, SNOW).rounded(0.5 * u), rect(u, x - 0.5, g - 23.5, 9, 0.5, SNOW));
   return out;
 }
 
@@ -330,7 +330,7 @@ export function lobbyHaussmann(ctx) {
     const t = (a * Math.PI) / 180;
     back.push(...line(u, cx, yS, cx + Math.cos(t) * (R - 0.5), yS - Math.sin(t) * (R - 0.5), p.iron, 0.5));
   }
-  back.push(rect(u, cx - 2, yS - 2, 4, 2, p.iron).rounded(2 * u), rect(u, cx - 1.5, yS - R - 2.5, 3, 3, p.stone), rect(u, cx - 1, yS - R - 2.5, 2, 3, p.stoneDark).opacity(0.5));
+  back.push(shape(u, cx - 2, yS - 2, 4, 2, p.iron).rounded(2 * u), rect(u, cx - 1.5, yS - R - 2.5, 3, 3, p.stone), shape(u, cx - 1, yS - R - 2.5, 2, 3, p.stoneDark).opacity(0.5));
   for (const jx of [gl - 2, gr]) for (let jy = yS + 3; jy < LOBBY_H - 1; jy += 4) back.push(rect(u, jx, jy, 2, 0.5, p.stoneDark));
   if (dark) back.push(glow(u, cx - R, yS - R, 2 * R, R + 1, LIT_GLASS, 0.25));
   back.push(rect(u, gl, yS, 2 * R, 1.5, p.door), rect(u, gl, yS + 1.5, 2 * R, 0.5, p.doorDark));
@@ -340,9 +340,9 @@ export function lobbyHaussmann(ctx) {
     for (const [py, ph] of [[yS + 3, 9], [yS + 13, 5]]) {
       back.push(rect(u, a + 1.5, py, w - 3, ph, p.doorPanel), rect(u, a + 1.5, py, w - 3, 0.5, p.doorShine), rect(u, a + 1.5, py + ph - 0.5, w - 3, 0.5, p.doorDark));
     }
-    back.push(rect(u, a + 0.5, LOBBY_H - 3, w - 1, 2, p.brass).opacity(0.8));
+    back.push(shape(u, a + 0.5, LOBBY_H - 3, w - 1, 2, p.brass).opacity(0.8));
   }
-  back.push(rect(u, cx - 0.25, yS + 2, 0.5, LOBBY_H - yS - 2, p.doorDark), rect(u, cx - 1, yS + 10.5, 2, 2, p.brass).rounded(u), rect(u, cx - 0.5, yS + 11, 0.75, 0.75, p.brassHi));
+  back.push(rect(u, cx - 0.25, yS + 2, 0.5, LOBBY_H - yS - 2, p.doorDark), shape(u, cx - 1, yS + 10.5, 2, 2, p.brass).rounded(u), rect(u, cx - 0.5, yS + 11, 0.75, 0.75, p.brassHi));
   // The lanterns either side of the door.
   for (const lx of [gl - 6, gr + 4]) {
     // A curled bracket from the wall, the lantern hanging under it: a little roof, four panes.
@@ -353,7 +353,7 @@ export function lobbyHaussmann(ctx) {
   }
   // The wheel guards at the door's foot.
   const front = [];
-  for (const wx of [gl - 1.5, gr - 0.5]) front.push(rect(u, wx, LOBBY_H - 3, 2, 3, p.stone).rounded(u), rect(u, wx + 1.25, LOBBY_H - 2.5, 0.75, 2.5, p.stoneDark));
+  for (const wx of [gl - 1.5, gr - 0.5]) front.push(shape(u, wx, LOBBY_H - 3, 2, 3, p.stone).rounded(u), rect(u, wx + 1.25, LOBBY_H - 2.5, 0.75, 2.5, p.stoneDark));
   if (ctx.winter) front.push(rect(u, gl - 3, LOBBY_H - 0.5, 2 * R + 6, 1, SNOW));
 
   // The cafe on the left: shopfront, sign, windows behind the awning, the awning, the terrace.
@@ -380,8 +380,8 @@ export function lobbyHaussmann(ctx) {
       const w = Math.min(2, ab - x), c = k % 2 ? p.awningCream : p.awning;
       front.push(rect(u, x, 11, w, 4, c), rect(u, x + 0.25, 15, w - 0.5, 1, c), rect(u, x + 0.5, 16, w - 1, 0.5, c));
     }
-    front.push(rect(u, aa, 11, ab - aa, 1.5, p.awningShade).opacity(0.25), rect(u, aa, 14.75, ab - aa, 0.25, p.awningShade).opacity(0.6));
-    if (dark) for (let x = aa + 1; x < ab - 0.5; x += 3) front.push(rect(u, x, 16.75, 0.75, 0.75, p.bulb).rounded(0.4 * u), glow(u, x - 1, 15.75, 2.75, 2.75, p.bulb, 0.3));
+    front.push(shape(u, aa, 11, ab - aa, 1.5, p.awningShade).opacity(0.25), shape(u, aa, 14.75, ab - aa, 0.25, p.awningShade).opacity(0.6));
+    if (dark) for (let x = aa + 1; x < ab - 0.5; x += 3) front.push(shape(u, x, 16.75, 0.75, 0.75, p.bulb).rounded(0.4 * u), glow(u, x - 1, 15.75, 2.75, 2.75, p.bulb, 0.3));
     if (ctx.winter) front.push(rect(u, aa, 10.25, ab - aa, 1.25, SNOW));
     // The terrace: marble tables with rattan chairs along the pavement.
     for (let k = 0, tx = ca + 1; tx + 15 <= cb && k < 3; tx += 17, k++) {

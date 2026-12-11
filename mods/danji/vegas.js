@@ -5,7 +5,7 @@
 // After dark the bulbs and the neon come on.
 import { div } from "gpui-kit";
 import { SNOW } from "./scene.js";
-import { rect, box, art, hash } from "./pixel.js";
+import { rect, shape, flat, box, art, hash } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS } from "./styles.js";
 import { walls, band, glow, facadeX } from "./shell.js";
 
@@ -47,14 +47,14 @@ function letter(u, x, y, ch, s, color) {
 function bulbs(ctx, x, y, w, step = 2) {
   const { u, p } = ctx, out = [];
   for (let i = 0, bx = x; bx < x + w - 0.5; i++, bx += step) {
-    out.push(rect(u, bx, y, 1, 1, night(ctx) && i % 2 ? p.goldHi : p.bulb).rounded(u / 2));
+    out.push(shape(u, bx, y, 1, 1, night(ctx) && i % 2 ? p.goldHi : p.bulb).rounded(u / 2));
   }
   return out;
 }
 // Bulbs down a column.
 function bulbsDown(ctx, x, y, h, step = 2) {
   const { u, p } = ctx, out = [];
-  for (let i = 0, by = y; by < y + h - 0.5; i++, by += step) out.push(rect(u, x, by, 1, 1, night(ctx) && i % 2 ? p.goldHi : p.bulb).rounded(u / 2));
+  for (let i = 0, by = y; by < y + h - 0.5; i++, by += step) out.push(shape(u, x, by, 1, 1, night(ctx) && i % 2 ? p.goldHi : p.bulb).rounded(u / 2));
   return out;
 }
 
@@ -72,7 +72,7 @@ function mirrorWall(ctx, y, h, seed, lit) {
       });
     }
   } else {
-    for (let d = 0; d < h; d += 9) out.push(rect(u, x0 + 2, y + d + 2, 3, 1, p.mirrorHi), rect(u, x0 + 4, y + d + 3, 3, 1, p.mirrorHi).opacity(0.6));
+    for (let d = 0; d < h; d += 9) out.push(rect(u, x0 + 2, y + d + 2, 3, 1, p.mirrorHi), shape(u, x0 + 4, y + d + 3, 3, 1, p.mirrorHi).opacity(0.6));
   }
   for (const mx of [x0 + 4.5, x0 + 8, x0 + 11.5]) out.push(rect(u, mx, y, 0.5, h, p.mirrorLine));
   for (let ry = y + 5.5; ry < y + h; ry += 5) out.push(rect(u, x0 + 1, ry - 0.5, 14, 0.5, p.mirrorLine));
@@ -103,7 +103,7 @@ export function crownHotel(ctx) {
   out.push(rect(u, 0, TOP, cells, CAP - TOP, p.gold), rect(u, 0, TOP, cells, 1, p.goldHi), rect(u, 0, CAP - 1, cells, 1, p.goldDark));
   if (ctx.winter) out.push(rect(u, 0, TOP - 0.5, cells, 0.5, SNOW));
   out.push(...bulbs(ctx, 1, TOP + 1.5, cells - 2, 3));
-  if (dark) out.push(rect(u, 0, TOP, cells, CAP - TOP, p.goldHi).opacity(0.12));
+  if (dark) out.push(shape(u, 0, TOP, cells, CAP - TOP, p.goldHi).opacity(0.12));
   // The face: wall, side walls, the mirror glass at the facade.
   out.push(band(ctx, CAP, h - CAP, p.wall), ...walls(ctx, CAP, h - CAP), ...mirrorWall(ctx, CAP, h - CAP, "crown", true));
   out.push(rect(u, 0, CAP, cells, 0.5, p.slabShadow));
@@ -129,7 +129,7 @@ export function crownHotel(ctx) {
   for (const ch of "HOTEL") { out.push(...letter(u, bx + (bw - letterW(ch)) / 2, ly, ch, 1, p.signInk)); ly += lh + gap; }
   if (dark) out.push(glow(u, bx - 3, by - 1, bw + 6, bh + 2, p.sign, 0.25));
   if (ctx.winter) out.push(rect(u, bx - 1, by - 0.5, bw + 2, 0.5, SNOW));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: 4 * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: 4 * u };
 }
 
 // ---------------------------------------------------------------------------------------------

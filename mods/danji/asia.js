@@ -4,7 +4,7 @@
 // spots: where props.js's front-door things may stand, clear of the door and the tree.
 import { div } from "gpui-kit";
 import { SNOW, FIELD_ROOF } from "./scene.js";
-import { rect, box, art, digits, digitsWidth } from "./pixel.js";
+import { rect, shape, flat, box, art, digits, digitsWidth } from "./pixel.js";
 import { LOBBY_H } from "./styles.js";
 import { walls, band, bodyTexture, glow } from "./shell.js";
 
@@ -18,16 +18,14 @@ export function crownKapt(ctx) {
   const gx = Math.floor(ctx.cells) - 46 - 6;
   const label = "101", scale = 2;
   const nx = ctx.WL + Math.round((ctx.IW - digitsWidth(label, scale)) / 2);
-  const el = div().relative().w(ctx.W).h(h * u).flex_none()
-    .when(ctx.winter, (e) => e.child(rect(u, 0, GEAR - 1, ctx.cells, 1, SNOW)))
-    .child(box(u, gx, 0, 46, GEAR).child(art(`art/kapt-roof-${gearTime(ctx)}.svg`).w(46 * u).h(GEAR * u)))
-    .when(ctx.winter, (e) => e.child(box(u, gx, 0, 46, GEAR).child(art("art/kapt-roof-snow.svg").w(46 * u).h(GEAR * u))))
-    .child(rect(u, 0, GEAR, ctx.cells, 1, p.coping))
-    .child(rect(u, 0, GEAR + 1, ctx.cells, PARAPET - 1, p.wall))
-    .child(band(ctx, GEAR + PARAPET, FACE, p.wall))
-    .children(walls(ctx, GEAR + 1, h - GEAR - 1))
-    .children(digits(u, nx, GEAR + PARAPET + 2, label, scale, p.number))
-    .child(band(ctx, h - 1, 1, p.wallLine));
+  const out = [];
+  if (ctx.winter) out.push(rect(u, 0, GEAR - 1, ctx.cells, 1, SNOW));
+  out.push(box(u, gx, 0, 46, GEAR).child(art(`art/kapt-roof-${gearTime(ctx)}.svg`).w(46 * u).h(GEAR * u)));
+  if (ctx.winter) out.push(box(u, gx, 0, 46, GEAR).child(art("art/kapt-roof-snow.svg").w(46 * u).h(GEAR * u)));
+  out.push(rect(u, 0, GEAR, ctx.cells, 1, p.coping), rect(u, 0, GEAR + 1, ctx.cells, PARAPET - 1, p.wall),
+    band(ctx, GEAR + PARAPET, FACE, p.wall), ...walls(ctx, GEAR + 1, h - GEAR - 1),
+    ...digits(u, nx, GEAR + PARAPET + 2, label, scale, p.number), band(ctx, h - 1, 1, p.wallLine));
+  const el = div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out));
   return { el, height: h * u, overlap: GEAR * u };
 }
 
@@ -45,7 +43,7 @@ export function crownApartment(ctx) {
   out.push(rect(u, 0, GEAR, ctx.cells, 1, p.coping), rect(u, 0, GEAR + 1, ctx.cells, PARAPET - 1, p.wall));
   out.push(band(ctx, GEAR + PARAPET, FACE, p.wall), ...bodyTexture(ctx, GEAR + PARAPET, FACE));
   out.push(...walls(ctx, GEAR + 1, h - GEAR - 1), band(ctx, h - 1, 1, p.wallLine));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: GEAR * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: GEAR * u };
 }
 
 // A hipped tile roof seen from its long side: a ridge with raised ends, tile courses widening down to
@@ -66,7 +64,7 @@ export function crownMinka(ctx) {
     const far = Math.min(x, n - 1 - x);
     let y0 = TOP;
     while (y0 < EAVE && inset(y0) > far) y0++;
-    if (y0 < EAVE - 1) out.push(rect(u, x, y0, 1, EAVE - y0, p.tileDark).opacity(0.55));
+    if (y0 < EAVE - 1) out.push(shape(u, x, y0, 1, EAVE - y0, p.tileDark).opacity(0.55));
   }
   // The ridge and its end tiles.
   const r0 = inset(TOP) + 1;
@@ -85,9 +83,9 @@ export function crownMinka(ctx) {
       const d = (x * 7) % 5 === 0 ? 2 : (x * 3) % 4 === 0 ? 1 : 0;
       if (d) out.push(rect(u, x, TOP + 3, 2, d, SNOW));
     }
-    out.push(rect(u, 0, EAVE - 1, cells, 1, SNOW).opacity(0.85));
+    out.push(shape(u, 0, EAVE - 1, cells, 1, SNOW).opacity(0.85));
   }
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: FIELD_ROOF * u };
 }
 
 // Glass doors under a canopy on two slim posts, lobby windows either side, wall lamps, a granite base.
@@ -101,7 +99,7 @@ export function lobbyKapt(ctx) {
   const win = (x, w) => {
     const out = [rect(u, x, 12, w, 16, p.frame), rect(u, x + 1, 13, w - 2, 14, night ? p.doorGlass : p.glass)];
     for (let mx = x + 10; mx < x + w - 2; mx += 10) out.push(rect(u, mx, 13, 1, 14, p.frame));
-    if (night) out.push(rect(u, x + 3, 21, 4, 6, p.plant), rect(u, x + 2, 19, 6, 3, p.plant).rounded(u));
+    if (night) out.push(rect(u, x + 3, 21, 4, 6, p.plant), shape(u, x + 2, 19, 6, 3, p.plant).rounded(u));
     else out.push(rect(u, x + 2, 14, 2, 5, p.doorShine));
     return out;
   };
@@ -261,7 +259,7 @@ export function lobbyMinka(ctx) {
     front.push(rect(u, cx - 16, 3, 32, 1, SNOW));
     front.push(box(u, cx + 15, LOBBY_H - 15, 10, 16).child(art("art/lantern-snow.svg").w(10 * u).h(16 * u)));
   } else {
-    front.push(rect(u, cx - 4, LOBBY_H + 2, 8, 2, p.stone).rounded(u), rect(u, cx - 3, LOBBY_H + 2, 6, 1, p.stoneTop).rounded(u / 2));
+    front.push(shape(u, cx - 4, LOBBY_H + 2, 8, 2, p.stone).rounded(u), shape(u, cx - 3, LOBBY_H + 2, 6, 1, p.stoneTop).rounded(u / 2));
   }
   return { back, front, tree: { side: "left", x: cx - 18 } };
 }

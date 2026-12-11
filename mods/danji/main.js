@@ -19,7 +19,7 @@ import { context, crown, storey, plate, emptyBand, lobby } from "./building.js";
 import { room, roomCells } from "./rooms.js";
 import { officeFloor } from "./assistant-floor.js";
 import { initMenu, renderChoiceMenu, renderFloorMenu, choiceMenuSize, floorMenuSize } from "./menus.js";
-import { hash } from "./pixel.js";
+import { hash, planner } from "./pixel.js";
 
 // The building each town stands for (kapt for a town not listed).
 export const BUILDING_OF = {
@@ -68,6 +68,8 @@ export default class Danji extends View {
     const hosts = shared("assistant.hosts");
     const list = Array.isArray(hosts) ? hosts : [];
     if (!list.includes(MOD)) setShared("assistant.hosts", [...list, MOD]);
+    // Works out, after each render, how to draw the building with fewer elements (pixel.js flat()).
+    cx.spawn((cx) => planner(cx));
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();

@@ -8,7 +8,7 @@
 // hangs icicles from the eaves.
 import { div } from "gpui-kit";
 import { SNOW } from "./scene.js";
-import { rect } from "./pixel.js";
+import { rect, shape, flat } from "./pixel.js";
 import { LOBBY_H } from "./styles.js";
 import { walls, band, bodyTexture, glow, facadeX } from "./shell.js";
 
@@ -45,7 +45,7 @@ function steam(ctx, x, y, k = 1, id = "steam") {
   const puffs = [[0, 0, 4, 3, 0.4], [-2, -3, 6, 3, 0.32], [1, -6, 7, 3, 0.26], [3, -9, 8, 3, 0.18], [6, -12, 8, 2.5, 0.11]];
   return puffs.map(([dx, dy, w, h, o], i) => {
     const op = Math.min(0.8, o * a);
-    return rect(u, x + dx * k, y + dy * k, w * k, h * k, c).id(`${id}-${i}`).rounded(Math.min(w, h) * k * u / 2)
+    return shape(u, x + dx * k, y + dy * k, w * k, h * k, c).id(`${id}-${i}`).rounded(Math.min(w, h) * k * u / 2)
       .opacity(op).loop("opacity", { from: op, to: op * 0.35, period: 2600 + i * 420 });
   });
 }
@@ -58,7 +58,7 @@ const paperOf = (ctx, lit = true) => (night(ctx) ? (lit ? LIT_PAPER : DARK_PAPER
 function lantern(ctx, x, y) {
   const { u, p } = ctx, dark = night(ctx);
   const out = [rect(u, x + 1.75, y - 1.5, 0.5, 1.5, p.lanternCap), rect(u, x + 0.5, y, 3, 1, p.lanternCap),
-    rect(u, x, y + 1, 4, 5, dark ? "#ffd27a" : p.lantern).rounded(1.5 * u)];
+    shape(u, x, y + 1, 4, 5, dark ? "#ffd27a" : p.lantern).rounded(1.5 * u)];
   for (const ry of [y + 2.25, y + 3.5, y + 4.75]) out.push(rect(u, x + 0.25, ry, 3.5, 0.5, p.lanternRib));
   out.push(rect(u, x + 0.5, y + 6, 3, 1, p.lanternCap));
   if (dark) out.push(glow(u, x - 4, y - 2, 12, 11, LIT_PAPER, 0.35));
@@ -71,16 +71,16 @@ function lantern(ctx, x, y) {
 export function facadeRyokan(ctx, h, { lit, L, roomCells }) {
   const { u, p } = ctx, dark = night(ctx);
   const R = 6, cx = facadeX(ctx) + 9, cy = L + Math.round(roomCells / 2) - 1;
-  const out = [rect(u, cx - R - 1, cy - R - 1, 2 * R + 2, 2 * R + 2, p.woodLight).rounded((R + 1) * u),
-    rect(u, cx - R - 0.5, cy - R - 0.5, 2 * R + 1, 2 * R + 1, p.wood).rounded((R + 0.5) * u),
-    rect(u, cx - R, cy - R, 2 * R, 2 * R, paperOf(ctx, lit)).rounded(R * u)];
+  const out = [shape(u, cx - R - 1, cy - R - 1, 2 * R + 2, 2 * R + 2, p.woodLight).rounded((R + 1) * u),
+    shape(u, cx - R - 0.5, cy - R - 0.5, 2 * R + 1, 2 * R + 1, p.wood).rounded((R + 0.5) * u),
+    shape(u, cx - R, cy - R, 2 * R, 2 * R, paperOf(ctx, lit)).rounded(R * u)];
   // The lattice, each bar cut to the circle.
   for (const d of [-4, -2, 0, 2, 4]) {
     const half = Math.sqrt(R * R - d * d) - 0.3;
     out.push(rect(u, cx + d - 0.25, cy - half, 0.5, 2 * half, p.latticeOut), rect(u, cx - half, cy + d - 0.25, 2 * half, 0.5, p.latticeOut));
   }
   if (dark && lit) out.push(glow(u, cx - R - 3, cy - R - 3, 2 * R + 6, 2 * R + 6, LIT_PAPER, 0.16));
-  if (ctx.winter) out.push(rect(u, cx - 4, cy - R - 1.75, 8, 1, SNOW).rounded(0.5 * u));
+  if (ctx.winter) out.push(shape(u, cx - 4, cy - R - 1.75, 8, 1, SNOW).rounded(0.5 * u));
   return out;
 }
 
@@ -106,7 +106,7 @@ export function crownRyokan(ctx) {
     while (y0 < EAVE && inset(y0) > Math.min(x, n - 1 - x)) y0++;
     if (y0 < EAVE - 1) out.push(rect(u, x, y0, 0.5, EAVE - y0, p.copperSeam));
   }
-  out.push(rect(u, 0, EAVE - 2, cells, 2, p.copperDark).opacity(0.35));
+  out.push(shape(u, 0, EAVE - 2, cells, 2, p.copperDark).opacity(0.35));
   const r0 = inset(TOP) + 1;
   out.push(rect(u, r0, 1, cells - 2 * r0, 3, p.ridge), rect(u, r0, 1, cells - 2 * r0, 0.75, p.ridgeTop));
   for (const ex of [r0 - 2, cells - r0 - 2]) out.push(rect(u, ex, 0, 4, 4, p.ridge), rect(u, ex + 1, 0, 2, 0.75, p.ridgeTop));
@@ -131,7 +131,7 @@ export function crownRyokan(ctx) {
   out.push(rect(u, 0, EAVE, cells, 1, p.woodLight), rect(u, 0, EAVE + 1, cells, 1.5, p.wood));
   for (let x = 0.75; x < cells; x += 2) out.push(rect(u, x, EAVE + 1.25, 1, 1, p.rafterEnd));
   out.push(band(ctx, EAVE + 3, FACE, p.wall), ...bodyTexture(ctx, EAVE + 3, FACE), ...walls(ctx, EAVE + 3, FACE),
-    rect(u, 0, EAVE + 2.5, cells, 1, p.slabShadow).opacity(0.6));
+    shape(u, 0, EAVE + 2.5, cells, 1, p.slabShadow).opacity(0.6));
   for (let x = ctx.WL + 8; x < fx - 6; x += 26) out.push(...lantern(ctx, x, EAVE + 4));
   if (ctx.winter) {
     // Snow thick on the upper slope with a ragged edge, on the ridge, along the gable's edges and
@@ -146,13 +146,13 @@ export function crownRyokan(ctx) {
       const hw = half(y);
       out.push(rect(u, cx - hw - 1.5, y - 0.5, 1.5, 0.75, SNOW), rect(u, cx + hw, y - 0.5, 1.5, 0.75, SNOW));
     }
-    out.push(rect(u, 0, EAVE - 1, cells, 1, SNOW).opacity(0.9));
+    out.push(shape(u, 0, EAVE - 1, cells, 1, SNOW).opacity(0.9));
     for (let x = 1; x < cells - 1; x += 2.5 + (bumpy(x, 63) % 3)) {
       const len = 1 + (bumpy(x, 67) % 4) * 0.75;
-      out.push(rect(u, x, EAVE + 2.5, 0.75, len, ICE).opacity(0.9));
+      out.push(shape(u, x, EAVE + 2.5, 0.75, len, ICE).opacity(0.9));
     }
   }
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: 8 * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: 8 * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -208,7 +208,7 @@ export function lobbyRyokan(ctx) {
   // The noren: three panels on a rod, a white ring on the middle one.
   front.push(rect(u, cx - 11, 10, 22, 0.75, p.woodLight));
   for (const nx of [cx - 10.5, cx - 3.25, cx + 4]) front.push(rect(u, nx, 10.75, 6.5, 9, p.noren), rect(u, nx, 19, 6.5, 0.75, p.norenHem));
-  front.push(rect(u, cx - 2, 13, 4, 4, p.crest).rounded(2 * u), rect(u, cx - 1, 14, 2, 2, p.noren).rounded(u));
+  front.push(shape(u, cx - 2, 13, 4, 4, p.crest).rounded(2 * u), shape(u, cx - 1, 14, 2, 2, p.noren).rounded(u));
   front.push(...lantern(ctx, cx - W - 2.5, 7), ...lantern(ctx, cx + W - 1.5, 7));
   if (dark) front.push(glow(u, cx - 12, 10, 24, 14, LIT_PAPER, 0.22));
 
@@ -223,7 +223,7 @@ export function lobbyRyokan(ctx) {
     }
     front.push(rect(u, bx0 - 0.5, FT - 0.5, bx1 - bx0 + 1, 1, p.bambooDark), rect(u, bx0, FT + 4, bx1 - bx0, 0.75, p.tie),
       rect(u, bx0, FT + 11, bx1 - bx0, 0.75, p.tie));
-    if (ctx.winter) front.push(rect(u, bx0 - 0.5, FT - 2, bx1 - bx0 + 1, 2, SNOW).rounded(u));
+    if (ctx.winter) front.push(shape(u, bx0 - 0.5, FT - 2, bx1 - bx0 + 1, 2, SNOW).rounded(u));
   }
   if (lx >= x0 + 2) {
     const ly = LOBBY_H + 1 - 11;
@@ -241,7 +241,7 @@ export function lobbyRyokan(ctx) {
       "s...s...s",
     ], { k: p.stoneDark, s: p.stone, d: p.stoneDark, L: dark ? LIT_PAPER : "#4a4440" }));
     if (dark) front.push(glow(u, lx - 2, ly + 3, 13, 8, LIT_PAPER, 0.3));
-    if (ctx.winter) front.push(rect(u, lx - 0.75, ly + 0.25, 10.5, 3, SNOW).rounded(1.25 * u), rect(u, lx + 3.5, ly - 0.75, 2, 1.25, SNOW).rounded(0.5 * u));
+    if (ctx.winter) front.push(shape(u, lx - 0.75, ly + 0.25, 10.5, 3, SNOW).rounded(1.25 * u), shape(u, lx + 3.5, ly - 0.75, 2, 1.25, SNOW).rounded(0.5 * u));
   }
   // The bench under the red parasol, on the right.
   const sx = cx + 22;
@@ -250,7 +250,7 @@ export function lobbyRyokan(ctx) {
     front.push(rect(u, px, 9, 0.75, LOBBY_H + 1 - 9, p.benchWood));
     for (const [y, w] of [[5, 6], [6, 12], [7, 16], [8, 18]]) front.push(rect(u, px + 0.4 - w / 2, y, w, 1, y === 8 ? p.parasolDark : p.parasol));
     for (let rx = px + 0.4 - 8.5; rx < px + 9; rx += 2) front.push(rect(u, rx, 9, 1, 0.5, p.parasolDark));
-    if (ctx.winter) front.push(rect(u, px + 0.4 - 5, 3.75, 10, 1.5, SNOW).rounded(0.75 * u), rect(u, px + 0.4 - 8, 5.5, 16, 0.75, SNOW).opacity(0.9));
+    if (ctx.winter) front.push(shape(u, px + 0.4 - 5, 3.75, 10, 1.5, SNOW).rounded(0.75 * u), shape(u, px + 0.4 - 8, 5.5, 16, 0.75, SNOW).opacity(0.9));
     front.push(rect(u, sx, 28, 15, 1.5, p.felt), rect(u, sx, 29.5, 15, 0.5, p.feltDark), rect(u, sx + 1, 30, 1, LOBBY_H + 1 - 30, p.benchWood),
       rect(u, sx + 13, 30, 1, LOBBY_H + 1 - 30, p.benchWood));
     if (ctx.winter) front.push(rect(u, sx, 27.25, 15, 0.75, SNOW));

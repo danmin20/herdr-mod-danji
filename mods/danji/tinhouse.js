@@ -7,7 +7,7 @@
 // Winter piles snow on the roof, the sills and the steps and hangs icicles from the gutter.
 import { div } from "gpui-kit";
 import { SNOW } from "./scene.js";
-import { rect, mix } from "./pixel.js";
+import { rect, shape, flat, mix } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS, DARK_GLASS } from "./styles.js";
 import { walls, band, texture, bodyTexture, glow, facadeX } from "./shell.js";
 import { bikeView, BIKE_BOX } from "./props.js";
@@ -49,8 +49,8 @@ function sash(ctx, x, y, w, h, { lit = true, lace = false, candles = false } = {
   if (night(ctx) && lit) out.push(glow(u, x - 2, y - 2, w + 4, h + 4, LIT_GLASS, 0.12));
   if (g.shine) out.push(rect(u, gx + 1, gy + 1, 1, Math.min(4, gh / 3), p.glassShine), rect(u, gx + gw / 2 + 1.5, mid + 1.5, 1, 2, p.glassShine));
   if (lace) {
-    out.push(rect(u, gx, gy, gw, 2.5, p.lace).opacity(0.9));
-    for (let lx = gx + 0.5; lx < gx + gw - 0.5; lx += 2) out.push(rect(u, lx, gy + 2.5, 1, 0.5, p.lace).opacity(0.9));
+    out.push(shape(u, gx, gy, gw, 2.5, p.lace).opacity(0.9));
+    for (let lx = gx + 0.5; lx < gx + gw - 0.5; lx += 2) out.push(shape(u, lx, gy + 2.5, 1, 0.5, p.lace).opacity(0.9));
   }
   if (candles && night(ctx) && ctx.winter) {
     // The candle arch: seven little bulbs stepping up to the middle on a dark wooden bow.
@@ -85,8 +85,8 @@ function sheeting(ctx, x, y, w, h) {
   for (let rx = Math.ceil(x / 2) * 2; rx < x + w; rx += 2) out.push(rect(u, rx, y, 0.5, h, p.roofHi), rect(u, rx + 1.25, y, 0.5, h, p.roofDark));
   // The sky's sheen on the upper slope, the lap seam, the shade under the eave.
   const lap = y + Math.round(h * 0.55);
-  out.push(rect(u, x, y, w, Math.round(h * 0.3), p.roofHi).opacity(0.22), rect(u, x, lap, w, 0.5, p.roofDark),
-    rect(u, x, y + h - 2, w, 2, p.roofDark).opacity(0.35));
+  out.push(shape(u, x, y, w, Math.round(h * 0.3), p.roofHi).opacity(0.22), rect(u, x, lap, w, 0.5, p.roofDark),
+    shape(u, x, y + h - 2, w, 2, p.roofDark).opacity(0.35));
   return out;
 }
 
@@ -107,7 +107,7 @@ export function crownTinHouse(ctx) {
       const d = (x * 7) % 5 === 0 ? 2.5 : (x * 3) % 4 === 0 ? 1.5 : (x % 3 === 0 ? 0.5 : 0);
       if (d) out.push(rect(u, x, RIDGE + 3.5, 2, d, SNOW));
       // Snow lodged along the lap seam further down the slope.
-      if ((x * 5) % 7 < 4) out.push(rect(u, x, RIDGE + 11.5, 2, 0.75 + ((x * 3) % 2) * 0.5, SNOW).opacity(0.9));
+      if ((x * 5) % 7 < 4) out.push(shape(u, x, RIDGE + 11.5, 2, 0.75 + ((x * 3) % 2) * 0.5, SNOW).opacity(0.9));
     }
     out.push(rect(u, 0, EAVE - 2.5, cells, 2.5, SNOW), rect(u, 0, EAVE - 2.5, cells, 0.5, "#ffffff"));
   }
@@ -118,7 +118,7 @@ export function crownTinHouse(ctx) {
   // The white gutter along the eave, and icicles hanging from it in winter.
   out.push(rect(u, 0, EAVE, cells, 1.5, p.trim), rect(u, 0, EAVE + 1, cells, 0.5, p.trimShade));
   if (ctx.winter) {
-    for (let x = 3; x < cells - 2; x += 3 + (x % 4)) out.push(rect(u, x, GUT, 0.5, 1 + ((x * 5) % 3), ICE).opacity(0.9));
+    for (let x = 3; x < cells - 2; x += 3 + (x % 4)) out.push(shape(u, x, GUT, 0.5, 1 + ((x * 5) % 3), ICE).opacity(0.9));
   }
   // The dormer (kvistur): a gabled bay in the middle of the body, its face ribbed red, its steep roof
   // with white barge boards, a white sash window.
@@ -149,11 +149,11 @@ export function crownTinHouse(ctx) {
     // A wisp of smoke drifting right off the top (the house is warm when it's cold or dark).
     if (ctx.winter || dark) {
       const smoke = dark ? "#8a93a8" : "#eef1f5";
-      out.push(rect(u, chx + 2, 0, 3, 2, smoke).rounded(u).opacity(0.55), rect(u, chx + 5, 0, 3.5, 1.5, smoke).rounded(u).opacity(0.4),
-        rect(u, chx + 8.5, 0, 3, 1, smoke).rounded(u).opacity(0.25));
+      out.push(shape(u, chx + 2, 0, 3, 2, smoke).rounded(u).opacity(0.55), shape(u, chx + 5, 0, 3.5, 1.5, smoke).rounded(u).opacity(0.4),
+        shape(u, chx + 8.5, 0, 3, 1, smoke).rounded(u).opacity(0.25));
     }
   }
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: RIDGE * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: RIDGE * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -234,7 +234,7 @@ export function lobbyTinHouse(ctx) {
   // Snow drifted against the plinth, clear of the door.
   if (ctx.winter) {
     for (const [a, b] of [[0, cx - 10], [cx + 10, cells]]) {
-      for (let x = a; x < b - 1; x += 5) front.push(rect(u, x, LOBBY_H - 1.5 - ((x * 3) % 2), Math.min(5, b - x), 2.5, SNOW).rounded(u));
+      for (let x = a; x < b - 1; x += 5) front.push(shape(u, x, LOBBY_H - 1.5 - ((x * 3) % 2), Math.min(5, b - x), 2.5, SNOW).rounded(u));
     }
   }
   // The bench under the left window, a puffin on it.
@@ -255,7 +255,7 @@ export function lobbyTinHouse(ctx) {
     if (sx - 14 >= 2) front.push(...horse(ctx, sx - 14, LOBBY_H + 1));
     for (const [px, py, pw, ph, a] of [[sx + 1, 30, 3, 4, 0.5], [sx - 0.5, 27, 5, 3, 0.42], [sx + 1, 23.5, 7, 3, 0.34],
       [sx + 3, 20, 8, 2.5, 0.25], [sx + 5, 16.5, 9, 2.5, 0.16], [sx + 8, 13, 8, 2, 0.1]]) {
-      front.push(rect(u, px, py, pw, ph, steam).rounded(Math.min(pw, ph) * u / 2).opacity(ctx.winter ? a + 0.12 : a));
+      front.push(shape(u, px, py, pw, ph, steam).rounded(Math.min(pw, ph) * u / 2).opacity(ctx.winter ? a + 0.12 : a));
     }
   }
   // A bicycle leaning in front of the right window.

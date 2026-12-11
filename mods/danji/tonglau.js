@@ -6,7 +6,7 @@
 // lobby (a cha chaan teng under a striped awning with a vertical neon sign, a metal-gated residential
 // entrance with its stair, a little shop behind a rolling shutter, a red mailbox). No snow in winter.
 import { div } from "gpui-kit";
-import { rect, hash, digits, digitsWidth } from "./pixel.js";
+import { rect, shape, flat, hash, digits, digitsWidth } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS, DARK_GLASS } from "./styles.js";
 import { walls, band, bodyTexture, glow, facadeX } from "./shell.js";
 
@@ -87,13 +87,13 @@ function flatWindow(ctx, x, y, seed, on) {
   if (h % 3 === 0) {
     out.push(rect(u, x - 0.5, y + 1, 7, 0.5, p.grille), rect(u, x - 1, y + 6.5, 8, 1, p.grille), rect(u, x - 1, y + 6.5, 8, 0.5, p.grilleHi));
     for (let bx = x; bx < x + 6.5; bx += 1.5) out.push(rect(u, bx, y + 1, 0.5, 5.5, p.grille));
-    out.push(rect(u, x + 4, y + 5, 1.5, 1.5, p.pot), rect(u, x + 3.5, y + 3.5, 2.5, 1.5, p.leaf).rounded(u * 0.6));
+    out.push(rect(u, x + 4, y + 5, 1.5, 1.5, p.pot), shape(u, x + 3.5, y + 3.5, 2.5, 1.5, p.leaf).rounded(u * 0.6));
   } else if (h % 4 === 1 || h % 4 === 2) {
     // A boxy AC unit hanging under the window on its brackets, with the drip stain under it.
     out.push(rect(u, x, y + 8, 5.5, 3.5, p.ac), rect(u, x, y + 11, 5.5, 0.5, p.acShade), rect(u, x + 0.5, y + 8.5, 3, 2.5, p.acGrille));
     for (let gy = y + 9; gy < y + 11; gy += 0.75) out.push(rect(u, x + 0.5, gy, 3, 0.25, p.acShade));
     out.push(rect(u, x + 4, y + 9, 1, 0.5, p.acShade), rect(u, x + 0.5, y + 11.5, 0.5, 1, p.grille), rect(u, x + 4.5, y + 11.5, 0.5, 1, p.grille));
-    out.push(rect(u, x + 2, y + 12, 1, 1.5, p.wallLine).opacity(0.6));
+    out.push(shape(u, x + 2, y + 12, 1, 1.5, p.wallLine).opacity(0.6));
   }
   return out;
 }
@@ -181,7 +181,7 @@ function billboard(ctx, bx, bw, GEAR) {
     out.push(...word(u, wx, wy, names.slice(0, n), p.boardInk));
     if (wx + ww + 10 < bx + bw) out.push(...pix(u, wx + ww + 3, wy, ["..w.w.", ".w.w..", "......", "yyyyyy", ".yyyy.", "..yy.."], { w: p.boardInk, y: p.neonYellow }));
     // Weathering: a pale streak where the paint has gone.
-    out.push(rect(u, bx + bw - 6, top + 1, 3, ph - 2, p.boardInk).opacity(0.12));
+    out.push(shape(u, bx + bw - 6, top + 1, 3, ph - 2, p.boardInk).opacity(0.12));
   }
   // Lamps on arms over the top edge, shining down on the panel after dark.
   for (const lx of [bx + 4, bx + Math.round(bw / 2), bx + bw - 6]) {
@@ -202,9 +202,9 @@ function stairHouse(ctx, sx, GEAR) {
   if (dark) out.push(glow(u, sx + 9.5, 12.5, 6, 6, LIT_COOL, 0.15));
   // The tanks: pale blue drums with bands, a lid, the overflow pipe down the side.
   for (const tx of [sx + 1, sx + 9]) {
-    out.push(rect(u, tx, 3, 7, top - 4, p.tank), rect(u, tx + 5, 3, 2, top - 4, p.tankShade), rect(u, tx, 2, 7, 1.5, p.tankTop).rounded(u * 0.75),
+    out.push(rect(u, tx, 3, 7, top - 4, p.tank), rect(u, tx + 5, 3, 2, top - 4, p.tankShade), shape(u, tx, 2, 7, 1.5, p.tankTop).rounded(u * 0.75),
       rect(u, tx + 2.5, 1.5, 2, 1, p.tankShade), rect(u, tx, 5, 7, 0.5, p.tankShade), rect(u, tx, 7.5, 7, 0.5, p.tankShade),
-      rect(u, tx + 1, 3.5, 1, 4, p.tankTop).opacity(0.7), rect(u, tx - 0.5, top - 1, 8, 0.5, p.steelDark));
+      shape(u, tx + 1, 3.5, 1, 4, p.tankTop).opacity(0.7), rect(u, tx - 0.5, top - 1, 8, 0.5, p.steelDark));
   }
   out.push(rect(u, sx + w - 1.5, 6, 0.75, GEAR - 6, p.pipe));
   return out;
@@ -216,13 +216,13 @@ function antennas(ctx, ax, GEAR) {
   const out = [rect(u, ax, 1, 0.5, GEAR - 1, p.steelDark)];
   for (const [w, y] of [[7, 3], [5.5, 5], [4, 7]]) out.push(rect(u, ax - w / 2 + 0.25, y, w, 0.5, p.steelDark));
   out.push(...line(u, ax, 9, ax - 5, GEAR - 0.5, p.steel, 0.25), ...line(u, ax + 0.25, 9, ax + 5, GEAR - 0.5, p.steel, 0.25));
-  out.push(rect(u, ax - 0.25, 0, 1, 1, dark ? p.warnLit : p.warn).rounded(u / 2));
+  out.push(shape(u, ax - 0.25, 0, 1, 1, dark ? p.warnLit : p.warn).rounded(u / 2));
   if (dark) out.push(glow(u, ax - 2, -1.5, 4.5, 4, p.warnLit, 0.35));
   const bx = ax + 7;
   out.push(rect(u, bx, 9, 0.5, GEAR - 9, p.steelDark));
   for (const [w, y] of [[4, 9], [3, 10.5]]) out.push(rect(u, bx - w / 2 + 0.25, y, w, 0.5, p.steelDark));
-  out.push(rect(u, bx + 2, 15, 0.5, GEAR - 15, p.steelDark), rect(u, bx + 1, 13, 3.5, 3.5, p.dish).rounded(u * 1.75),
-    rect(u, bx + 2.5, 14.25, 1, 1, p.dishShade).rounded(u / 2));
+  out.push(rect(u, bx + 2, 15, 0.5, GEAR - 15, p.steelDark), shape(u, bx + 1, 13, 3.5, 3.5, p.dish).rounded(u * 1.75),
+    shape(u, bx + 2.5, 14.25, 1, 1, p.dishShade).rounded(u / 2));
   return out;
 }
 
@@ -233,7 +233,7 @@ function cageHut(ctx, hx, hw, GEAR) {
   const top = 11;
   const out = [rect(u, hx, top, hw, GEAR - top, dark ? p.hutInLit : p.hutIn)];
   if (dark) out.push(glow(u, hx - 2, top - 1, hw + 4, GEAR - top + 3, p.lampGlow, 0.18));
-  out.push(rect(u, hx + Math.round(hw / 2), top, 0.25, 3, p.steelDark), rect(u, hx + Math.round(hw / 2) - 0.5, top + 3, 1.25, 1, dark ? p.lampGlow : p.bulbOff).rounded(u / 2));
+  out.push(rect(u, hx + Math.round(hw / 2), top, 0.25, 3, p.steelDark), shape(u, hx + Math.round(hw / 2) - 0.5, top + 3, 1.25, 1, dark ? p.lampGlow : p.bulbOff).rounded(u / 2));
   // A birdcage hanging inside and a chair.
   out.push(...pix(u, hx + 3, top + 2, [".bbb.", "b.b.b", "b.y.b", "b.b.b", "bbbbb"], { b: p.grille, y: p.neonYellow }, 0.75));
   out.push(rect(u, hx + hw - 7, GEAR - 5, 4, 0.75, p.chair), rect(u, hx + hw - 7, GEAR - 5, 0.75, 5, p.chair), rect(u, hx + hw - 3.75, GEAR - 5, 0.75, 5, p.chair), rect(u, hx + hw - 7, GEAR - 8, 0.75, 3, p.chair));
@@ -287,8 +287,8 @@ export function crownTonglau(ctx) {
   const kx = hx - 22;
   if (kx > ax + 8) out.push(...pix(u, kx, GEAR - 4, ["k...k...", "kkkk....", "kekk...k", ".kkkk..k", ".kkkkkk.", ".k.k.k.."], { k: p.cat, e: p.catEye }, 0.75));
   // Light frost on the tanks' lids and the coping is all the Hong Kong winter gets.
-  if (ctx.winter) out.push(rect(u, 0, GEAR, cells, 0.5, p.frost).opacity(0.6));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: GEAR * u };
+  if (ctx.winter) out.push(shape(u, 0, GEAR, cells, 0.5, p.frost).opacity(0.6));
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: GEAR * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -307,7 +307,7 @@ function chaChaanTeng(ctx, a, b) {
   out.push(rect(u, a, 12, b - a, 22, p.shopFrame), rect(u, a + 1, 13, gb - a - 1, 17, p.cafeIn));
   for (let mx = a + 2; mx < gb - 2; mx += 3) out.push(rect(u, mx, 14, 2, 3, (mx - a) % 2 ? p.menu : p.menuY), rect(u, mx + 0.5, 15, 1, 0.25, p.ink), rect(u, mx + 0.5, 16, 1, 0.25, p.ink));
   out.push(rect(u, a + 1, 18, gb - a - 1, 0.5, p.cafeLine), rect(u, a + 1, 24, gb - a - 1, 6, p.cafeTile));
-  for (let tx2 = a + 2; tx2 < gb; tx2 += 2) out.push(rect(u, tx2, 24, 1, 1, p.cafeLine).opacity(0.5));
+  for (let tx2 = a + 2; tx2 < gb; tx2 += 2) out.push(shape(u, tx2, 24, 1, 1, p.cafeLine).opacity(0.5));
   // A booth table, two stools, a cup of milk tea, a fan on the ceiling.
   const t = a + Math.round((gb - a) / 2) - 4;
   out.push(rect(u, t, 22, 8, 1, p.tableTop), rect(u, t + 3.5, 23, 1, 5, p.steelDark), rect(u, t + 2, 28, 4, 0.5, p.steelDark));
@@ -315,7 +315,7 @@ function chaChaanTeng(ctx, a, b) {
   for (const sx of [t - 4, t + 10]) out.push(rect(u, sx, 25, 3, 1, p.stool), rect(u, sx + 1, 26, 1, 3, p.steelDark));
   out.push(rect(u, t + 3.5, 13, 0.5, 5, p.steelDark), rect(u, t + 1, 18, 6, 0.5, p.steelDark));
   if (dark) out.push(glow(u, a + 1, 13, gb - a - 1, 17, p.lampGlow, 0.2));
-  else out.push(rect(u, a + 2, 13.5, 1, 6, p.glassShine).opacity(0.8), rect(u, a + 1, 13, gb - a - 1, 17, p.glass).opacity(0.18));
+  else out.push(shape(u, a + 2, 13.5, 1, 6, p.glassShine).opacity(0.8), shape(u, a + 1, 13, gb - a - 1, 17, p.glass).opacity(0.18));
   out.push(rect(u, a + 1, 30, gb - a - 1, 4, p.granite), rect(u, a + 1, 30, gb - a - 1, 0.5, p.graniteLine));
   // The glass door.
   out.push(rect(u, gb + 1, 13, 8, 21, dark ? p.cafeIn : p.glass), rect(u, gb + 1.5, 21, 1, 4, p.steelHi), rect(u, gb, 13, 1, 21, p.shopFrame));
@@ -380,7 +380,7 @@ function shutterShop(ctx, s, e) {
     out.push(rect(u, s + 1, 10, e - s - 2, 24, p.shutter));
     for (let y = 10.75; y < 34; y += 1) out.push(rect(u, s + 1, y, e - s - 2, 0.25, p.shutterLine));
     out.push(rect(u, s + 1, 32.5, e - s - 2, 1, p.shutterDark), rect(u, s + (e - s) / 2 - 1.5, 31.5, 3, 0.75, p.shutterDark));
-    out.push(rect(u, s + 4, 18, 5, 4, p.poster).opacity(0.7), rect(u, s + 4.5, 19, 4, 0.5, p.board).opacity(0.7));
+    out.push(shape(u, s + 4, 18, 5, 4, p.poster).opacity(0.7), shape(u, s + 4.5, 19, 4, 0.5, p.board).opacity(0.7));
   } else {
     out.push(rect(u, s + 1, 10, e - s - 2, 24, p.shopIn), rect(u, s + 1, 10, e - s - 2, 2, p.shutter), rect(u, s + 1, 11.5, e - s - 2, 0.5, p.shutterDark));
     const goods = [p.goods1, p.goods2, p.goods3, p.goods4];
@@ -415,7 +415,7 @@ function crates(ctx, x) {
   const { u, p } = ctx, out = [];
   for (const [cx, c] of [[x, p.goods1], [x + 6, p.leaf]]) {
     out.push(rect(u, cx, LOBBY_H - 3, 5, 4, p.crate), rect(u, cx, LOBBY_H - 1.5, 5, 0.5, p.crateLine));
-    for (let i = 0; i < 4; i++) out.push(rect(u, cx + 0.25 + i * 1.2, LOBBY_H - 4 + (i % 2) * 0.4, 1.2, 1.2, c).rounded(u * 0.6));
+    for (let i = 0; i < 4; i++) out.push(shape(u, cx + 0.25 + i * 1.2, LOBBY_H - 4 + (i % 2) * 0.4, 1.2, 1.2, c).rounded(u * 0.6));
   }
   return out;
 }

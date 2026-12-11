@@ -5,7 +5,7 @@
 // hanok.js's (hanok), and one file each for tonglau, haussmann, burgher, cycladic, tinhouse, ryokan; the rooms
 // rooms.js's.
 import { div } from "gpui-kit";
-import { rect, box } from "./pixel.js";
+import { rect, box, flat } from "./pixel.js";
 import { SLAB, LOBBY_H, GROUND_H } from "./styles.js";
 import { walls, band, bodyTexture, lintel, ledge, ground, tree, underStreet } from "./shell.js";
 import { crownKapt, crownApartment, crownMinka, lobbyKapt, lobbyApartment, lobbyMinka } from "./asia.js";
@@ -32,7 +32,7 @@ export function crown(ctx) {
   const c = make(ctx);
   const { u } = ctx, top = c.overlap / u;
   const el = div().relative().w(ctx.W).h(c.height).flex_none()
-    .children(underStreet(ctx, top, c.height / u - top))
+    .children(flat(underStreet(ctx, top, c.height / u - top)))
     .child(c.el.absolute().left(0).top(0));
   return { ...c, el };
 }
@@ -44,11 +44,11 @@ export function storey(ctx, { id, roomCells, room, plateEl, onClick, onRight, ti
   const { u } = ctx, L = ctx.lintel;
   const h = L + roomCells + SLAB;
   const el = div().id(id).relative().w(ctx.W).h(h * u).flex_none()
-    .children(lintel(ctx, 0))
-    .child(box(u, ctx.WL, L, ctx.IW, roomCells).overflow_hidden().child(room))
-    .children(ledge(ctx, L + roomCells))
-    .children(walls(ctx, 0, h))
-    .children(({ hotel: facadeHotel, hanok: facadeHanok, tonglau: facadeTonglau, haussmann: facadeHaussmann, burgher: facadeBurgher, cycladic: facadeCycladic, tinhouse: facadeTinHouse, ryokan: facadeRyokan }[ctx.key] ?? facadeStorey)(ctx, h, { index, lit, L, roomCells }))
+    .children(flat([...lintel(ctx, 0),
+      box(u, ctx.WL, L, ctx.IW, roomCells).overflow_hidden().child(room),
+      ...ledge(ctx, L + roomCells),
+      ...walls(ctx, 0, h),
+      ...({ hotel: facadeHotel, hanok: facadeHanok, tonglau: facadeTonglau, haussmann: facadeHaussmann, burgher: facadeBurgher, cycladic: facadeCycladic, tinhouse: facadeTinHouse, ryokan: facadeRyokan }[ctx.key] ?? facadeStorey)(ctx, h, { index, lit, L, roomCells })]))
     .child(div().absolute().left((ctx.WL + 2) * u).top((L * u - 15) / 2).child(plateEl))
     .when(Boolean(tip), (e) => e.tooltip(tip))
     .when(Boolean(onClick), (e) => e.cursor_pointer().on_click(onClick))
@@ -70,7 +70,7 @@ export function emptyBand(ctx, { id, plateEl, onClick, tip }) {
     out.push(rect(u, x, 3, 10, 6, p.trim ?? p.frame ?? p.wallLine), rect(u, x + 1, 4, 8, 4, p.shut), rect(u, x + 5, 4, 1, 4, p.shutLine));
   }
   out.push(...ledge(ctx, BODY), ...walls(ctx, 0, h));
-  const el = div().id(id).relative().w(ctx.W).h(h * u).flex_none().cursor_pointer().children(out)
+  const el = div().id(id).relative().w(ctx.W).h(h * u).flex_none().cursor_pointer().children(flat(out))
     .child(div().absolute().left(0).top(0).w(ctx.W).h(BODY * u).flex().flex_row().items_center().justify_center().child(plateEl))
     .on_click(onClick).when(Boolean(tip), (e) => e.tooltip(tip));
   return { el, height: h * u };
@@ -86,13 +86,8 @@ export function lobby(ctx) {
   const body = make(ctx);
   const h = LOBBY_H + GROUND_H;
   const el = div().relative().w(ctx.W).h(h * u).flex_none()
-    .children(body.back)
-    .children(walls(ctx, 0, LOBBY_H))
-    .children(body.wallsOver ?? [])
-    .children(ground(ctx, LOBBY_H))
-    .children(body.front)
-    .when(Boolean(body.tree) && ctx.town?.seasons !== false, (e) => e.child(tree(ctx, body.tree)))
-    .children(body.over ?? [])
-    .children(frontDoor(ctx, body.spots));
+    .children(flat([...body.back, ...walls(ctx, 0, LOBBY_H), ...(body.wallsOver ?? []), ...ground(ctx, LOBBY_H), ...body.front,
+      ...(body.tree && ctx.town?.seasons !== false ? [tree(ctx, body.tree)] : []),
+      ...(body.over ?? []), ...frontDoor(ctx, body.spots)]));
   return { el, height: h * u };
 }

@@ -3,7 +3,7 @@
 // the fire escape for the brownstone, a white bay window for the terrace).
 import { div } from "gpui-kit";
 import { SNOW } from "./scene.js";
-import { rect, mix } from "./pixel.js";
+import { rect, shape, flat, mix } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS, DARK_GLASS } from "./styles.js";
 import { walls, band, bodyTexture, texture, glow, facadeX } from "./shell.js";
 
@@ -36,7 +36,7 @@ function bayWindow(ctx, x, y, h, lit) {
     rect(u, x + 1, y + 3, 14, h - 3, p.trim),
     rect(u, x + 2, y + 4, 2, gh, g.side), rect(u, x + 5, y + 4, 6, gh, g.glass), rect(u, x + 12, y + 4, 2, gh, g.side),
     rect(u, x + 2, mid, 12, 1, p.trim), rect(u, x + 1, y + 3, 1, h - 3, p.trimShade),
-    rect(u, x + 2, y + h - 4, 12, 3, p.trim), rect(u, x + 2, y + h - 4, 12, 0.5, p.trimShade), rect(u, x + 7, y + h - 4, 2, 3, p.trimShade).opacity(0.5)];
+    rect(u, x + 2, y + h - 4, 12, 3, p.trim), rect(u, x + 2, y + h - 4, 12, 0.5, p.trimShade), shape(u, x + 7, y + h - 4, 2, 3, p.trimShade).opacity(0.5)];
   if (g.shine) out.push(rect(u, x + 6, y + 5, 1, 3, p.glassShine));
   if (ctx.winter) out.push(rect(u, x, y - 1, 16, 1, SNOW));
   return out;
@@ -104,7 +104,7 @@ export function crownBrownstone(ctx) {
     out.push(rect(u, 0, TOP - 1, cells, 1, SNOW), rect(u, tx, 2, 12, 1, SNOW), rect(u, tx + 3, 0.5, 6, 0.5, SNOW), rect(u, 29, 8.5, 3, 0.5, SNOW));
     for (const [cx0, cy, cw] of [[10, 5, 7], [Math.round(cells - 22), 8, 6]]) out.push(rect(u, cx0 - 1, cy - 1.5, cw + 2, 0.5, SNOW));
   }
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: TOP * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: TOP * u };
 }
 
 // A slate roof with terracotta ridge tiles and a dormer, between chimney stacks with clay pots; a
@@ -128,7 +128,7 @@ export function crownTerrace(ctx) {
       const d = (Math.floor(x) * 7) % 5 === 0 ? 2 : (Math.floor(x) * 3) % 4 === 0 ? 1 : 0;
       if (d) out.push(rect(u, x, TOP + 3.5, 2, d, SNOW));
     }
-    out.push(rect(u, 0, R - 1, cells, 1, SNOW).opacity(0.85));
+    out.push(shape(u, 0, R - 1, cells, 1, SNOW).opacity(0.85));
   }
   // A dormer in the middle: lead cheeks and cap, a white sash.
   const dx = Math.round(ctx.WL + ctx.IW / 2 - 7);
@@ -149,7 +149,7 @@ export function crownTerrace(ctx) {
   out.push(rect(u, 0, R, cells, 1, p.trim), rect(u, 0, R + 1, cells, 0.5, p.slabShadow));
   out.push(band(ctx, R + 1, FACE, p.wall), ...bodyTexture(ctx, R + 1, FACE), ...walls(ctx, R + 1, FACE));
   out.push(rect(u, 0, R + 1, cells, 0.5, p.slabShadow));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (TOP - 1) * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: (TOP - 1) * u };
 }
 
 // A red K6 telephone kiosk standing on the ground line with its left at x: a domed roof with the
@@ -236,7 +236,7 @@ export function lobbyBrownstone(ctx) {
   }
   front.push(rect(u, cx - 15, 29, 1.5, 5, p.iron), rect(u, cx - 15.5, 28, 2.5, 1, p.ironHi));
   front.push(rect(u, cx + 13.5, 29, 1.5, 5, p.iron), rect(u, cx + 13, 28, 2.5, 1, p.ironHi));
-  if (ctx.winter) front.push(rect(u, cx - 10, 0, 20, 1, SNOW).top(-0.5 * u), rect(u, cx - 15.5, 27.5, 2.5, 0.5, SNOW), rect(u, cx + 13, 27.5, 2.5, 0.5, SNOW));
+  if (ctx.winter) front.push(shape(u, cx - 10, 0, 20, 1, SNOW).top(-0.5 * u), rect(u, cx - 15.5, 27.5, 2.5, 0.5, SNOW), rect(u, cx + 13, 27.5, 2.5, 0.5, SNOW));
   return { back, wallsOver, front, over: [], tree: { side: "right", x: cx + 32 } };
 }
 
@@ -261,7 +261,7 @@ export function lobbyTerrace(ctx) {
     rect(u, cx - 0.25, 9, 0.5, 3, p.trim), rect(u, cx - 5, 11.5, 10, 0.5, p.trim));
   back.push(rect(u, cx - 5, 12, 10, 21, p.door));
   for (const [px, py, ph] of [[cx - 4, 13, 8], [cx + 0.5, 13, 8], [cx - 4, 22, 10], [cx + 0.5, 22, 10]]) back.push(rect(u, px, py, 3.5, ph, p.doorPanel));
-  back.push(rect(u, cx + 3.75, 13, 0.5, 19, p.doorShine), rect(u, cx - 3.25, 13, 0.5, 6, p.doorShine).opacity(0.6));
+  back.push(rect(u, cx + 3.75, 13, 0.5, 19, p.doorShine), shape(u, cx - 3.25, 13, 0.5, 6, p.doorShine).opacity(0.6));
   back.push(rect(u, cx - 0.5, 16, 1, 1.5, p.brass), rect(u, cx - 1.5, 20.5, 3, 0.5, p.brass), rect(u, cx + 2.5, 24, 1, 1, p.brass));
   back.push(rect(u, cx - 7, 33, 14, 1, p.step), rect(u, cx - 7, 33.5, 14, 0.5, p.stepShadow));
   // The portico: two columns under an entablature, a lantern hanging under it.

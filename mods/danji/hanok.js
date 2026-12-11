@@ -6,7 +6,7 @@
 // jangdokdae's row of onggi pots and a dog house with a white jindo).
 import { div } from "gpui-kit";
 import { SNOW, FIELD_ROOF } from "./scene.js";
-import { rect, mix } from "./pixel.js";
+import { rect, shape, flat, mix } from "./pixel.js";
 import { LOBBY_H } from "./styles.js";
 import { walls, band, glow, facadeX } from "./shell.js";
 
@@ -122,8 +122,8 @@ export function crownHanok(ctx) {
   for (let x = 0.5; x < cells - 1; x += 2) out.push(rect(u, x, EAVE + 1, 1, 1, p.rafterEnd));
   out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
   out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
-  out.push(rect(u, facadeX(ctx) + 2, FACE + 1, 12, 2, p.woodLight).opacity(0.5));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
+  out.push(shape(u, facadeX(ctx) + 2, FACE + 1, 12, 2, p.woodLight).opacity(0.5));
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: FIELD_ROOF * u };
 }
 
 // Jeju's choga: a fat, low thatched roof, rounded like a loaf: lit straw on its crown darkening down to
@@ -160,7 +160,7 @@ function crownChoga(ctx) {
       else if (r < 0.16) out.push(rect(u, x, y, 1, 0.5, p.thatchDark));
     }
     // combed straw: a fine streak down each column, of random length
-    out.push(rect(u, x + 0.5, top + 1 + Math.floor(hash(x, 11) * 3), 0.5, 3 + Math.floor(hash(x, 12) * (H - 6)), hash(x, 13) < 0.5 ? p.thatchLight : p.thatchDark).opacity(0.6));
+    out.push(shape(u, x + 0.5, top + 1 + Math.floor(hash(x, 11) * 3), 0.5, 3 + Math.floor(hash(x, 12) * (H - 6)), hash(x, 13) < 0.5 ? p.thatchLight : p.thatchDark).opacity(0.6));
     // the rolled eave's lip: a highlight along its top, bulging half a cell below the line
     out.push(rect(u, x, EAVE - 1.5, 1, 0.5, p.thatchDark), rect(u, x, EAVE + 1, 1, hash(x, 5) < 0.4 ? 0.5 : 0.25, p.thatchShade));
     // the rope net
@@ -177,14 +177,14 @@ function crownChoga(ctx) {
   // the crest: a rounded roll of bundled straw along the top
   const a = tops.findIndex((t) => t <= TOP), b = n - a;
   if (a >= 0 && b > a) {
-    out.push(rect(u, a - 1, TOP - 1.5, b - a + 2, 2, p.thatchDark).rounded(u), rect(u, a, TOP - 1.5, b - a, 0.75, p.thatchLight).rounded(u * 0.4));
+    out.push(shape(u, a - 1, TOP - 1.5, b - a + 2, 2, p.thatchDark).rounded(u), shape(u, a, TOP - 1.5, b - a, 0.75, p.thatchLight).rounded(u * 0.4));
     for (let x = a + 5; x < b - 2; x += 10) out.push(rect(u, x, TOP - 1.5, 0.5, 2, p.rope));
-    if (ctx.winter) out.push(rect(u, a - 1, TOP - 2, b - a + 2, 1, SNOW).rounded(u * 0.5));
+    if (ctx.winter) out.push(shape(u, a - 1, TOP - 2, b - a + 2, 1, SNOW).rounded(u * 0.5));
   }
   // under the eave: the beam, the plastered face between the posts
   out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
   out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: FIELD_ROOF * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -220,10 +220,10 @@ function batdam(ctx, a, b, y) {
       const x0 = Math.max(a, sx), x1 = Math.min(b, sx + w);
       if (x1 - x0 >= 1.5) {
         const lift = (i + r) % 3 === 0 ? 0.5 : 0;
-        out.push(rect(u, x0, ry - lift, x1 - x0, 2.5 + lift, p.dryStone).rounded(u),
+        out.push(shape(u, x0, ry - lift, x1 - x0, 2.5 + lift, p.dryStone).rounded(u),
           rect(u, x0 + 0.5, ry - lift + 0.5, Math.max(0.5, x1 - x0 - 1.5), 0.5, p.stoneHi));
         if (i % 2 === 0) out.push(rect(u, x0 + 1, ry + 1.5, 0.5, 0.5, p.stonePit));
-        if (ctx.winter && r === 2) out.push(rect(u, x0, ry - lift - 0.5, x1 - x0, 1, SNOW).rounded(u * 0.5));
+        if (ctx.winter && r === 2) out.push(shape(u, x0, ry - lift - 0.5, x1 - x0, 1, SNOW).rounded(u * 0.5));
       }
       sx += w + 0.5;
     }
@@ -236,9 +236,9 @@ function batdam(ctx, a, b, y) {
 function jeongnang(ctx, gl, gr, y) {
   const { u } = ctx, p = jejuColors(ctx), out = [];
   for (const px of [gl - 3, gr]) {
-    out.push(rect(u, px, y - 13, 3, 13, p.post).rounded(u * 0.6), rect(u, px + 0.5, y - 12.5, 1, 11, p.postHi).opacity(0.7));
+    out.push(shape(u, px, y - 13, 3, 13, p.post).rounded(u * 0.6), shape(u, px + 0.5, y - 12.5, 1, 11, p.postHi).opacity(0.7));
     for (const hy of [y - 11, y - 8, y - 5]) out.push(rect(u, px + 1, hy, 1, 1, p.postHole));
-    if (ctx.winter) out.push(rect(u, px, y - 13.5, 3, 1, SNOW).rounded(u * 0.5));
+    if (ctx.winter) out.push(shape(u, px, y - 13.5, 3, 1, SNOW).rounded(u * 0.5));
   }
   for (const hy of [y - 11, y - 8, y - 5]) {
     out.push(rect(u, gl - 2, hy + 0.1, gr - gl + 4, 0.9, p.pole), rect(u, gl - 2, hy + 0.1, gr - gl + 4, 0.3, p.poleHi));
@@ -258,11 +258,11 @@ function plankDoor(ctx, cx) {
   let x = dl;
   widths.forEach((w, i) => {
     const t = top + (i % 2 ? 0.5 : 0);
-    out.push(rect(u, x, t, w - 0.5, LOBBY_H - 1 - t, i % 2 ? p.doorPlank : p.doorWood), rect(u, x, t, 0.5, LOBBY_H - 1 - t, p.woodLight).opacity(0.5));
+    out.push(rect(u, x, t, w - 0.5, LOBBY_H - 1 - t, i % 2 ? p.doorPlank : p.doorWood), shape(u, x, t, 0.5, LOBBY_H - 1 - t, p.woodLight).opacity(0.5));
     x += w;
   });
   out.push(rect(u, dl - 0.5, top + 9, dr - dl + 1, 1.5, p.woodLight), rect(u, dl - 0.5, top + 10, dr - dl + 1, 0.5, p.doorDark));
-  out.push(rect(u, dr - 3.5, top + 12, 1.5, 2.5, p.rope).rounded(u * 0.6), rect(u, dr - 3, top + 12.5, 0.5, 1.5, gap));
+  out.push(shape(u, dr - 3.5, top + 12, 1.5, 2.5, p.rope).rounded(u * 0.6), rect(u, dr - 3, top + 12.5, 0.5, 1.5, gap));
   if (night(ctx)) out.push(glow(u, dl - 2, top - 2, dr - dl + 4, LOBBY_H - top, HANJI_LIT, 0.08));
   return out;
 }
@@ -275,10 +275,10 @@ function pungchae(ctx, cx) {
   for (const px of [a + 1, b - 2]) out.push(rect(u, px, 5, 1, LOBBY_H - 6, p.wood), rect(u, px, 5, 0.5, LOBBY_H - 6, p.woodLight));
   // the mat: rows of straw sloping out, thicker at the outer edge, a ragged fringe
   out.push(rect(u, a, 1.5, b - a, 1.5, p.thatchLight), rect(u, a - 0.5, 3, b - a + 1, 2, p.thatch), rect(u, a - 1, 5, b - a + 2, 1.5, p.thatchDark));
-  for (let x = a; x < b; x += 2) out.push(rect(u, x + 0.5, 1.5, 0.5, 4.5, p.thatchShade).opacity(0.45));
+  for (let x = a; x < b; x += 2) out.push(shape(u, x + 0.5, 1.5, 0.5, 4.5, p.thatchShade).opacity(0.45));
   for (let x = a - 1; x < b + 1; x++) out.push(rect(u, x, 6.5, 1, (x * 7) % 3 === 0 ? 1 : 0.5, p.thatchShade));
   out.push(rect(u, a, 3.5, b - a, 0.5, p.rope));
-  if (ctx.winter) out.push(rect(u, a, 1, b - a, 1, SNOW).rounded(u * 0.5));
+  if (ctx.winter) out.push(shape(u, a, 1, b - a, 1, SNOW).rounded(u * 0.5));
   return out;
 }
 
@@ -317,8 +317,8 @@ export function lobbyHanok(ctx) {
       }
     }
     back.push(...pix(u, cx - 2, 12, [".RR.", "RRRB", "RBBB", ".BB."], { R: p.taeRed, B: p.taeBlue }));
-    back.push(rect(u, cx - 2.5, 19, 1, 1, p.stud), rect(u, cx + 1.5, 19, 1, 1, p.stud), rect(u, cx - 2.5, 20, 1, 1.5, p.doorDark).opacity(0.5),
-      rect(u, cx + 1.5, 20, 1, 1.5, p.doorDark).opacity(0.5));
+    back.push(rect(u, cx - 2.5, 19, 1, 1, p.stud), rect(u, cx + 1.5, 19, 1, 1, p.stud), shape(u, cx - 2.5, 20, 1, 1.5, p.doorDark).opacity(0.5),
+      shape(u, cx + 1.5, 20, 1, 1.5, p.doorDark).opacity(0.5));
     back.push(rect(u, gl - 1, 33, gr - gl + 2, 1, p.stoneTop));
   }
   // Over the walls: the stone base and a lattice window on the street front.

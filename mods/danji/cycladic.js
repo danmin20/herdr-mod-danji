@@ -7,7 +7,7 @@
 // arched niche, magenta bougainvillea climbing the wall over the door and a ginger cat asleep on the
 // step). No real snow on Santorini: winter leaves it as it is.
 import { div } from "gpui-kit";
-import { rect } from "./pixel.js";
+import { rect, shape, flat } from "./pixel.js";
 import { LOBBY_H, LIT_GLASS, DARK_GLASS } from "./styles.js";
 import { walls, band, glow, facadeX } from "./shell.js";
 
@@ -33,7 +33,7 @@ function pix(u, x, y, rows, key) {
 // An arch w wide and h tall at (x, y): a round top over straight sides.
 function arch(u, x, y, w, h, color) {
   const r = w / 2;
-  return [rect(u, x, y, w, w, color).rounded(r * u), rect(u, x, y + r, w, h - r, color)];
+  return [shape(u, x, y, w, w, color).rounded(r * u), rect(u, x, y + r, w, h - r, color)];
 }
 
 // A window w x h at (x, y) between open blue shutters (3 cells each, outside it): a white reveal,
@@ -44,7 +44,7 @@ function shutterWindow(ctx, x, y, w, h, lit) {
   const out = [];
   for (const sx of [x - 3.5, x + w + 0.5]) {
     out.push(rect(u, sx, y, 3, h, p.blue), rect(u, sx, y, 3, 0.5, p.blueLight), rect(u, sx + 2.5, y, 0.5, h, p.blueDark));
-    for (let ly = y + 1.5; ly < y + h - 1; ly += 1.5) out.push(rect(u, sx + 0.5, ly, 2, 0.5, p.blueDark).opacity(0.7));
+    for (let ly = y + 1.5; ly < y + h - 1; ly += 1.5) out.push(shape(u, sx + 0.5, ly, 2, 0.5, p.blueDark).opacity(0.7));
   }
   out.push(rect(u, x - 0.5, y - 0.5, w + 1, h + 1, p.wallShade), rect(u, x, y, w, h, p.blue), rect(u, x + 1, y + 1, w - 2, h - 2, glass));
   out.push(rect(u, x + w / 2 - 0.5, y + 1, 1, h - 2, p.blue), rect(u, x + 1, y + Math.round(h * 0.4), w - 2, 1, p.blue));
@@ -62,10 +62,10 @@ function pot(ctx, x, y, w, flowers = true) {
   const out = [rect(u, x - 0.5, top, w + 1, 1, p.potRim), rect(u, x, top + 1, w, h - 1, p.pot), rect(u, x + 0.5, y - 0.5, w - 1, 0.5, p.potDark),
     rect(u, x + 0.5, top + 1, 0.5, h - 2, p.potHi)];
   // The leaves, a mound over the rim; the blooms on top.
-  out.push(rect(u, x - 0.5, top - 2, w + 1, 2, p.leaf).rounded(u), rect(u, x + 0.5, top - 3, w - 1, 1.5, p.leafLight).rounded(u * 0.75));
+  out.push(shape(u, x - 0.5, top - 2, w + 1, 2, p.leaf).rounded(u), shape(u, x + 0.5, top - 3, w - 1, 1.5, p.leafLight).rounded(u * 0.75));
   if (flowers) {
     for (let i = 0, fx = x; fx < x + w; i++, fx += 2) {
-      out.push(rect(u, fx, top - 3.5 - (i % 2), 1.5, 1.5, i % 3 === 1 ? p.geraniumHi : p.geranium).rounded(u * 0.5));
+      out.push(shape(u, fx, top - 3.5 - (i % 2), 1.5, 1.5, i % 3 === 1 ? p.geraniumHi : p.geranium).rounded(u * 0.5));
     }
   }
   return out;
@@ -94,7 +94,7 @@ function bougainvillea(ctx, x, y, w, h, density = 0.6) {
       const edge = Math.min(gx, w - gx, gy * 2, (h - gy) * 2) / 4;
       if ((n % 100) / 100 > density * Math.min(1, edge + 0.35)) continue;
       const c = n % 7 === 0 ? p.leaf : tone[n % 3];
-      out.push(rect(u, x + gx, y + gy, 1.5 + (n % 2) * 0.5, 1.5, c).rounded(u * 0.5));
+      out.push(shape(u, x + gx, y + gy, 1.5 + (n % 2) * 0.5, 1.5, c).rounded(u * 0.5));
     }
   }
   return out;
@@ -115,17 +115,17 @@ export function crownCycladic(ctx) {
   // The upper house: a white cube with soft corners and a parapet lip, its shaded side, a blue door
   // under an arch, a shuttered window, a small lamp; a white chimney on its roof.
   const bx = ctx.WL + 1, bw = Math.max(30, Math.round((x0 - ctx.WL) * 0.4)), bt = P - 12, br = bx + bw;
-  out.push(rect(u, bx + bw - 10.5, bt - 5.5, 8, 2.5, p.outline).rounded(u), rect(u, bx + bw - 9.5, bt - 4, 6, 5, p.outline).rounded(u * 1.5));
-  out.push(rect(u, bx + bw - 9, bt - 4, 5, 5, p.wall).rounded(u * 1.5), rect(u, bx + bw - 10, bt - 5, 7, 1.5, p.wall).rounded(u * 0.75),
+  out.push(shape(u, bx + bw - 10.5, bt - 5.5, 8, 2.5, p.outline).rounded(u), shape(u, bx + bw - 9.5, bt - 4, 6, 5, p.outline).rounded(u * 1.5));
+  out.push(shape(u, bx + bw - 9, bt - 4, 5, 5, p.wall).rounded(u * 1.5), shape(u, bx + bw - 10, bt - 5, 7, 1.5, p.wall).rounded(u * 0.75),
     rect(u, bx + bw - 8.5, bt - 3.5, 1, 1.5, p.wallShade), rect(u, bx + bw - 6, bt - 3.5, 1, 1.5, p.wallShade));
-  out.push(rect(u, bx - 0.5, bt - 0.5, bw + 1, P - bt + 1.5, p.outline).rounded(u * 2));
-  out.push(rect(u, bx, bt, bw, P - bt + 1, p.wall).rounded(u * 1.5), rect(u, bx, bt + 2, bw, P - bt - 1, p.wall),
+  out.push(shape(u, bx - 0.5, bt - 0.5, bw + 1, P - bt + 1.5, p.outline).rounded(u * 2));
+  out.push(shape(u, bx, bt, bw, P - bt + 1, p.wall).rounded(u * 1.5), rect(u, bx, bt + 2, bw, P - bt - 1, p.wall),
     rect(u, br - 2, bt + 1, 2, P - bt, p.wallEdge), rect(u, bx + 1, bt, bw - 2, 0.5, p.slabTop), rect(u, bx, bt + 2, bw, 0.5, p.wallLine));
   const door = bx + Math.round(bw * 0.62);
   out.push(...arch(u, door - 0.5, bt + 3.5, 6, P - bt - 3.5, p.wallShade), ...arch(u, door, bt + 4, 5, P - bt - 4, p.blue),
     rect(u, door + 2.25, bt + 7, 0.5, P - bt - 7, p.blueDark), rect(u, door + 3.5, bt + 9, 0.5, 0.5, p.brass));
   out.push(...shutterWindow(ctx, bx + 8, bt + 4, 5, 5, true));
-  out.push(rect(u, door + 6.5, bt + 4, 1.5, 1.5, dark ? p.lamp : p.wallShade).rounded(u * 0.75));
+  out.push(shape(u, door + 6.5, bt + 4, 1.5, 1.5, dark ? p.lamp : p.wallShade).rounded(u * 0.75));
   if (dark) out.push(glow(u, door + 2, bt + 1, 10, 8, p.lamp, 0.3));
   out.push(...bougainvillea(ctx, bx - 1, bt - 1, 9, 10, 0.85));
 
@@ -152,7 +152,7 @@ export function crownCycladic(ctx) {
     const dy = R - r - 0.5, hw = Math.round(Math.sqrt(R * R - dy * dy) * 2) / 2;
     out.push(rect(u, dcx - hw, domeY + r, hw * 2, 1, p.blue));
     // A light on its upper left, a shade down its right.
-    if (r > 0 && r < R - 1) out.push(rect(u, dcx - hw + 1.5, domeY + r, Math.max(0.5, Math.round(hw * 0.3)), 1, p.blueLight).opacity(0.85),
+    if (r > 0 && r < R - 1) out.push(shape(u, dcx - hw + 1.5, domeY + r, Math.max(0.5, Math.round(hw * 0.3)), 1, p.blueLight).opacity(0.85),
       rect(u, dcx + hw - Math.max(1, Math.round(hw * 0.3)), domeY + r, Math.max(1, Math.round(hw * 0.3)), 1, p.blueDark));
   }
   out.push(rect(u, dcx - R - 0.5, drumY - 0.5, dw + 1, 1, p.slabTop), rect(u, dcx - R - 0.5, drumY + 0.5, dw + 1, 0.5, p.slabShadow));
@@ -169,9 +169,9 @@ export function crownCycladic(ctx) {
   // The bell gable over the street front: two piers and a round-topped crown around an open arch
   // (the road shows through it), a bronze bell hanging in it, a cross on top.
   const gw = 14, gx = Math.round(x0 + (ctx.WR - gw) / 2) - 1, gTop = P - 14, oa = gx + 4, ow = 6;
-  out.push(rect(u, gx + 1.5, gTop - 3.5, gw - 3, 6, p.outline).rounded(u * 3), rect(u, gx - 0.5, gTop - 0.5, gw + 1, 3, p.outline).rounded(u * 1.2),
+  out.push(shape(u, gx + 1.5, gTop - 3.5, gw - 3, 6, p.outline).rounded(u * 3), shape(u, gx - 0.5, gTop - 0.5, gw + 1, 3, p.outline).rounded(u * 1.2),
     rect(u, gx - 0.5, gTop + 2, oa - gx + 1, P - gTop - 2, p.outline), rect(u, oa + ow - 0.5, gTop + 2, gx + gw - oa - ow + 1, P - gTop - 2, p.outline));
-  out.push(rect(u, gx + 2, gTop - 3, gw - 4, 5, p.wall).rounded(u * 2.5), rect(u, gx, gTop, gw, 3, p.wall).rounded(u * 1));
+  out.push(shape(u, gx + 2, gTop - 3, gw - 4, 5, p.wall).rounded(u * 2.5), shape(u, gx, gTop, gw, 3, p.wall).rounded(u * 1));
   out.push(rect(u, gx, gTop + 2, oa - gx, P - gTop - 2, p.wall), rect(u, oa + ow, gTop + 2, gx + gw - oa - ow, P - gTop - 2, p.wall));
   out.push(rect(u, gx + gw - 1.5, gTop, 1.5, P - gTop, p.wallEdge), rect(u, gx + 3, gTop - 3, gw - 6, 0.5, p.slabTop));
   // The arch's round top: fill the corners of the opening's top so it reads round.
@@ -185,9 +185,9 @@ export function crownCycladic(ctx) {
   out.push(rect(u, gx + gw / 2 - 0.5, gTop - 8, 1, 5, p.cross), rect(u, gx + gw / 2 - 2, gTop - 6.5, 4, 1, p.cross));
 
   // The parapet across the roof, soft-ended, with a raised rounded "ear" at each end; its shadow.
-  out.push(rect(u, 0, P - 0.5, cells, 2, p.outline).rounded(u * 1.2), rect(u, cells - 6.5, P - 2, 6.5, 3, p.outline).rounded(u * 1.5));
-  out.push(rect(u, 0, P, cells, PAR, p.wall).rounded(u * 1.2), rect(u, 0, P + 1.5, cells, PAR - 1.5, p.wall));
-  out.push(rect(u, cells - 6, P - 1.5, 6, 3, p.wall).rounded(u * 1.5));
+  out.push(shape(u, 0, P - 0.5, cells, 2, p.outline).rounded(u * 1.2), shape(u, cells - 6.5, P - 2, 6.5, 3, p.outline).rounded(u * 1.5));
+  out.push(shape(u, 0, P, cells, PAR, p.wall).rounded(u * 1.2), rect(u, 0, P + 1.5, cells, PAR - 1.5, p.wall));
+  out.push(shape(u, cells - 6, P - 1.5, 6, 3, p.wall).rounded(u * 1.5));
   out.push(rect(u, 1, P, cells - 2, 0.5, p.slabTop), rect(u, cells - 2, P - 1, 2, PAR + 1, p.wallEdge));
   // The face under it, the side walls, a soft line where the parapet meets the face.
   out.push(band(ctx, P + PAR, h - P - PAR, p.wall), ...walls(ctx, P + PAR, h - P - PAR));
@@ -195,7 +195,7 @@ export function crownCycladic(ctx) {
   // Two rainspouts through the parapet, and bougainvillea spilling over it below the upper house.
   for (const rx of [br + 3, x0 - 6]) out.push(rect(u, rx, P + 1.5, 2, 1, p.wallLine), rect(u, rx + 0.5, P + 2.5, 1, 0.5, p.slabShadow));
   out.push(...bougainvillea(ctx, bx + 2, P - 1, 12, 6, 0.8));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (P - 2) * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(flat(out)), height: h * u, overlap: (P - 2) * u };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -216,14 +216,14 @@ export function lobbyCycladic(ctx) {
   back.push(...arch(u, dl - 2.5, dt - 2.5, dw + 5, db - dt + 2.5, p.wallEdge), ...arch(u, dl - 1.5, dt - 1.5, dw + 3, db - dt + 1.5, p.wall));
   back.push(...arch(u, dl - 0.5, dt - 0.5, dw + 1, db - dt + 0.5, p.wallShade), ...arch(u, dl, dt, dw, db - dt, p.blueDark));
   const fan = dark ? LIT_GLASS : p.glass;
-  back.push(rect(u, dl + 1, dt + 1, dw - 2, dw - 2, fan).rounded((dw / 2 - 1) * u), rect(u, dl + 1, dt + dw / 2, dw - 2, 1, p.blueDark));
+  back.push(shape(u, dl + 1, dt + 1, dw - 2, dw - 2, fan).rounded((dw / 2 - 1) * u), rect(u, dl + 1, dt + dw / 2, dw - 2, 1, p.blueDark));
   for (const [ax, aw] of [[cx - 0.25, 0.5]]) back.push(rect(u, ax, dt + 1, aw, dw / 2 - 1, p.blueDark));
   back.push(rect(u, dl + 2.5, dt + 2.5, 0.5, 3, p.blueDark), rect(u, dl + dw - 3, dt + 2.5, 0.5, 3, p.blueDark));
   const ly = dt + dw / 2 + 1;
   back.push(rect(u, dl + 1, ly, dw - 2, db - ly, p.blue), rect(u, cx - 0.25, ly, 0.5, db - ly, p.blueDark));
-  for (const lx of [dl + 2, cx + 1]) back.push(rect(u, lx, ly + 2, dw / 2 - 3, 7, p.blueDark).opacity(0.5), rect(u, lx, ly + 11, dw / 2 - 3, 6, p.blueDark).opacity(0.5),
-    rect(u, lx, ly + 2, 0.5, 7, p.blueLight).opacity(0.6), rect(u, lx, ly + 11, 0.5, 6, p.blueLight).opacity(0.6));
-  back.push(rect(u, cx - 2, ly + 9.5, 1, 1, p.brass).rounded(u * 0.5), rect(u, cx + 1, ly + 9.5, 1, 1, p.brass).rounded(u * 0.5));
+  for (const lx of [dl + 2, cx + 1]) back.push(shape(u, lx, ly + 2, dw / 2 - 3, 7, p.blueDark).opacity(0.5), shape(u, lx, ly + 11, dw / 2 - 3, 6, p.blueDark).opacity(0.5),
+    shape(u, lx, ly + 2, 0.5, 7, p.blueLight).opacity(0.6), shape(u, lx, ly + 11, 0.5, 6, p.blueLight).opacity(0.6));
+  back.push(shape(u, cx - 2, ly + 9.5, 1, 1, p.brass).rounded(u * 0.5), shape(u, cx + 1, ly + 9.5, 1, 1, p.brass).rounded(u * 0.5));
   if (dark) back.push(glow(u, dl - 2, dt - 2, dw + 4, dw + 2, LIT_GLASS, 0.22));
   // A shuttered window on the left, an arched niche with a jug on the right.
   const lwx = x0 + 7, lww = Math.min(9, cx - 14 - lwx);
@@ -231,7 +231,7 @@ export function lobbyCycladic(ctx) {
   const nx = cx + dw / 2 + 7;
   if (nx + 6 < fx - 2) {
     back.push(...arch(u, nx - 0.5, 9.5, 6, 10, p.wallEdge), ...arch(u, nx, 10, 5, 9, p.niche), rect(u, nx - 0.5, 19, 6, 1, p.slabTop));
-    back.push(rect(u, nx + 1.5, 15, 2, 4, p.pot).rounded(u * 0.6), rect(u, nx + 2, 14, 1, 1, p.pot), rect(u, nx + 1.75, 13.5, 1.5, 0.5, p.potRim));
+    back.push(shape(u, nx + 1.5, 15, 2, 4, p.pot).rounded(u * 0.6), rect(u, nx + 2, 14, 1, 1, p.pot), rect(u, nx + 1.75, 13.5, 1.5, 0.5, p.potRim));
     if (dark) back.push(rect(u, nx + 2.25, 11.5, 0.5, 1, p.lamp), glow(u, nx - 1, 9, 7, 7, p.lamp, 0.3));
   }
   // A wall lamp by the door.

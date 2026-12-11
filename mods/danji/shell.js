@@ -3,7 +3,7 @@
 // season's tree. ctx is styles.context(); positions are cells.
 import { div } from "gpui-kit";
 import { SNOW, treeView } from "./scene.js";
-import { rect, mix } from "./pixel.js";
+import { rect, shape, mix } from "./pixel.js";
 import { LOBBY_H, GROUND_H } from "./styles.js";
 
 // Joint lines (tiles, stone or brick courses) over an area, if the style has them.
@@ -75,7 +75,7 @@ export function plate(ctx, { id, text, sub, on, tip, maxW }) {
 }
 
 // A soft round glow (lamps after dark).
-export const glow = (u, x, y, w, h, color, alpha) => rect(u, x, y, w, h, color).rounded(Math.min(w, h) * u / 2).opacity(alpha);
+export const glow = (u, x, y, w, h, color, alpha) => shape(u, x, y, w, h, color).rounded(Math.min(w, h) * u / 2).opacity(alpha);
 
 // The ground strip at y: paving with joints (gravel for the old house, a packed-earth yard for the
 // hanok), white in winter.

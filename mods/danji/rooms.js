@@ -4,7 +4,7 @@
 // from SHOULDER down hide behind the desk or under the quilt. Motion is native (`loop`) only.
 import { div } from "gpui-kit";
 import { RESIDENT_W, RESIDENT_H, SHOULDER, KIND_OF, VARIANTS, spriteFile } from "./residents.js";
-import { rect, box, art, mix, hash } from "./pixel.js";
+import { rect, shape, flat, box, art, mix, hash } from "./pixel.js";
 import { ROW_H } from "./styles.js";
 
 export const SLOT_W = 26, SLOT_GAP = 2;
@@ -62,7 +62,7 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
     if (sx + 8 < IW - pad - 19) {
       back.push(rect(u, sx - 0.5, 3, 7, 0.75, p.beam), rect(u, sx, 3.75, 6, 11, p.scrollMount), rect(u, sx + 1, 4.5, 4, 9, p.scroll),
         rect(u, sx + 1.5, 9, 1, 1, p.scrollInk), rect(u, sx + 2.5, 8, 1, 1, p.scrollInk), rect(u, sx + 3.5, 9.5, 1, 1, p.scrollInk),
-        rect(u, sx + 1, 10.5, 4, 0.5, p.scrollInk).opacity(0.5), rect(u, sx - 0.5, 14.75, 7, 0.75, p.beam));
+        shape(u, sx + 1, 10.5, 4, 0.5, p.scrollInk).opacity(0.5), rect(u, sx - 0.5, 14.75, 7, 0.75, p.beam));
     }
   }
   if (ctx.key === "terrace") {
@@ -85,16 +85,16 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   }
   if (ctx.key === "cycladic") {
     // A whitewashed vault: the ceiling curves down at both ends; an arched niche beside the window.
-    back.push(rect(u, 0, 0, ctx.IW, 6, p.vault), rect(u, 0, 1, ctx.IW, H + 8, p.paper).rounded(6 * u));
+    back.push(rect(u, 0, 0, ctx.IW, 6, p.vault), shape(u, 0, 1, ctx.IW, H + 8, p.paper).rounded(6 * u));
     const nx = IW - pad - 26;
-    if (nx > pad + 4) back.push(rect(u, nx, 6, 5, 8, p.paperLine).rounded(2.5 * u), rect(u, nx, 9, 5, 5, p.paperLine), rect(u, nx - 0.5, 14, 6, 0.5, p.vault));
+    if (nx > pad + 4) back.push(shape(u, nx, 6, 5, 8, p.paperLine).rounded(2.5 * u), rect(u, nx, 9, 5, 5, p.paperLine), rect(u, nx - 0.5, 14, 6, 0.5, p.vault));
   }
   if (ctx.key === "brownstone") {
     // Wood paneling up to a chair rail under the muted green paper, on every row.
     for (let r = 0; r < rows; r++) {
       const y = r * ROW_H + 15;
       back.push(rect(u, 0, y, ctx.IW, ROW_H - 18, p.panel), rect(u, 0, y, ctx.IW, 1, p.panelTop));
-      for (let x = 3; x < ctx.IW; x += 7) back.push(rect(u, x, y + 2, 5, ROW_H - 22, p.panelLine).opacity(0.45));
+      for (let x = 3; x < ctx.IW; x += 7) back.push(shape(u, x, y + 2, 5, ROW_H - 22, p.panelLine).opacity(0.45));
     }
   }
   if (ctx.key === "burgher") {
@@ -102,24 +102,24 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
     back.push(rect(u, 0, 0, ctx.IW, 2, p.ceiling));
     for (let x = 1; x < ctx.IW; x += 6) back.push(rect(u, x, 0, 2.5, 2.5, p.beam), rect(u, x + 0.5, 0.5, 1.5, 0.5, p.paint));
     back.push(rect(u, 0, 3.5, ctx.IW, 0.5, p.paperLine));
-    for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 4.5, 1, 1, x % 8 === 2 ? p.paint : p.paint2).opacity(0.55));
+    for (let x = 2; x < ctx.IW; x += 4) back.push(shape(u, x, 4.5, 1, 1, x % 8 === 2 ? p.paint : p.paint2).opacity(0.55));
     const sy = ROW_H - 3;
     back.push(rect(u, 1, sy - 19, 7, 1, p.stoveTop), rect(u, 1.5, sy - 18, 6, 15, p.stove), rect(u, 1, sy - 3, 7, 1.5, p.stoveTop),
       rect(u, 2, sy - 1.5, 1, 1.5, p.beam), rect(u, 6, sy - 1.5, 1, 1.5, p.beam), rect(u, 2, sy - 20, 5, 1, p.stoveTop));
     for (let ty = sy - 15; ty < sy - 3; ty += 3) back.push(rect(u, 1.5, ty, 6, 0.5, p.stoveLine));
     for (const tx of [3.5, 5.5]) back.push(rect(u, tx, sy - 18, 0.5, 15, p.stoveLine));
-    back.push(rect(u, 2, sy - 17.5, 1, 13, p.stoveHi).opacity(0.7), rect(u, 3.5, sy - 9, 2, 2, p.stoveLine));
+    back.push(shape(u, 2, sy - 17.5, 1, 13, p.stoveHi).opacity(0.7), rect(u, 3.5, sy - 9, 2, 2, p.stoveLine));
   }
   back.push(...windowOnWall(ctx, IW - pad - 17, 4));
   if (ctx.key === "tinhouse") {
     // A candle on the sill, lit (and glowing after dark).
     const cx = IW - pad - 17 + 2.5;
-    if (night) back.push(rect(u, cx - 2.5, 10.5, 6, 6, "#ffd27a").rounded(3 * u).opacity(0.3));
+    if (night) back.push(shape(u, cx - 2.5, 10.5, 6, 6, "#ffd27a").rounded(3 * u).opacity(0.3));
     back.push(rect(u, cx, 13.5, 1.25, 2.5, "#fbf7ee"), rect(u, cx + 0.375, 12.5, 0.5, 1, "#ffb347"), rect(u, cx - 0.5, 15.5, 2.25, 0.5, "#c9c2b4"));
   }
   // The ceiling light (lit at night in rooms where someone is up).
   const lx = Math.round(ctx.IW / 2) - 4;
-  if (night && !dark) back.push(rect(u, lx - 10, 0, 28, 12, "#ffd27a").rounded(6 * u).opacity(0.22));
+  if (night && !dark) back.push(shape(u, lx - 10, 0, 28, 12, "#ffd27a").rounded(6 * u).opacity(0.22));
   back.push(rect(u, lx, 1, 8, 1, p.lampShade));
   for (let r = 0; r < rows; r++) back.push(...floorStrip(ctx, r * ROW_H + ROW_H - 3));
 
@@ -144,10 +144,10 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   }
 
   const front = frontOf(ctx, H, laundry && !night && !quiet);
-  const shade = dark ? [rect(u, 0, 0, ctx.IW, H, "#0a0f22").opacity(0.58),
-    rect(u, 3, H - 8, 6, 6, "#ffcf7a").rounded(3 * u).opacity(0.28), rect(u, 5, H - 6, 2, 2, "#ffd98a").rounded(u)] : [];
+  const shade = dark ? [shape(u, 0, 0, ctx.IW, H, "#0a0f22").opacity(0.58),
+    shape(u, 3, H - 8, 6, 6, "#ffcf7a").rounded(3 * u).opacity(0.28), shape(u, 5, H - 6, 2, 2, "#ffd98a").rounded(u)] : [];
   return div().relative().w(ctx.IW * u).h(H * u)
-    .children(back).children(things).children(shade).children(front).children(effects);
+    .children(flat([...back, ...things, ...shade, ...front, ...effects]));
 }
 
 export const roomCells = (ctx, count, quiet) => (quiet ? 1 : roomRows(count, Math.floor(ctx.IW), ctx.pad)) * ROW_H;
@@ -162,7 +162,7 @@ function floorStrip(ctx, y) {
   } else if (ctx.key === "hanok") {
     out.push(rect(u, 0, y, 7, 3, mix(p.floor, "#8a5520", 0.22)));
     for (let x = 7; x < ctx.IW; x += 7) out.push(rect(u, x, y, 0.5, 3, p.floorLine));
-    out.push(rect(u, 0, y + 1.5, ctx.IW, 0.5, p.floorLine).opacity(0.6));
+    out.push(shape(u, 0, y + 1.5, ctx.IW, 0.5, p.floorLine).opacity(0.6));
   } else if (ctx.key === "tonglau") {
     // Small mint-and-cream tiles in a checker.
     for (let x = 0; x < ctx.IW; x += 2) out.push(rect(u, x, y + ((x / 2) % 2 ? 1.5 : 0), 2, 1.5, p.tileB));
@@ -172,7 +172,7 @@ function floorStrip(ctx, y) {
     for (let x = 0; x < ctx.IW; x += 2) {
       const k = Math.round(x / 2) % 2;
       out.push(rect(u, x, y + 1, 2, 1, k ? p.floorAlt : p.floor), rect(u, x + 1, y + 2, 2, 1, k ? p.floor : p.floorAlt),
-        rect(u, x, y + 1, 0.5, 1, p.floorLine).opacity(0.6));
+        shape(u, x, y + 1, 0.5, 1, p.floorLine).opacity(0.6));
     }
   } else if (ctx.key === "cycladic") {
     // Blue and white tiles, checkered.
@@ -206,8 +206,8 @@ function windowOnWall(ctx, x, y) {
     const out = [rect(u, x, y, 17, 12, p.winFrame), rect(u, x + 1, y + 7, 15, 4, mix(top, bottom, 0.6)), rect(u, x + 1, y + 1, 15, 6, p.shojiIn)];
     for (let bx = x + 3; bx < x + 16; bx += 2.5) out.push(rect(u, bx, y + 1, 0.5, 6, p.latticeIn));
     out.push(rect(u, x + 1, y + 3.75, 15, 0.5, p.latticeIn), rect(u, x + 1, y + 6.5, 15, 0.75, p.winFrame), rect(u, x + 8, y + 7, 1, 4, p.winFrame));
-    if (snowy) for (const [fx, fy] of [[3, 8], [6, 9.5], [11, 8.5], [14, 10]]) out.push(rect(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
-    if (ctx.winter) out.push(rect(u, x + 1, y + 10, 15, 1, "#ffffff").opacity(0.75));
+    if (snowy) for (const [fx, fy] of [[3, 8], [6, 9.5], [11, 8.5], [14, 10]]) out.push(shape(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
+    if (ctx.winter) out.push(shape(u, x + 1, y + 10, 15, 1, "#ffffff").opacity(0.75));
     out.push(rect(u, x - 1, y + 12, 19, 1, p.sill));
     return out;
   }
@@ -215,9 +215,9 @@ function windowOnWall(ctx, x, y) {
   const out = [rect(u, x, y, 17, 12, ctx.key === "minka" ? p.beam : p.winFrame ?? mix(p.paperLine, "#7f8a96", 0.4)),
     rect(u, x + 1, y + 1, 15, 3, top), rect(u, x + 1, y + 4, 15, 4, mix(top, bottom, 0.5)), rect(u, x + 1, y + 8, 15, 3, bottom)];
   if (snowy) {
-    for (const [fx, fy] of [[3, 2], [7, 4], [12, 2], [5, 7], [10, 6], [14, 8], [2, 9], [8, 9]]) out.push(rect(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
+    for (const [fx, fy] of [[3, 2], [7, 4], [12, 2], [5, 7], [10, 6], [14, 8], [2, 9], [8, 9]]) out.push(shape(u, x + fx, y + fy, 1, 1, "#ffffff").opacity(0.85));
   } else if (time === "night") out.push(rect(u, x + 4, y + 2, 1, 1, "#f4f1d0"), rect(u, x + 12, y + 3, 1, 1, "#dfe6ff"), rect(u, x + 9, y + 6, 1, 1, "#f4f1d0"));
-  else out.push(rect(u, x + 3, y + 6, 5, 1, "#ffffff").opacity(0.75), rect(u, x + 4, y + 5, 2, 1, "#ffffff").opacity(0.75));
+  else out.push(shape(u, x + 3, y + 6, 5, 1, "#ffffff").opacity(0.75), shape(u, x + 4, y + 5, 2, 1, "#ffffff").opacity(0.75));
   if (ctx.key === "minka") {
     for (const gx of [x + 6, x + 11]) out.push(rect(u, gx, y + 1, 1, 10, frame));
     out.push(rect(u, x + 1, y + 6, 15, 1, frame));
@@ -228,7 +228,7 @@ function windowOnWall(ctx, x, y) {
     // Sash windows: the meeting rail across the middle and a bar down each sash.
     out.push(rect(u, x + 8, y + 1, 1, 10, frame), rect(u, x + 1, y + 6, 15, 1, frame));
   } else {
-    out.push(rect(u, x + 8, y + 1, 1, 10, frame).opacity(0.85));
+    out.push(shape(u, x + 8, y + 1, 1, 10, frame).opacity(0.85));
   }
   out.push(rect(u, x - 1, y + 12, 19, 1, p.sill));
   if (ctx.key === "kapt" || ctx.key === "terrace" || ctx.key === "hotel" || ctx.key === "haussmann") {
@@ -254,20 +254,20 @@ function frontOf(ctx, H, laundry) {
   const { u, p } = ctx, IW = ctx.IW;
   const out = [];
   if (ctx.key === "kapt") {
-    out.push(rect(u, 0, H - 6, IW, 6, p.glass).opacity(0.38), rect(u, 0, H - 7, IW, 1, p.rail));
+    out.push(shape(u, 0, H - 6, IW, 6, p.glass).opacity(0.38), rect(u, 0, H - 7, IW, 1, p.rail));
     for (let x = 0; x < IW; x += 32) out.push(rect(u, x, H - 7, 1, 7, p.railPost));
     out.push(rect(u, IW - 1, H - 7, 1, 7, p.railPost));
   } else if (ctx.key === "apartment") {
     const ax = IW - 11;
     out.push(rect(u, ax, H - 9, 9, 7, p.ac), rect(u, ax, H - 3, 9, 1, p.acShade));
-    out.push(rect(u, ax + 1, H - 8, 5, 5, p.acGrille).rounded(2.5 * u), rect(u, ax + 2, H - 7, 3, 3, p.acShade).rounded(1.5 * u));
+    out.push(shape(u, ax + 1, H - 8, 5, 5, p.acGrille).rounded(2.5 * u), shape(u, ax + 2, H - 7, 3, 3, p.acShade).rounded(1.5 * u));
     if (laundry) {
       out.push(rect(u, IW - 30, 2, 26, 0.5, p.frame));
       out.push(rect(u, IW - 27, 2.5, 5, 6, p.towel), rect(u, IW - 27, 7.5, 5, 1, mix(p.towel, "#000000", 0.12)));
       out.push(rect(u, IW - 18, 2.5, 8, 2, p.shirt), rect(u, IW - 16.5, 2.5, 5, 6, p.shirt), rect(u, IW - 16.5, 8, 5, 0.5, p.shirtShade));
     }
     out.push(rect(u, 0, H - 9, IW, 1, p.barTop));
-    for (let x = 1; x < IW; x += 3) out.push(rect(u, x, H - 8, 1, 8, p.bars).opacity(0.9));
+    for (let x = 1; x < IW; x += 3) out.push(shape(u, x, H - 8, 1, 8, p.bars).opacity(0.9));
   } else if (ctx.key === "hanok") {
     out.push(rect(u, 0, H - 6, IW, 1, p.woodLight), rect(u, 0, H - 5, IW, 0.5, p.wood), rect(u, 0, H - 3.5, IW, 0.5, p.wood));
     for (let x = 1.5; x < IW; x += 3) out.push(rect(u, x, H - 4.5, 0.5, 1, p.wood));
@@ -318,9 +318,9 @@ function desk(u, sx, sy, f, status, who) {
     rect(u, sx, sy + 17, 2, 2, f.mug), rect(u, sx, sy + 17, 2, 0.5, f.coffee),
   ];
   if (status === "working" || status === "blocked") {
-    out.push(rect(u, sx + 15, sy + 8, 13, 11, screen).rounded(4 * u).opacity(0.18)
+    out.push(shape(u, sx + 15, sy + 8, 13, 11, screen).rounded(4 * u).opacity(0.18)
       .loop("opacity", { from: 0.08, to: 0.3, period: status === "blocked" ? 1100 : 900, easing: "ease-in-out" }));
-    out.push(rect(u, sx + 18, sy + 11, 7, 5, screen).loop("opacity", { from: 0.7, to: 1, period: status === "blocked" ? 1100 : 900, easing: "ease-in-out" }));
+    out.push(shape(u, sx + 18, sy + 11, 7, 5, screen).loop("opacity", { from: 0.7, to: 1, period: status === "blocked" ? 1100 : 900, easing: "ease-in-out" }));
   } else {
     out.push(rect(u, sx + 18, sy + 11, 7, 5, screen));
   }
@@ -363,7 +363,7 @@ function snore(u, sx, sy, id) {
 function bubble(u, sx, sy) {
   const red = "#e5484d";
   return box(u, sx + 5, sy + 1, 10, 8).loop("opacity", { from: 0.45, to: 1, period: 900, easing: "ease-in-out" })
-    .child(rect(u, 0, 0, 10, 7, "#ffffff").rounded(2 * u).border(1).border_color(red))
+    .child(shape(u, 0, 0, 10, 7, "#ffffff").rounded(2 * u).border(1).border_color(red))
     .child(rect(u, 4, 7, 2, 1, "#ffffff"))
     .child(rect(u, 4, 1.5, 2, 3, red)).child(rect(u, 4, 5, 2, 1, red));
 }
@@ -371,6 +371,6 @@ function bubble(u, sx, sy) {
 // Five twinkling confetti cells over a resident who is done.
 function confetti(u, sx, sy) {
   const spots = [[4, 5], [8, 2], [12, 6], [16, 3], [6, 8]];
-  return spots.map(([x, y], i) => rect(u, sx + x, sy + y, 1, 1, CONFETTI[i])
+  return spots.map(([x, y], i) => shape(u, sx + x, sy + y, 1, 1, CONFETTI[i])
     .loop("opacity", { from: 0.1, to: 1, period: 600 + i * 170, easing: "ease-in-out" }));
 }
