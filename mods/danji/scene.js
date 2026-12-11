@@ -80,8 +80,19 @@ const RAD = Math.PI / 180;
 // Sunrise and sunset (ms, UTC) on the town's local day that holds `now`, after NOAA's solar
 // calculator: the sun's declination and the equation of time at that day's noon, and the hour
 // angle at which the sun's centre sits 0.833 degrees below the horizon.
+// Kept per place and day: the sky is asked for several times a render.
+const sunDays = new Map();
 function sunEvents(lat, lon, now) {
   const day = Math.floor((now + (lon / 15) * 3600000) / 86400000) * 86400000;
+  const id = `${lat},${lon},${day}`;
+  let out = sunDays.get(id);
+  if (!out) {
+    if (sunDays.size > 64) sunDays.clear();
+    sunDays.set(id, (out = sunDay(lat, lon, day)));
+  }
+  return out;
+}
+function sunDay(lat, lon, day) {
   let noon = day + (720 - 4 * lon) * 60000;
   let out = { rise: null, set: null, polar: null };
   for (let pass = 0; pass < 2; pass++) {
@@ -252,13 +263,26 @@ const TREE_COLORS = {
   autumn: { b: "#f6cd4d", a: "#ee9533", c: "#cf4f2f", r: "#c83a2c", y: "#f8dc6a", o: "#ee9533", t: "#7b553c", T: "#5f412f" },
   winter: { s: SNOW, v: "#dbe4ee", u: "#6f564670", t: "#6f5646", T: "#54402f" },
 };
+// Both kept per season (and night): a scene draws four trees each render.
+const treeArts = new Map(), treePalettes = new Map();
 function treeArt(season) {
+  let out = treeArts.get(season);
+  if (!out) treeArts.set(season, (out = treeArtOf(season)));
+  return out;
+}
+function treePalette(season, night) {
+  const id = `${season}|${night}`;
+  let out = treePalettes.get(id);
+  if (!out) treePalettes.set(id, (out = treePaletteOf(season, night)));
+  return out;
+}
+function treeArtOf(season) {
   const rows = season === "winter" ? BARE : LEAFY;
   const grid = rows.map((r) => r.split(""));
   for (const [x, y, k] of TREE_SPOTS[season] ?? []) grid[y][x] = k;
   return rectsOf(grid.map((r) => r.join("")));
 }
-function treePalette(season, night) {
+function treePaletteOf(season, night) {
   const pal = { ...TREE_COLORS[season] };
   for (const k in pal) {
     const c = dim(pal[k].slice(0, 7), night, k === "s" || k === "v" ? 0.3 : 0.5);

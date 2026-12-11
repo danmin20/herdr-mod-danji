@@ -21,9 +21,8 @@ const FURNITURE = {
 const QUILTS = ["#8fb7e0", "#f2a7b3", "#9fd1a4", "#f3cf7a"];
 const SCREEN = { working: "#7cc7f0", blocked: "#ff6b6b", done: "#8be0a4" };
 const CONFETTI = ["#ff6b6b", "#ffd166", "#4ecdc4", "#a78bfa", "#7bd389"];
-const furniture = (time) => (time === "night"
-  ? Object.fromEntries(Object.entries(FURNITURE).map(([k, c]) => [k, mix(c, "#ffc777", 0.14)]))
-  : FURNITURE);
+const NIGHT_FURNITURE = Object.fromEntries(Object.entries(FURNITURE).map(([k, c]) => [k, mix(c, "#ffc777", 0.14)]));
+const furniture = (time) => (time === "night" ? NIGHT_FURNITURE : FURNITURE);
 
 // What a resident is: its kind and look from the contract, its label for tooltips.
 export function residentOf(a) {

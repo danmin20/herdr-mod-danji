@@ -461,8 +461,16 @@ const NIGHT = "#1f2740", DUSK = "#ffae72", WARM = "#ffc777";
 // A window lit from inside after dark, and an unlit one.
 export const LIT_GLASS = "#f2cd87", DARK_GLASS = "#2a3246";
 
-// The colors for a building at a time of day ("day" | "sunset" | "night").
+// The colors for a building at a time of day ("day" | "sunset" | "night"). Worked out once per
+// building, time and variant and shared: nothing may change the object it gives.
+const looks = new Map();
 export function look(key, time, variant = null) {
+  const id = `${key}|${time}|${variant}`;
+  let p = looks.get(id);
+  if (!p) looks.set(id, (p = Object.freeze(lookOf(key, time, variant))));
+  return p;
+}
+function lookOf(key, time, variant) {
   const s = STYLE[key] ?? STYLE.kapt;
   const p = {};
   for (const [k, c] of Object.entries({ ...s.ext, ...(variant ? s[variant] : null) })) p[k] = time === "night" ? mix(c, NIGHT, 0.6) : time === "sunset" ? mix(c, DUSK, 0.14) : c;
