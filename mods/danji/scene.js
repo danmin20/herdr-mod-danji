@@ -15,6 +15,24 @@ import { View, div, image } from "gpui-kit";
 import { window as appWindow, checking } from "herdr";
 import { MOD } from "./mod-name.js";
 import { TOWN_H, TOWNS, partFile, CLOUD, SUN, MOON, SNOWFALL, snowfallFile } from "./towns.js";
+import { PERF } from "./perf.js";
+
+// EXPERIMENT (b1, perf-exp): with PERF.moveLoop a car or a curtain of snow moves by a `loop` (redrawn
+// on the loop clock, about 16 fps) instead of a `transition` (every frame).
+//
+// Every loop in the window runs on one shared clock (seen in Herdr 0.1.21): a loop is at `from` at
+// the clock's origin and every whole period after it, at `to` half a period after, whenever it was
+// first drawn. A loop's phase can't be set, so the scene finds the clock's origin (calibrate, below)
+// and picks each one's `from` and `to` so it is at its start when its trip starts and moves one way
+// for the trip and at least SLACK ms more. Every one uses the same long period (CLOCK_P, an hour), so
+// a trip fits in half of it except near a turn: one that can't, or any before the clock is known, is
+// a transition as before. A trip is taken away at its end (endAt), up to 2 * SLACK late unseen.
+const SLACK = 750;
+const CLOCK_P = 3600000;
+// The clock is read by a loop on a hidden probe's width (CAL_W wide at the turn), from its sizes.
+const CAL_W = 36000;
+const RECAL_EVERY = 20 * 60000;
+const RUN = Date.now().toString(36);
 
 export const SKIES = [
   { key: "auto", title: "Auto" },
@@ -382,6 +400,7 @@ export function createScene(cx, get) {
     resetKey: "", drawnKey: "",
     cars: [], laneAt: {}, seq: 0,
     flurries: [], flurryAt: {},
+    cal: { X: null, at: 0, want: true, samples: [], n: 0, redraw: false },
     checkAt: Date.now() + CHECK_EVERY,
     parked: false, kick: null,
   };
@@ -418,7 +437,7 @@ export function createScene(cx, get) {
     const speed = art.speed * (0.9 + Math.random() * 0.2);
     const cells = st.width / st.u + w + BEAM;
     return {
-      id: `scene-car-${++st.seq}`, lane, kind, color: body, season, dir,
+      id: PERF.moveLoop ? `scene-car-${RUN}-${++st.seq}` : `scene-car-${++st.seq}`, lane, kind, color: body, season, dir,
       dur: Math.round((cells / speed) * 1000), go: false, drawn: false,
     };
   }
@@ -436,7 +455,7 @@ export function createScene(cx, get) {
     const from = fresh ? H - ch : -ch, to = H + SNOWFALL.h;
     st.flurryAt[layer] = (fresh ? now : due) + Math.round((-from / L.speed) * 1000);
     return {
-      id: `scene-snow-${++st.seq}`, layer, rows, from, to, fresh, seed: st.seq,
+      id: PERF.moveLoop ? `scene-snow-${RUN}-${++st.seq}` : `scene-snow-${++st.seq}`, layer, rows, from, to, fresh, seed: st.seq,
       dur: Math.round(((to - from) / L.speed) * 1000), go: false, drawn: false,
     };
   }
@@ -451,6 +470,51 @@ export function createScene(cx, get) {
     st.parked = true;
     await new Promise((res) => { st.kick = res; });
     st.parked = false;
+    // The clock may have moved against Date.now() meanwhile (the Mac asleep): read it again.
+    if (PERF.moveLoop) { st.cal.X = null; st.cal.want = true; st.cal.redraw = true; }
+  }
+
+  // The shared loop clock's origin (X, Date.now() ms), from the probe's sizes: two different widths
+  // give the direction, each one the phase. Sizes come during layout, where nothing can be redrawn:
+  // the task is woken to redraw without the probe.
+  function calSample(width) {
+    const c = st.cal;
+    if (!c.want) return;
+    const t = Date.now();
+    c.samples.push({ t, w: width });
+    if (c.samples.length < 3) return;
+    const [a, b] = c.samples.slice(-2);
+    if (a.w === b.w) return;
+    const rate = CAL_W / (CLOCK_P / 2);
+    const xs = c.samples.slice(-3).map(({ t: ts, w }) => ts - (b.w > a.w ? w / rate : CLOCK_P - w / rate));
+    c.X = ((xs.reduce((m, x) => m + x, 0) / xs.length) % CLOCK_P + CLOCK_P) % CLOCK_P;
+    c.at = t;
+    c.want = false;
+    c.samples = [];
+    c.n++;
+    c.redraw = true;
+    wake();
+  }
+  // The probe while the clock is wanted: a hidden loop on a width that nobody sees.
+  function calProbe() {
+    if (!PERF.moveLoop || !st.cal.want) return null;
+    return div().id(`danji-clock-${RUN}-${st.cal.n}`).absolute().left(0).top(0).h(0).overflow_hidden()
+      .loop("width", { from: 0, to: CAL_W, period: CLOCK_P, easing: "linear" })
+      .on_size_change((size) => calSample(size.width));
+  }
+  // A car or a curtain starting its trip now: where on the trip (0 at its start, 1 at its end) its
+  // loop is at `from` and at `to`, so that it is at 0 now and moves at its own speed. Rising half
+  // of the period, or falling half, whichever has the whole trip and SLACK left; else none.
+  function planLoop(o, ts) {
+    o.lp = null;
+    const X = st.cal.X;
+    if (X == null) return;
+    const P = CLOCK_P, half = P / 2, phase = (((ts - X) % P) + P) % P;
+    const at = (ph) => (ph - phase) / o.dur;
+    const need = o.dur + SLACK;
+    if (phase + need <= half) o.lp = { from: at(0), to: at(half) };
+    else if (phase >= half && phase + need <= P) o.lp = { from: at(P), to: at(half) };
+    if (o.lp) o.endAt = ts + o.dur;
   }
   async function drive(cx) {
     for (;;) {
@@ -481,15 +545,32 @@ export function createScene(cx, get) {
           started.push(car);
         }
       }
-      if (started.length) {
+      if (PERF.moveLoop) for (const s of started) planLoop(s, now);
+      // A looping one needs one draw; a transition one two.
+      const handshake = started.filter((s) => !s.lp);
+      if (started.length || (PERF.moveLoop && st.cal.redraw)) {
+        st.cal.redraw = false;
         // First draw: every new car at its start. Second: every one sent to its end.
         cx.notify();
-        for (let i = 0; i < 20 && started.some((s) => !s.drawn); i++) await cx.sleep(50);
-        const drawn = started.every((s) => s.drawn);
-        for (const s of started) s.go = true;
-        if (!drawn) { await park(); continue; }
-        await cx.sleep(60);
-        if (shown()) cx.notify();
+        if (handshake.length) {
+          for (let i = 0; i < 20 && handshake.some((s) => !s.drawn); i++) await cx.sleep(50);
+          const drawn = handshake.every((s) => s.drawn);
+          for (const s of handshake) s.go = true;
+          if (!drawn) { await park(); continue; }
+          await cx.sleep(60);
+          if (shown()) cx.notify();
+        }
+      }
+      if (PERF.moveLoop) {
+        // Take off each looping car and curtain at the end of its trip, before it swings back.
+        const t = Date.now();
+        const live = (o) => !(o.endAt <= t);
+        if (!st.cars.every(live) || !st.flurries.every(live)) {
+          st.cars = st.cars.filter(live);
+          st.flurries = st.flurries.filter(live);
+          if (shown()) cx.notify();
+        }
+        if (t - st.cal.at > RECAL_EVERY && !st.cal.want) { st.cal.want = true; if (shown()) cx.notify(); }
       }
       if (now >= st.checkAt) {
         st.checkAt = now + CHECK_EVERY;
@@ -499,6 +580,7 @@ export function createScene(cx, get) {
       let next = st.checkAt;
       for (const lane of lanes) if (st.laneAt[lane] != null) next = Math.min(next, st.laneAt[lane]);
       if (snowing) for (const at of Object.values(st.flurryAt)) next = Math.min(next, at);
+      if (PERF.moveLoop) for (const o of [...st.cars, ...st.flurries]) if (o.endAt != null) next = Math.min(next, o.endAt);
       await nap(cx, Math.max(100, next - Date.now()));
     }
   }
@@ -631,6 +713,9 @@ export function createScene(cx, get) {
     return div().id("scene").relative().overflow_hidden().flex_none().w(width).h(height(u)).children(els);
   }
 
+  // A looping one past its trip (the window was hidden, say) is left out, wherever its loop has got to.
+  const unfinished = (o) => !(o.endAt <= Date.now());
+
   // The cars, far lane first, in a layer as big as the scene. The caller puts it behind the building's
   // roof, so whatever of the roof stands in front of the street strip hides a passing car. Each is
   // drawn at its start, then sent to its end.
@@ -638,10 +723,13 @@ export function createScene(cx, get) {
     const { sky } = want();
     const g = TOWN_H, order = { far: 0, farm: 1, near: 2 };
     const els = [];
+    if (PERF.moveLoop) st.cars = st.cars.filter(unfinished);
     for (const car of [...st.cars].sort((a, b) => order[a.lane] - order[b.lane])) {
       els.push(carEl(car, u, width, g, sky === "night"));
       if (!car.go) car.drawn = true;
     }
+    const probe = calProbe();
+    if (probe) els.push(probe);
     return div().id("scene-traffic").relative().overflow_hidden().w(width).h(height(u)).children(els);
   }
 
@@ -652,6 +740,7 @@ export function createScene(cx, get) {
     const els = [];
     if (snowingIn(town, season)) {
       for (const layer of Object.keys(FLURRY)) {
+        if (PERF.moveLoop) st.flurries = st.flurries.filter(unfinished);
         for (const f of st.flurries.filter((o) => o.layer === layer)) {
           els.push(flurryEl(f, u, width, sky === "night"));
           if (!f.go) f.drawn = true;
@@ -836,8 +925,12 @@ function carEl(car, u, width, g, night) {
   }
   const start = right ? -W * u : width;
   const end = right ? width : -W * u;
-  return div().id(car.id).absolute().top((bottom - h) * u).left(car.go ? end : start).w(W * u).h(h * u)
-    .transition("left", { duration: car.dur, easing: "linear" }).children(kids);
+  const el = div().id(car.id).absolute().top((bottom - h) * u).w(W * u).h(h * u).children(kids);
+  if (car.lp) {
+    const x = (p) => start + (end - start) * p;
+    return el.left(start).loop("left", { from: x(car.lp.from), to: x(car.lp.to), period: CLOCK_P, easing: "linear" });
+  }
+  return el.left(car.go ? end : start).transition("left", { duration: car.dur, easing: "linear" });
 }
 
 // The falling snow's layers: far flakes small and slow, near ones bigger and quicker. speed: cells a
@@ -866,8 +959,12 @@ function flurryEl(f, u, width, night) {
   const h = f.rows * th * u;
   const sway = div().id(`${f.id}-sway`).absolute().left(0).top(0).w(width).h(h)
     .loop("left", { from: -L.sway * u, to: L.sway * u, period: L.period }).children(tiles);
-  return div().id(f.id).absolute().left(0).top((f.go ? f.to : f.from) * u).w(width).h(h)
-    .transition("top", { duration: f.dur, easing: "linear" }).child(sway);
+  const el = div().id(f.id).absolute().left(0).w(width).h(h).child(sway);
+  if (f.lp) {
+    const y = (p) => (f.from + (f.to - f.from) * p) * u;
+    return el.top(f.from * u).loop("top", { from: y(f.lp.from), to: y(f.lp.to), period: CLOCK_P, easing: "linear" });
+  }
+  return el.top((f.go ? f.to : f.from) * u).transition("top", { duration: f.dur, easing: "linear" });
 }
 
 // deep: a town with snow in winter (snowingIn): deep snow over the sidewalk, banks shovelled up

@@ -1,6 +1,7 @@
 // EXPERIMENT ONLY (branch perf-exp): switches for measuring where the cost goes. Not for main.
 import { div, image } from "gpui-kit";
-export const PERF = { loops: true, transitions: true, oneLoop: false, oneProp: "opacity", flat: false };
+// moveLoop: cars and falling snow move on the loop clock (b1) instead of one transition per lap.
+export const PERF = { loops: true, transitions: true, oneLoop: false, oneProp: "opacity", flat: false, moveLoop: true };
 const proto = Object.getPrototypeOf(div());
 // The prototype is shared and outlives a reload: keep the originals and set both ways every load.
 globalThis.__perfOrig ??= { loop: proto.loop, transition: proto.transition };
