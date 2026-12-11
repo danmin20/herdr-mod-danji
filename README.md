@@ -54,6 +54,14 @@ remove it. `sh skill/package.sh` builds `dist/danji-apartment.zip` for skill dir
 
 자세한 건 [RECIPE.md](RECIPE.md)에 있습니다.
 
+## 후원
+
+마음에 드셨다면 [GitHub Sponsors](https://github.com/sponsors/danmin20)로 응원해 주세요.
+후원은 선택이고, 모든 기능은 앞으로도 무료입니다.
+
+If Danji makes your day, you can support it on [GitHub Sponsors](https://github.com/sponsors/danmin20).
+It's optional, and everything stays free.
+
 ## 라이선스
 
 Apache-2.0

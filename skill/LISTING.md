@@ -103,6 +103,11 @@ No admin rights, accounts or API keys are needed for the building.
   - It speaks Korean by default.
   - Its meeting recorder works on macOS only.
 
+## Support
+
+Danji is free and stays free. If you enjoy it, you can support the author on GitHub Sponsors:
+https://github.com/sponsors/danmin20
+
 ## Source code
 
 https://github.com/danmin20/herdr-mod-danji
