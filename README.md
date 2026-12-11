@@ -27,6 +27,16 @@ Herdr 에이전트에게 "github.com/danmin20/herdr-mod-danji 모드 추가해�
 
 비서는 `claude` CLI가 있어야 하고, 처음 켜질 때 `~/.config/herdr-app/assistant/`에 자기 집을 만듭니다.
 
+### 에이전트 스킬로 넣기
+
+[`skill/danji-apartment`](skill/danji-apartment)은 [Agent Skills](https://agentskills.io/specification) 형식의
+스킬입니다. 스킬을 쓰는 에이전트에 넣고 "Danji apartment 설치해줘"라고 하면, 환경을 확인하고 최신 릴리스를 받아
+백업과 함께 설치하고 레이아웃을 새로 만들어 줍니다. 업데이트와 삭제도 같은 스킬로 합니다.
+
+An [Agent Skill](https://agentskills.io/specification) in [`skill/danji-apartment`](skill/danji-apartment) lets
+an agent check your setup, install the latest release with backups, add a layout for it, and later update or
+remove it. `sh skill/package.sh` builds `dist/danji-apartment.zip` for skill directories.
+
 ## 들어 있는 것
 
 - **danji**: 아파트. 서울, 한국 시골, 도쿄, 일본 시골, 라스베이거스, 뉴욕, 런던 중에 고르면 건물과 풍경이 바뀌고,
