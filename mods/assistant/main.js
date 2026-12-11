@@ -178,8 +178,8 @@ export default class Assistant extends View {
         if (c === "chat") await this.toggleChat();
         else if (c === "card") await this.openCard();
         else if (c === "menu") openMenu();
-        else if (c === "brief") await this.ask("[자동] 아침 브리핑", cx);
-        else if (c === "check") await this.ask("[자동] 업무 확인", cx);
+        else if (c === "brief") await this.askNow("[자동] 아침 브리핑", cx);
+        else if (c === "check") await this.askNow("[자동] 업무 확인", cx);
         else if (c === "start") { setShared("assistant.stopped", false); await this.ensure(cx); }
         else if (c === "meeting") await this.toggleMeeting(cx);
         else if (c.startsWith("feed-")) care.feed(c.slice(5));
@@ -344,11 +344,28 @@ export default class Assistant extends View {
     }
   }
 
+  // Types a message into the session while it's free: idle, or done (it finished while nobody was
+  // looking, which is most of the time for a session outside any tab; it stays done until someone
+  // looks). hc send --if takes only idle or working, so a done one is sent to without it; hc send
+  // still waits for the person's unfinished draft.
   async ask(text, cx) {
     const t = self();
     if (!t) { if (cx) await this.ensure(cx); return false; }
-    const r = await hc(["send", "--if", "idle", t.address, text]).catch(() => null);
+    if (t.status !== "idle" && t.status !== "done") return false;
+    const args = t.status === "idle" ? ["send", "--if", "idle", t.address, text] : ["send", t.address, text];
+    const r = await hc(args).catch(() => null);
     return r?.code === 0;
+  }
+
+  // Briefing and Check now: say why when the message can't go in, instead of doing nothing.
+  async askNow(text, cx) {
+    if (await this.ask(text, cx)) return true;
+    const st = self()?.status;
+    const body = st === "working" ? "Busy with something else. Try again when it's done"
+      : st === "blocked" ? "Waiting for your answer in the chat first"
+      : "Not running yet. Try again in a moment";
+    notify({ title: "Secretary", body, level: "warning" });
+    return false;
   }
 
   async tick(cx) {
@@ -512,8 +529,8 @@ export default class Assistant extends View {
       .child(image(SPRITE(me?.status === "working" ? "working" : "idle", pet().outfit)).w(24).h(18))
       .child(div().text_size(12.5).font_semibold().text_color(t.foreground).child("Secretary"))
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(me ? STATUS_TEXT[me.status] ?? "" : "Off"))
-      .child(button("bar-brief", "Briefing", "Get the morning briefing again", (cx) => cx.spawn(() => this.ask("[자동] 아침 브리핑"))))
-      .child(button("bar-check", "Check now", CHECK_TIP, (cx) => cx.spawn(() => this.ask("[자동] 업무 확인"))))
+      .child(button("bar-brief", "Briefing", "Get the morning briefing again", (cx) => cx.spawn(() => this.askNow("[자동] 아침 브리핑"))))
+      .child(button("bar-check", "Check now", CHECK_TIP, (cx) => cx.spawn(() => this.askNow("[자동] 업무 확인"))))
       .child(button("bar-close", "×", "Close (the secretary keeps running)", () => { closeOverlay(props().overlay); setShared("assistant.chat", null); }));
   }
 
