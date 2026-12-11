@@ -1,200 +1,200 @@
-# TASK-HERDR-PERF-001: Danji Herdr mod performance analysis
+# TASK-HERDR-PERF-001: 단지 Herdr 모드 성능 분석
 
-- Branch: `perf-exp` (a separate worktree; main is unchanged; not pushed)
-- Date: 2026-12-12. Herdr.app 0.1.21, herdr-core 1.3.2-dev, macOS 15 (Darwin 24.6), Retina 2560×1640
-- Status: analysis only. Nothing will be implemented until it is approved.
+- 브랜치: `perf-exp`(별도 worktree, main 변경 없음, 푸시하지 않음)
+- 날짜: 2026-12-12. Herdr.app 0.1.21, herdr-core 1.3.2-dev, macOS 15(Darwin 24.6), Retina 2560×1640
+- 상태: 분석만 했어요. 승인 전에는 구현하지 않아요.
 
-## 0. How it was measured
+## 0. 측정 방법
 
-- **Separate instance.** The user's live Herdr (pid 71979) was left alone. A second Herdr was started with `HERDR_APP_HOME=<scratch copy>` and `HC_SESSION=danjiperf`, giving it its own window and its own herdr-core.
-- **Test layouts.** `perf-base` is the danji layout with the danji block replaced by the default spaces list. `perf-danji` keeps danji. Both drop the `side` (github-prs, jira) and `status-row` (quickbar, usage, workspace-status) blocks and the assistant float.
-- **Mods removed from the copy.** Every mod that calls an outside service (usage, jira, github-prs, assistant, quickbar, workspace-status) was taken out of the copy.
-- **Stand-in agents.** These are `docs/perf/tools/fake-agent.sh`: they report only an OSC 7501 status (`app=claude-code:state=…`) and do nothing else. There is no AI and no network. The four states (working, blocked, done, idle) are assigned in turn.
-- **CPU.** `ps` cputime difference over 30 s ÷ 30 s, for the Herdr app process. herdr-core was ~0% in every run, so it is left out below.
-- **Visibility.** A test-only probe mod (`perfprobe`) records `window().visible` and `active` every second. Only runs with **visible = 1.0 and active = 1.0** are used. Before each run the test window was brought to the front.
-- **Frames.** The `gpui-fps` `fps_monitor()` element was placed in the test layout and screenshotted with `herdr-app shot`.
-- **Experiment switches.** These live in `mods/danji/perf.js` and are experiment-only:
-  - turn off `loop` and `transition` on the shared prototype
-  - add a single 1px loop
-  - replace the whole block with a single image of itself (`flat`)
+- **별도 인스턴스.** 사용자의 라이브 Herdr(pid 71979)는 건드리지 않았어요. `HERDR_APP_HOME=<scratch 사본>`, `HC_SESSION=danjiperf`로 두 번째 Herdr를 띄웠어요. 창과 herdr-core가 모두 따로예요.
+- **시험 레이아웃.** `perf-base`는 danji 레이아웃에서 danji 블록을 기본 spaces 목록으로 바꾼 것이고, `perf-danji`는 danji를 그대로 둔 것이에요. 둘 다 `side`(github-prs, jira) 블록, `status-row`(quickbar, usage, workspace-status) 블록, assistant 플로트를 뺐어요.
+- **사본에서 뺀 모드.** 외부 서비스를 부르는 모드(usage, jira, github-prs, assistant, quickbar, workspace-status)는 사본에서 모두 뺐어요.
+- **가짜 에이전트.** `docs/perf/tools/fake-agent.sh`예요. OSC 7501 상태(`app=claude-code:state=…`)만 보고하고 아무것도 하지 않아요. AI도 네트워크도 쓰지 않아요. 네 가지 상태(working, blocked, done, idle)를 차례로 배정했어요.
+- **CPU.** Herdr 앱 프로세스의 `ps` cputime을 30초 동안 잰 차이를 30초로 나눈 값이에요. herdr-core는 모든 측정에서 약 0%여서 아래 표에서는 뺐어요.
+- **창 표시 여부.** 시험 전용 probe 모드(`perfprobe`)가 매초 `window().visible`과 `active`를 기록해요. **visible = 1.0, active = 1.0**인 측정만 썼어요. 각 측정 전에 시험 창을 앞으로 가져왔어요.
+- **프레임.** `gpui-fps`의 `fps_monitor()` 요소를 시험 레이아웃에 넣고 `herdr-app shot`으로 화면을 찍었어요.
+- **실험 스위치.** `mods/danji/perf.js`에 있고, 실험 전용이에요.
+  - 공유 prototype의 `loop`와 `transition`을 끔
+  - 1px 루프 하나만 추가
+  - 블록 전체를 자기 자신을 찍은 이미지 한 장으로 바꿈(`flat`)
 
-### Measurements discarded and why
+### 버린 측정과 이유
 
-| Measurement | Why it was discarded |
+| 측정 | 버린 이유 |
 |---|---|
-| Round 1 (plan1) | The window became hidden partway through, giving values as low as 0.13%. |
-| Paris run of plan3 | The `loop` override on the prototype stayed in place after the variant was switched back (it was not restored on reload). Fixed in `perf.js`, after which the instance was restarted and everything re-measured. |
-| `aN` labels in plan2, plan5, plan7 | After the restart there was no space, so `tab.new` failed silently. These runs actually had **0 residents**. That makes the plan2 town, sky and season comparison a 0-resident comparison. Resident count was measured again in plan9 after the fix: the script now asserts the number of agents created. |
+| 1차(plan1) | 측정 도중 창이 가려져서 0.13%까지 떨어진 값이 섞였어요. |
+| plan3의 Paris 측정 | prototype `loop` 덮어쓰기가 변형을 되돌린 뒤에도 남았어요(리로드해도 복원되지 않음). `perf.js`를 고치고 인스턴스를 재시작한 뒤 전부 다시 쟀어요. |
+| plan2, plan5, plan7의 `aN` 표기 | 재시작 뒤 space가 없어서 `tab.new`가 조용히 실패했어요. 실제로는 **입주민 0명**이었어요. 그래서 plan2의 동네, 하늘, 계절 비교는 0명 기준 비교예요. 입주민 수는 수정 뒤 plan9에서 다시 쟀어요. 이제 스크립트가 만든 에이전트 수를 확인(assert)해요. |
 
-## 1. Current measurements
+## 1. 현재 측정값
 
-### 1.1 Turning danji on (window visible and focused; 30 s each)
+### 1.1 단지 켜기(창이 보이고 포커스 있음, 각 30초)
 
-| Condition | Herdr CPU | RSS |
+| 조건 | Herdr CPU | RSS |
 |---|---|---|
-| Base (no danji), no terminals | 0.8%, 0.8% | 127 MB |
-| Base, 4 terminals | 4.7% | — |
-| Base + one 1px loop (probe mod) | **8.8%, 8.8%** | — |
-| danji Seoul day, residents 0, all animations on | 42.6 / 23.3 / 34.7 / 35.5 / 44.7 / 37.5% (6 runs, avg 36.4%) | 136–207 MB |
-| danji Paris day, 0 | 44.2, 44.3% | 179 MB |
-| danji Jeju day, 0 | 46.6% | 194 MB |
-| danji Seoul sunset, 0 | 26.4% | — |
-| danji Seoul night, 0 | 33.5, 44.7% | — |
-| danji Sapporo winter (snow), 0 | 42.2% | 224 MB |
-| danji, window hidden or minimized | 0.2–0.6% | — |
+| 기본(단지 없음), 터미널 없음 | 0.8%, 0.8% | 127 MB |
+| 기본, 터미널 4개 | 4.7% | — |
+| 기본 + 1px 루프 하나(probe 모드) | **8.8%, 8.8%** | — |
+| 단지 서울 낮, 입주민 0, 애니메이션 전부 켬 | 42.6 / 23.3 / 34.7 / 35.5 / 44.7 / 37.5%(6회, 평균 36.4%) | 136–207 MB |
+| 단지 파리 낮, 0 | 44.2, 44.3% | 179 MB |
+| 단지 제주 낮, 0 | 46.6% | 194 MB |
+| 단지 서울 노을, 0 | 26.4% | — |
+| 단지 서울 밤, 0 | 33.5, 44.7% | — |
+| 단지 삿포로 겨울(눈), 0 | 42.2% | 224 MB |
+| 단지, 창 숨김 또는 최소화 | 0.2–0.6% | — |
 
-- The variation (23–45%) between runs is mostly **whether cars are on the road** during the 30 s (see 2.2).
-- Separately, the user's live Herdr (danji layout, real sessions) measured **41.5–44.9% sustained** with `top`. That is the same range.
+- 측정마다 23–45%로 차이가 나는 건 대부분 **30초 동안 자동차가 도로에 있었는지** 때문이에요(2.2 참고).
+- 따로 `top`으로 잰 사용자의 라이브 Herdr(danji 레이아웃, 실제 세션)는 **41.5–44.9%가 계속** 나왔어요. 같은 범위예요.
 
-### 1.2 By resident count (Seoul day, plan9; this run had real residents)
+### 1.2 입주민 수별(서울 낮, plan9, 이 측정에는 실제로 입주민이 있었음)
 
-| Residents | Loops on, cars off | All animations off |
+| 입주민 | 루프 켬, 자동차 끔 | 애니메이션 전부 끔 |
 |---|---|---|
 | 0 | 23.3% | 1.1% |
 | 4 | 27.0% | 6.3% |
 | 11 | 31.0% | 7.0% |
 | 32 | 37.2% | 8.2% |
 
-- Each resident adds about +0.4%p (loops on).
-- With animations off, the cost is the terminals' own redraws (cursor, output) multiplied by danji's tree size. Base with 4 terminals is 4.7%; with danji it is 6.3%.
+- 루프를 켜면 입주민 한 명당 약 +0.4%p예요.
+- 애니메이션을 끄면, 터미널 자체의 다시 그리기(커서, 출력)에 단지 트리 크기만큼의 비용이 곱해져요. 터미널 4개일 때 기본은 4.7%, 단지가 있으면 6.3%예요.
 
-### 1.3 Memory
+### 1.3 메모리
 
-- Base: 108–127 MB. With danji: 136–147 MB.
-- After visiting several towns (images loaded), it grew in steps to **187–280 MB**. Because of the 13-minute and similar measurement windows, it isn't yet known whether this is a cache or a leak (see 5).
+- 기본: 108–127 MB. 단지 켬: 136–147 MB.
+- 여러 동네를 거친 뒤(이미지 로드) 계단식으로 **187–280 MB**까지 늘었어요. 측정 시간이 13분 정도로 짧아서 캐시인지 누수인지는 아직 몰라요(5 참고).
 
-## 2. Bottlenecks (with evidence)
+## 2. 병목(근거 포함)
 
-### 2.1 While any one animation runs, Herdr redraws the whole window every frame
+### 2.1 애니메이션이 하나라도 돌면 Herdr가 매 프레임 창 전체를 다시 그려요
 
-| Variant (Seoul, 0 residents) | CPU |
+| 변형(서울, 입주민 0) | CPU |
 |---|---|
-| All animations off | **1.1%** (Paris 1.4%) |
-| A single 1px opacity loop only | **23.1–24.0%** (Paris 36.6%) |
-| A single 1px **top** loop only | 22.9% (no difference between opacity and top) |
-| All loops (residents, clouds, secretary, …), no cars | 23.4% |
-| Night, every star loop on | 44.7%, the same as day (number of stars doesn't matter) |
+| 애니메이션 전부 끔 | **1.1%**(파리 1.4%) |
+| 1px opacity 루프 하나만 | **23.1–24.0%**(파리 36.6%) |
+| 1px **top** 루프 하나만 | 22.9%(opacity와 top 차이 없음) |
+| 루프 전부(입주민, 구름, 비서 등), 자동차 없음 | 23.4% |
+| 밤, 별 루프 전부 켬 | 44.7%, 낮과 같음(별 개수는 상관없음) |
 
-- **CPU does not depend on the number of loops.** One loop costs the same as dozens. AGENTS.md says "Every redraw of a mod redraws the whole window", and the measurements match it.
-- The property animated (opacity vs top) makes no difference either. **This differs from danji-app (WKWebView), where left/top was the bottleneck**, so that fix (transform) does not carry over to GPUI.
+- **CPU는 루프 개수와 상관없어요.** 하나든 수십 개든 비용이 같아요. AGENTS.md에 "Every redraw of a mod redraws the whole window"라고 적혀 있고, 측정이 이와 맞아요.
+- 어떤 속성을 움직이는지(opacity, top)도 차이가 없어요. **left/top이 병목이었던 danji-app(WKWebView)과 달라서**, 그쪽의 수정(transform)은 GPUI에는 통하지 않아요.
 
-### 2.2 Car `transition`s redraw the whole window at 60fps
+### 2.2 자동차 `transition`이 창 전체를 60fps로 다시 그려요
 
-fps HUD (`fps_monitor`, Seoul, 0 residents):
+fps HUD(`fps_monitor`, 서울, 입주민 0):
 
-| State | Frame interval | Frame time (avg / p95) | HUD CPU |
+| 상태 | 프레임 간격 | 프레임 시간(평균 / p95) | HUD CPU |
 |---|---|---|---|
-| Animations off | none (only on events) | 6.6 / 8.3 ms | 2.5% |
-| Loops only | **63.3 ms (~16fps)** | 12.0 / 13.7 ms | 25% |
-| Cars (transitions) only | **16.7 ms (60fps)** | 6.7 / 8.0 ms | 47% |
+| 애니메이션 끔 | 없음(이벤트 때만) | 6.6 / 8.3 ms | 2.5% |
+| 루프만 | **63.3 ms(약 16fps)** | 12.0 / 13.7 ms | 25% |
+| 자동차(transition)만 | **16.7 ms(60fps)** | 6.7 / 8.0 ms | 47% |
 
-- The docs describe loops as "about 30 fps", but the measured interval was 63 ms. Transitions have no rate limit and run at the display refresh rate.
-- Cars run for most of each 5–13 s lap, so whether they are on screen during a run is what makes runs differ by ±10%p.
-- CPU with cars only, measured by `ps`: 39.9% (Seoul) and 37.8% (Paris).
+- 문서에는 루프가 "about 30 fps"라고 되어 있지만 실측 간격은 63ms였어요. transition에는 속도 제한이 없어서 화면 주사율로 돌아요.
+- 자동차는 5–13초 주기의 대부분 동안 달려요. 측정 중에 자동차가 화면에 있었는지가 측정 간 ±10%p 차이를 만들어요.
+- `ps`로 잰 자동차만 켰을 때의 CPU: 39.9%(서울), 37.8%(파리).
 
-### 2.3 Per-frame cost grows with danji's tree size
+### 2.3 프레임당 비용은 단지 트리 크기에 비례해요
 
-| Variant (one loop, Seoul, 0 residents) | CPU |
+| 변형(루프 하나, 서울, 입주민 0) | CPU |
 |---|---|
-| Real tree (687+ elements) | 23.1%, 23.3% |
-| **The same block replaced by one image of itself** | **8.6%** |
-| Image only, no loop | 0.7% |
-| Herdr base + one loop (for comparison) | 8.8% |
+| 실제 트리(687개 이상 요소) | 23.1%, 23.3% |
+| **같은 블록을 자기 자신을 찍은 이미지 한 장으로 바꿈** | **8.6%** |
+| 이미지만, 루프 없음 | 0.7% |
+| 비교: Herdr 기본 + 루프 하나 | 8.8% |
 
-- Swapping in one image brings the cost down to Herdr's own floor (8.8%). So **almost all of danji's ~14.5%p per-frame cost is painting its tree**, which is overwhelmingly static pixel art made of one-cell `div`s.
-- Paris (36.6%) is higher than Seoul (23.1%) because its tree is several times larger (code analysis: Paris and Jeju roofs alone are 1,234 and 1,618 elements).
+- 이미지 한 장으로 바꾸면 Herdr 자체의 바닥 비용(8.8%)까지 떨어져요. 그러니 **단지의 프레임당 약 14.5%p는 거의 전부 트리를 그리는 비용**이에요. 트리는 대부분 한 칸짜리 `div`로 만든 정적 픽셀 아트예요.
+- 파리(36.6%)가 서울(23.1%)보다 높은 건 트리가 몇 배 크기 때문이에요(코드 분석: 파리와 제주는 지붕만 각각 1,234개, 1,618개 요소).
 
-### 2.4 Not bottlenecks (evidence)
+### 2.4 병목이 아닌 것(근거)
 
-- **JS re-renders.** The mod re-renders the sidebar only **0.13–0.3 times/s** (counted). With animations off the mod costs 1.1% in total, so the QuickJS rebuild isn't the main cost.
-- **herdr-core.** 0–0.05% in every run.
-- **Hidden or minimized.** 0.2–0.6%, so the mod already stops properly.
+- **JS 재렌더.** 모드는 사이드바를 초당 **0.13–0.3번**만 다시 렌더해요(직접 셈). 애니메이션을 끄면 모드 전체 비용이 1.1%라서 QuickJS 재빌드는 주요 비용이 아니에요.
+- **herdr-core.** 모든 측정에서 0–0.05%였어요.
+- **숨김, 최소화.** 0.2–0.6%라서 모드가 이미 잘 멈추고 있어요.
 
-### 2.5 Estimated breakdown (Seoul day, 4 residents, all on, about 41%)
+### 2.5 추정 비용 분해(서울 낮, 입주민 4, 전부 켬, 약 41%)
 
-| Part | Estimate |
+| 부분 | 추정 |
 |---|---|
-| Herdr's own redraw at ~16fps (whole window, terminals) | ~8% |
-| Danji tree painting at ~16fps | ~15% (Paris ~28%) |
-| Extra 60fps redraws while cars drive | ~+15–20% |
-| Residents (their own elements and loops) | ~+0.4%p each |
+| 약 16fps로 Herdr 자체를 다시 그리기(창 전체, 터미널) | 약 8% |
+| 약 16fps로 단지 트리 그리기 | 약 15%(파리 약 28%) |
+| 자동차가 달리는 동안 추가되는 60fps 다시 그리기 | 약 +15–20% |
+| 입주민(각자의 요소와 루프) | 한 명당 약 +0.4%p |
 
-## 3. Improvement candidates (effect and difficulty)
+## 3. 개선 후보(효과와 난이도)
 
-| # | Candidate | Expected effect (measured basis) | Difficulty | Graphics and feature impact |
+| # | 후보 | 예상 효과(측정 근거) | 난이도 | 그래픽, 기능 영향 |
 |---|---|---|---|---|
-| A | **Turn static art into pre-rendered images in layers**: sky backdrop, town skyline, roof and facade, floor shells, lobby, pattern rows. Residents, cars, snow, stars and labels stay separate elements. `tools/building.py` already does this for some roofs. | Upper bound: one-loop 23% → 8.6% (Seoul); Paris should drop more. Also cuts terminal-only redraws (6.3% → ~4.7%). | Medium-high | Must be pixel-identical: check seams at half-cell units (`unitFor`), zoom, and night/season palettes. More image files. |
-| B | **Stop the 60fps car transitions**: (b1) drive cars with `loop("left")` on the loops' clock and remove each car at the end of its lap; (b2) ask Herdr for a rate cap on transitions (see 6). | Removes ~15–20%p (cars only 39.9% → same as loops 23%) | b1 low; b2 needs Herdr | b1 **lowers car motion from 60 to ~16–30fps**: a smoothness trade-off. Pixel art moves in cell steps anyway, so the difference may be small, but it needs a visual check. |
-| C | **Calm mode when the window isn't focused (option)**: when `window().active` is false, stop decorative loops; keep resident status changes. | **Not measured** (a visible but unfocused window couldn't be set up reliably; see 5) | Low-medium | Behaviour change, so it must be a user choice (off by default, or offered). |
-| D | **Remove the asleep secretary's invisible loop**; with C, make a real zero-loop state possible | Alone ≈ 0 (one loop costs as much as many). Only meaningful together with C. | Low | None |
-| E | Avoid wasted re-renders: merge the two minute timers, cache palettes and sun calculations, cheaper car/snow handshake | Small (JS isn't the bottleneck) | Low | None |
-| F | Cull floors scrolled off screen | Unclear (whole-window redraw is still triggered by the loops) | High | Medium |
+| A | **정적 아트를 레이어별로 미리 그린 이미지로 바꾸기**: 하늘 배경, 동네 스카이라인, 지붕과 파사드, 층 외벽, 로비, 패턴 줄. 입주민, 자동차, 눈, 별, 라벨은 따로 요소로 둬요. `tools/building.py`가 이미 일부 지붕에서 이렇게 하고 있어요. | 상한: 루프 하나 기준 23% → 8.6%(서울), 파리는 더 크게 줄 것. 터미널만 다시 그릴 때의 비용도 줄어요(6.3% → 약 4.7%). | 중상 | 픽셀이 똑같아야 해요. 반 칸 단위(`unitFor`), 줌, 밤과 계절 팔레트에서 이음새를 확인해야 해요. 이미지 파일이 늘어요. |
+| B | **자동차의 60fps transition 멈추기**: (b1) 자동차를 루프 시계에 맞춰 `loop("left")`로 움직이고 한 바퀴가 끝나면 제거, (b2) Herdr에 transition 속도 제한 요청(6 참고) | 약 15–20%p 감소(자동차만 39.9% → 루프와 같은 23%) | b1 쉬움, b2는 Herdr 필요 | b1은 **자동차 움직임이 60fps에서 약 16–30fps로 떨어져서** 부드러움을 내주는 셈이에요. 픽셀 아트는 원래 칸 단위로 움직여서 차이가 작을 수 있지만 눈으로 확인해야 해요. |
+| C | **창에 포커스가 없을 때 차분 모드(옵션)**: `window().active`가 false면 장식 루프를 멈추고, 입주민 상태 변화는 유지 | **측정하지 못함**(보이지만 포커스 없는 창을 안정적으로 만들지 못함, 5 참고) | 낮음–중간 | 동작이 바뀌니 사용자 선택이어야 해요(기본은 꺼 두거나 선택지로 제공). |
+| D | **잠든 비서의 보이지 않는 루프 제거**, C와 함께 실제로 루프가 0개인 상태를 가능하게 | 단독으로는 약 0(루프 하나도 여러 개와 비용이 같음). C와 함께일 때만 의미 있어요. | 낮음 | 없음 |
+| E | 헛된 재렌더 줄이기: 분 단위 타이머 두 개 합치기, 팔레트와 해 위치 계산 캐시, 자동차와 눈의 주고받기 단순화 | 작음(JS가 병목이 아님) | 낮음 | 없음 |
+| F | 화면 밖으로 스크롤된 층 그리지 않기 | 불확실(루프가 있으면 어차피 창 전체를 다시 그림) | 높음 | 중간 |
 
-Not recommended: lowering the frame rate of the whole mod, or cutting animation counts. The evidence says the count doesn't matter, and the goal is to keep the graphics.
+권하지 않는 것: 모드 전체의 프레임레이트 낮추기, 애니메이션 개수 줄이기. 측정상 개수는 상관없고, 목표는 그래픽을 지키는 거예요.
 
-## 4. Experiments (before/after)
+## 4. 실험(전/후)
 
-All of these ran on the `perf-exp` branch and the test instance only.
+모두 `perf-exp` 브랜치와 시험 인스턴스에서만 했어요.
 
-| Experiment | Before | After | Conclusion |
+| 실험 | 전 | 후 | 결론 |
 |---|---|---|---|
-| All loops and transitions off | 44.7% | 1.1% | Animation drives continuous redraws |
-| One loop only | 1.1% | 23.1–24.0% | One is enough to cost the full amount |
-| Loops only (cars off) | 44.7% | 23.4% | Cars ≈ +20%p |
-| Cars only (loops off) | — | 39.9% (60fps HUD) | Transitions run at 60fps |
-| Static tree → one image (one loop) | 23.2% | 8.6% | Caching's upper bound = Herdr's floor |
-| Opacity vs top loop | 23.1% | 22.9% | Property doesn't matter |
+| 루프와 transition 전부 끔 | 44.7% | 1.1% | 애니메이션이 계속 다시 그리게 만들어요 |
+| 루프 하나만 | 1.1% | 23.1–24.0% | 하나만으로 전체 비용이 들어요 |
+| 루프만(자동차 끔) | 44.7% | 23.4% | 자동차 ≈ +20%p |
+| 자동차만(루프 끔) | — | 39.9%(HUD 60fps) | transition은 60fps로 돌아요 |
+| 정적 트리 → 이미지 한 장(루프 하나) | 23.2% | 8.6% | 캐시의 상한 = Herdr 바닥 비용 |
+| opacity 루프 vs top 루프 | 23.1% | 22.9% | 속성은 상관없어요 |
 
-Not done (needs implementation approval): the real implementations of A and B and their pixel diffs.
+하지 않은 것(구현 승인 필요): A와 B의 실제 구현, 그리고 픽셀 비교.
 
-## 5. Regressions, and what wasn't measured
+## 5. 회귀, 측정하지 못한 것
 
-- **The experiments contain no features or graphics to ship.** `perf.js` and its `main.js` hooks are measuring switches, and `flat.png` is a screenshot used only for the experiment. None of it should be merged into main.
-- **Not measured (not counted as passing):**
-  - CPU when the window is visible but not focused (needed for C).
-  - Whether memory growth (127 → 280 MB) is a cache or a leak: no long run was done.
-  - Every town and season combination: only Seoul, Paris, Jeju, Sapporo winter, sunset and night.
-  - Lower-resolution screens (non-Retina) and 120Hz ProMotion displays. If a display runs at 120Hz, transitions may cost even more.
-  - Residents in the town and sky comparison (those runs had 0 residents; see 0).
-- **Risks:**
-  - A risks pixel shifts and half-pixel blur at mixed zoom and unit values, and needs palette-specific images per season and sky.
-  - B changes car motion smoothness.
+- **실험에는 배포할 기능이나 그래픽이 없어요.** `perf.js`와 `main.js`의 연결부는 측정용 스위치이고, `flat.png`는 실험에만 쓴 스크린샷이에요. 어느 것도 main에 합치면 안 돼요.
+- **측정하지 못함(통과로 치지 않음):**
+  - 창이 보이지만 포커스가 없을 때의 CPU(C에 필요)
+  - 메모리 증가(127 → 280 MB)가 캐시인지 누수인지: 긴 측정을 하지 않았어요.
+  - 모든 동네와 계절 조합: 서울, 파리, 제주, 삿포로 겨울, 노을, 밤만 쟀어요.
+  - 비 Retina 화면, 120Hz ProMotion 화면. 120Hz 화면에서는 transition 비용이 더 클 수 있어요.
+  - 동네와 하늘 비교에서의 입주민(그 측정은 입주민 0명, 0 참고)
+- **위험:**
+  - A는 줌과 unit이 섞일 때 픽셀이 밀리거나 반 픽셀이 번질 수 있고, 계절과 하늘마다 팔레트별 이미지가 필요해요.
+  - B는 자동차 움직임의 부드러움을 바꿔요.
 
-## 6. Herdr API improvements needed
+## 6. 필요한 Herdr API 개선
 
-1. **Partial or layer redraw.** When only a loop changes, redraw only that region, or let a static subtree be kept as a raster layer (for example a `cache()` or `rasterize()` hint). This would make A unnecessary and help every mod.
-2. **Rate limit for transitions:** `fps` / `steps` options, or the loops' clock (~30fps). This replaces B without trading smoothness for battery.
-3. **A shared animation clock.** Make loops and transitions share one frame source, with a published target rate. The loop rate isn't consistent with the docs either: "about 30fps" was measured at a 63 ms interval.
-4. **Block visibility.** Tell the mod when a block is hidden or scrolled out (now only window-level `visible`/`active` exist).
-5. **The root `show_fps_monitor()`** fails in a window whose first view isn't a ShellRoot (this window). It would be good to also expose `frames/s` to mods, for measuring.
+1. **부분 다시 그리기 또는 레이어.** 루프만 바뀔 때 그 영역만 다시 그리거나, 정적 하위 트리를 래스터 레이어로 보관하게 해 주세요(예: `cache()`나 `rasterize()` 힌트). 그러면 A가 필요 없어지고 모든 모드가 좋아져요.
+2. **transition 속도 제한.** `fps`나 `steps` 옵션, 또는 루프 시계(약 30fps)를 쓰게 해 주세요. 부드러움과 배터리를 맞바꾸지 않고 B를 대신할 수 있어요.
+3. **공유 애니메이션 시계.** 루프와 transition이 같은 프레임 소스를 쓰고, 목표 속도를 공개해 주세요. 루프 속도도 문서와 맞지 않아요. "about 30fps"라고 되어 있지만 실측은 63ms 간격이었어요.
+4. **블록 표시 여부.** 블록이 숨겨지거나 스크롤로 빠졌을 때 모드에 알려 주세요(지금은 창 단위 `visible`/`active`만 있어요).
+5. **루트 `show_fps_monitor()`가** 첫 뷰가 ShellRoot가 아닌 창(이번 창)에서 실패해요. 측정을 위해 모드에 초당 프레임 수도 노출해 주면 좋겠어요.
 
-## 7. Improvements shareable with danji-app
+## 7. danji-app과 공유할 수 있는 개선
 
-- **A (image caching)**: shareable. danji-app (WKWebView) also gains from fewer DOM nodes, though it is already at 1.6–3.6% after its transform fix. The image() path mapping is already supported by the shim (snowfall uses images).
-- **B (b1, car loop)**:
-  - The danji-app shim maps `loop` to CSS animations, so the shim needs to support this pattern and its timing.
-  - The 60fps transition cost exists only in GPUI; danji-app cars run on the compositor (transform).
-  - So this change has **no performance benefit for danji-app; it only has to keep working**.
-- **C and D**: easy to share.
-- **Procedure:** `web/mods/danji` is a pinned copy (`renderer.lock`). After a shared renderer change, run danji-app's `sync-danji.sh`, then parity (phase 0: 0 px) and smoke (168 combos) again.
+- **A(이미지 캐시)**: 공유할 수 있어요. danji-app(WKWebView)도 DOM 노드가 줄어서 좋아지지만, transform 수정 뒤 이미 1.6–3.6%예요. image() 경로 매핑은 shim이 이미 지원해요(눈 효과가 이미지를 씀).
+- **B(b1, 루프로 움직이는 자동차)**:
+  - danji-app shim은 `loop`를 CSS 애니메이션으로 바꾸므로, 이 패턴과 타이밍을 shim이 지원해야 해요.
+  - 60fps transition 비용은 GPUI에만 있어요. danji-app의 자동차는 컴포지터(transform)에서 움직여요.
+  - 그래서 이 변경은 **danji-app에는 성능 이득이 없고, 그대로 동작하기만 하면 돼요**.
+- **C, D**: 쉽게 공유할 수 있어요.
+- **절차:** `web/mods/danji`는 고정된 사본이에요(`renderer.lock`). 공유 렌더러를 바꾼 뒤에는 danji-app의 `sync-danji.sh`를 돌리고 parity(phase 0: 0 px)와 smoke(168개 조합)를 다시 확인해야 해요.
 
-## 8. Recommended order
+## 8. 권장 순서
 
-1. **B (b1) prototype + visual check** (low difficulty, ~−15–20%p). If the smoothness trade-off isn't acceptable, keep 60fps cars and request Herdr API 2 instead.
-2. **A in stages.** Largest static parts first: roof and facade (Paris, Jeju) → floor shells and pattern rows → lobby and skyline. Measure CPU and pixel diff after each stage. Target: Seoul with one loop from 23% to ~10%.
-3. **C (calm mode when unfocused) as a user option**, after measuring the visible-but-unfocused state first.
-4. D and E, small cleanups.
-5. Send Herdr API requests 1–3 (feedback draft only, after user review; nothing is sent).
+1. **B(b1) 프로토타입과 눈 확인**(쉬움, 약 −15–20%p). 부드러움이 줄어드는 게 받아들여지지 않으면 자동차는 60fps로 두고 Herdr API 2를 요청해요.
+2. **A를 단계적으로.** 큰 정적 부분부터: 지붕과 파사드(파리, 제주) → 층 외벽과 패턴 줄 → 로비와 스카이라인. 단계마다 CPU와 픽셀 차이를 재요. 목표: 서울, 루프 하나 기준 23% → 약 10%.
+3. **C(포커스 없을 때 차분 모드)를 사용자 옵션으로.** 보이지만 포커스 없는 상태부터 먼저 재요.
+4. D와 E, 작은 정리.
+5. Herdr API 요청 1–3 전달(피드백 초안만, 사용자 검토 뒤, 보내지 않음).
 
-Expected combined effect (estimate): Seoul day with 4 residents, all on, ~41% → **~10–15%**.
+합친 예상 효과(추정): 서울 낮, 입주민 4, 전부 켬 약 41% → **약 10–15%**.
 
-## Files (perf-exp)
+## 파일(perf-exp)
 
-| File | What it is |
+| 파일 | 내용 |
 |---|---|
-| `mods/danji/perf.js` | Experiment switches (EXPERIMENT ONLY) |
-| `mods/danji/main.js` | Render counter and switch hooks (4 lines, EXPERIMENT ONLY) |
-| `mods/danji/flat.png` | The image of the block used for the caching upper-bound experiment |
-| `docs/perf/results-herdr-perf-001.jsonl` | All validated measurements |
-| `docs/perf/tools/` | Measuring script, stand-in agent, measurement plans |
-| `docs/perf/code-analysis.md` | Static code analysis: element counts, loop sites, API limits |
+| `mods/danji/perf.js` | 실험 스위치(실험 전용) |
+| `mods/danji/main.js` | 렌더 카운터와 스위치 연결(4줄, 실험 전용) |
+| `mods/danji/flat.png` | 캐시 상한 실험에 쓴 블록 이미지 |
+| `docs/perf/results-herdr-perf-001.jsonl` | 검증된 측정값 전부 |
+| `docs/perf/tools/` | 측정 스크립트, 가짜 에이전트, 측정 계획 |
+| `docs/perf/code-analysis.md` | 정적 코드 분석: 요소 수, 루프 위치, API 한계 |
