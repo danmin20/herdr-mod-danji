@@ -6,7 +6,7 @@
 A Herdr mod: a pixel apartment building for your sidebar, a floor per space, your coding agents as
 residents and a Claude Code secretary on the top floor.
 
-![Danji apartment](preview.png)
+![Danji apartment](docs/cover.png)
 
 창 배치까지 통째로 쓰고 싶다면 레이아웃 [herdr-layout-danji](https://github.com/danmin20/herdr-layout-danji)를 받으세요.
 이 저장소는 내 레이아웃에 아파트만 넣고 싶을 때 쓰는 모드입니다.
@@ -37,12 +37,20 @@ An [Agent Skill](https://agentskills.io/specification) in [`skill/danji-apartmen
 an agent check your setup, install the latest release with backups, add a layout for it, and later update or
 remove it. `sh skill/package.sh` builds `dist/danji-apartment.zip` for skill directories.
 
+![The skill installing Danji](docs/skill.png)
+
 ## 들어 있는 것
 
 - **danji**: 아파트. 서울, 한국 시골, 제주, 도쿄, 삿포로, 일본 시골, 홍콩, 라스베이거스, 뉴욕, 런던, 파리, 프라하, 산토리니,
   레이캬비크 중에 고르면 건물과 풍경이 바뀌고, 하늘과 계절은 실제 시간과 날짜를 따라갑니다.
 - **assistant**: 비서. 대화, 아침 브리핑, 다른 세션이 끝나거나 나를 기다리면 알림. 밥 주고 재울 수 있어요.
 - **face-editor**: 비서 얼굴 그림판.
+
+![Status at a glance](docs/status.png)
+
+![Fourteen towns](docs/towns.png)
+
+![Town menu and the secretary](docs/yours.png)
 
 자세한 건 [RECIPE.md](RECIPE.md)에 있습니다.
 
