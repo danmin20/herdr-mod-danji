@@ -2,6 +2,7 @@
 // session). The office itself is office.js, a verbatim copy of mods/assistant/office.js (a mod can't
 // import another's files): copy it again whenever that one changes. This file gives it a floor of the
 // building: the style's lintel with the office's plate, a frame in the style's frame color, the ledge.
+// One difference to keep when copying: danji's office.js stops the sleeping secretary's bob (asleepSince).
 // Drawn from what the assistant mod shares: its terminal's status, "assistant.pet" and
 // "assistant.unread". Clicks go to its commands: the bed, desk and table to assistant.bed / .desk /
 // .table, the secretary and the rest of the floor to assistant.chat (or assistant.start when it's off);

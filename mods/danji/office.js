@@ -38,6 +38,10 @@ const SCREEN = [61, 18, 12, 7];  // the monitor's screen
 const CLOCK = [67, 9];           // the clock's middle: its hands show the time now
 const HIT = { desk: [37, 16, 41, 22], person: [3, 2, 21, 16], seated: [3, 2, 21, 11] };
 const WALK = 900;                // ms from one spot to another
+// Danji's copy only (mods/assistant/office.js has no such thing): when the secretary was last seen
+// falling asleep, so that its bob, a loop that would otherwise run on unseen all night, stops at the
+// first render after it has faded into the bed.
+let asleepSince = null;
 
 // What the secretary is doing now. pet: pet() or the shared "assistant.pet" snapshot (maybe {}).
 function doing(status, pet, now) {
@@ -87,6 +91,9 @@ export function officeView({ u, live, status, pet, unread, now = Date.now(), bui
     .on_click((e, cx) => { cx.stop_propagation(); handler(e, cx); });
 
   const bob = eating ? { to: -u, period: 260 } : working ? { to: -u, period: 380 } : { to: 0.8 * u, period: 2800 };
+  if (!asleep) asleepSince = null;
+  else if (asleepSince === null) asleepSince = now;
+  const bobbing = !asleep || now - asleepSince < WALK + 300;
   const sprite = image(`${ART}/secretary-${pet.outfit ?? "suit"}-${pose}.svg`).w(24 * u).h(18 * u).when(!live, (el) => el.opacity(0.45));
   const rise = (x, y, child, period) => at(x, y).child(div()
     .loop("top", { from: 0, to: -5 * u, period, easing: "ease-out" })
@@ -104,7 +111,7 @@ export function officeView({ u, live, status, pet, unread, now = Date.now(), bui
   const person = div().id("office-person").absolute().left(px * u).top(py * u).w(24 * u).h(18 * u)
     .transition("left", { duration: WALK, easing: "ease-in-out" }).transition("top", { duration: WALK, easing: "ease-in-out" })
     .opacity(asleep ? 0 : 1).transition("opacity", asleep ? { duration: 200, delay: WALK - 100 } : { duration: 200 })
-    .child(div().loop("top", { from: 0, to: bob.to, period: bob.period, easing: "ease-in-out" }).child(sprite))
+    .child(div().when(bobbing, (el) => el.loop("top", { from: 0, to: bob.to, period: bob.period, easing: "ease-in-out" })).child(sprite))
     .when(!asleep && Boolean(pet.hungry) && !eating, (el) => el.child(at(5, -11).w(12 * u).h(10 * u).flex().items_center().justify_center()
       .rounded(3 * u).bg("#ffffff").border(1).border_color("#3a3f47")
       .loop("opacity", { from: 0.6, to: 1, period: 1600, easing: "ease-in-out" })
