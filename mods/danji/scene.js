@@ -6,7 +6,8 @@
 //
 // Everything moves natively. The clouds are `loop`s. A car is a `transition` on one fresh element
 // per lap: drawn at its start, then given its end; so is each curtain of falling snow. One task
-// starts laps and checks the sky once a minute; it sleeps while the window is hidden.
+// starts laps; it sleeps while the window is hidden. The sky follows the clock through Danji's
+// redraw as each minute turns (main.js tick()).
 //
 // The stars and the sun or the moon sit on a layer of their own (a nested view) that drifts at a
 // share of the sidebar's scroll, as a far sky would: scrolling down, they sink behind the skyline
@@ -35,7 +36,6 @@ const STREET_H = 14;          // cells under the ground line
 // How far a tiled roof (minka, hanok) may stand in front of the fields strip: its ridge stays under
 // the farm lane, so a truck or a tractor never drives over the roof.
 export const FIELD_ROOF = 4;
-const CHECK_EVERY = 60000;    // ms between sky checks
 const GLOW = 40 * 60000;      // the sunset sky lasts this long either side of sunrise and sunset
 const NIGHT_TINT = "#161c38";
 const DEFAULT_CARS = ["#e8ecf0", "#3f72b4", "#c9473b", "#454b55"];
@@ -382,7 +382,6 @@ export function createScene(cx, get) {
     resetKey: "", drawnKey: "",
     cars: [], laneAt: {}, seq: 0,
     flurries: [], flurryAt: {},
-    checkAt: Date.now() + CHECK_EVERY,
     parked: false, kick: null,
   };
   const shown = () => appWindow()?.visible !== false;
@@ -491,15 +490,12 @@ export function createScene(cx, get) {
         await cx.sleep(60);
         if (shown()) cx.notify();
       }
-      if (now >= st.checkAt) {
-        st.checkAt = now + CHECK_EVERY;
-        const w = want();
-        if (`${w.town.key}|${w.sky}|${w.season}` !== st.drawnKey && shown()) cx.notify();
-      }
-      let next = st.checkAt;
+      // The sky needs no check of its own: Danji redraws just after each minute turns (main.js tick()).
+      let next = Infinity;
       for (const lane of lanes) if (st.laneAt[lane] != null) next = Math.min(next, st.laneAt[lane]);
       if (snowing) for (const at of Object.values(st.flurryAt)) next = Math.min(next, at);
-      await nap(cx, Math.max(100, next - Date.now()));
+      if (next === Infinity) await park();
+      else await nap(cx, Math.max(100, next - Date.now()));
     }
   }
   if (!checking()) cx.spawn((cx) => drive(cx));
