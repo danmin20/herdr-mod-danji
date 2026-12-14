@@ -12,7 +12,7 @@ herdr-core. The scripts are in `docs/perf/tools/`; every plan runs through `meas
 
    ```sh
    cd ~/herdr-mod-danji-perf2/docs/perf/tools
-   FROM=/private/tmp/claude-501/s/560273367849/scratchpad/herdr-perf2/home \
+   FROM=<a copy of a Herdr home, see HANDOFF.md> \
    PERF_HOME=$HOME/herdr-perf-measure sh setup.sh          # BEFORE=main AFTER=perf-002 by default
    ```
 
